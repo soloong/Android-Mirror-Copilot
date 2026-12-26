@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.soloong/mirror-copilot",
+  "title": "Mirror Copilot for Android",
+  "description": "Read Android screens, OCR and focus using the local Mirror Copilot desktop app. Read-only.",
+  "repository": {
+    "url": "https://github.com/soloong/Android-Mirror-Copilot",
+    "source": "github"
+  },
+  "version": "2.6.0",
+  "packages": [{
+    "registryType": "mcpb",
+    "identifier": "https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.6.0/mirror-copilot-2.6.0.mcpb",
+    "fileSha256": "ab6f95edacda2b1714258cff19ddbf3c35d9b646f238eccc7c756d6cd9db78f3",
+    "transport": {"type": "stdio"}
+  }]
+}

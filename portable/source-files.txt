@@ -63,6 +63,9 @@ macos/distribution/安装说明.txt
 macos/main.swift
 macos/package.sh
 mcp_stdio.py
+mcpb/build.py
+mcpb/index.cjs
+mcpb/manifest.json
 mirror_mcp.py
 native/packet.c
 ocr-lab/.gitignore
@@ -91,6 +94,7 @@ realtime/receiver.html
 realtime/receiver.py
 realtime/requirements.txt
 recording.py
+server.json
 server.py
 skills/android-copilot/SKILL.md
 skills/android-copilot/agents/openai.yaml
@@ -107,6 +111,7 @@ tests/test_keys.cjs
 tests/test_lan.py
 tests/test_languages.py
 tests/test_link_import.py
+tests/test_mcpb.py
 tests/test_measurement.py
 tests/test_observe.cjs
 tests/test_ocr.py

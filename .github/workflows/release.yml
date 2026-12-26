@@ -1,7 +1,7 @@
 name: Publish verified packages
 on:
   push:
-    tags: ['v2.5.0']
+    tags: ['v2.6.0']
 permissions:
   contents: read
 jobs:
@@ -15,18 +15,42 @@ jobs:
       - name: Fetch the reviewed local builds
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 48f84708acde64d764aad243aff7e2e47e227cd6
+          ref: 0127b3e6f501b60358023fff46d08f425d8579fc
           persist-credentials: false
       - name: Verify the manifest and every package
         run: |
-          echo '09763876e98648699f6ec55c9d965fe217fcd2a103184c8cdf23f1bd63b3c4b3  SHA256SUMS-2.5.0.txt' | sha256sum -c -
-          sha256sum --strict -c SHA256SUMS-2.5.0.txt
+          echo '93205055b78745a6e5e53dfb6a4cd5d3605679b67d04f80218635f65987b3015  SHA256SUMS-2.6.0.txt' | sha256sum -c -
+          sha256sum --strict -c SHA256SUMS-2.6.0.txt
       - name: Publish tag attachments
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title 'Mirror Copilot for Android 2.5.0' \
-            --notes 'The interface follows the system language by default. Choose English, 简体中文, 日本語, 한국어, Deutsch, Français or Español from the toolbar. The language preference is saved locally. Download a DMG or ZIP below. ADB is required separately. macOS 14.5+ builds are ad hoc signed and not notarized. Windows and Linux builds are experimental. The generic portable package requires Python 3.9+.' \
-            Mirror-Copilot-for-Android-2.5.0-{macOS-universal.dmg,linux-x64.zip,windows-x64.zip,portable.zip} \
-            SBOM-2.5.0.cdx.json SHA256SUMS-2.5.0.txt
+            --title 'Mirror Copilot for Android 2.6.0' \
+            --notes 'New read-only MCPB for compatible hosts (Node 18+). Start the desktop app first. The eight read-only tools do not grant device control. Existing stdio profiles are unchanged. Choose English, 简体中文, 日本語, 한국어, Deutsch, Français or Español from the toolbar. The language preference is saved locally. Download a DMG or ZIP below. ADB is required separately. macOS 14.5+ builds are ad hoc signed and not notarized. Windows and Linux builds are experimental. The generic portable package requires Python 3.9+.' \
+            Mirror-Copilot-for-Android-2.6.0-{macOS-universal.dmg,linux-x64.zip,windows-x64.zip,portable.zip} \
+            mirror-copilot-2.6.0.mcpb SBOM-2.6.0.cdx.json SHA256SUMS-2.6.0.txt
+  registry:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify published MCPB against source and registry metadata
+        run: |
+          python3 -B mcpb/build.py --check
+          curl -fsSL --retry 4 --retry-all-errors "$(jq -r '.packages[0].identifier' server.json)" -o "$RUNNER_TEMP/check.mcpb"
+          cmp "$RUNNER_TEMP/check.mcpb" dist/mirror-copilot-2.6.0.mcpb
+      - name: Publish with GitHub OIDC
+        run: |
+          archive=mcp-publisher_linux_amd64.tar.gz
+          curl -fsSL --retry 3 "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/$archive" -o "$archive"
+          echo "a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc  $archive" | sha256sum -c -
+          tar xzf "$archive" mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

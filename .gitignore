@@ -36,3 +36,5 @@ local/
 .venv/
 *.xcuserstate
 !web/messages.json
+!server.json
+!mcpb/manifest.json
