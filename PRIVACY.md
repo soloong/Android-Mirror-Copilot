@@ -1,0 +1,9 @@
+# 数据与隐私 · Privacy
+
+投屏和 OCR 默认在本机处理。连接设备会读取序列号，设备发现可读取局域网邻居缓存和 ADB 服务。诊断环形队列每个窗口最多保留 1,500 条操作。日志标记可以写入设备。手动开启的共享、系统语音和外部模型由相应服务处理，接入客户端可收到画面、文字、设备信息或命令结果。
+
+- 诊断、视觉分析及断言报告下载默认只保留选定字段。外链案例导出与模型整理指令会遮盖常见凭据，不能可靠识别所有自然语言、嵌套编码、业务 ID 或图片。请人工复核。直接复制完整链接、断言用例、截图、录像、实时日志、CLI 标准输出与 MCP 返回值仍可能包含原始数据。
+- 本机 ~/.android-web-mirror/ 下的 lan-history.json 保存连接历史，portable-paths.json 保存自选路径，device-locks 保存设备标识摘要文件。锁由操作系统持有，退出后自动释放。~/.android-mirror-ocr/ 和旧版桥接目录可能含访问凭据。退出所有实例后再清理，避免影响其他应用。
+- macOS 偏好保存在 org.mirrorcopilot.desktop。录屏默认位于 ~/Movies/Mirror Copilot for Android/。导出的文件、浏览器下载、剪贴板和客户端聊天记录需分别清理。关闭本地 HTTP、撤销系统权限或移除客户端配置可减少后续访问。
+
+Mirroring and OCR run locally by default. Authorized external clients can receive sensitive content. Review all exports before sharing. Raw links, saved test plans, images, CLI output and client replies can contain personal data. Quit all instances before removing local data. Contact the distributor for privacy questions.

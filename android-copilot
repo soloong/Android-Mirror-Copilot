@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Mirror Copilot for Android CLI. Use the installed bridge without opening another stream."""
+import argparse
+import base64
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import copilot_mcp as cp
+from access_policy import public_report
+
+
+def invoke(name, args, window=None, expected=None):
+    if window:
+        args=dict(args,window_id=window)
+    message=dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name=name,arguments=args))
+    if expected:
+        message['params']['_expected_session']=expected
+    response=cp.handle(message)
+    if 'error' in response:
+        raise ValueError(response['error']['message'])
+    result=response['result']
+    parts=result['content']
+    if result.get('isError'):
+        raise ValueError(parts[-1]['text'])
+    return json.loads(parts[-1]['text']),next((p for p in parts if p['type']=='image'),None)
+
+
+def target(device):
+    windows=invoke('mirror_windows',{})[0]
+    devices=invoke('mirror_devices',{})[0]
+    serials=[d['serial'] for d in devices if d['state']=='device' and
+             (d['serial']==device or d['model'].replace('_','-').casefold()==device.replace('_','-').casefold())]
+    matches=[w for w in windows if w['serial'] in serials]
+    if len(matches)!=1 or len(serials)!=1:
+        raise ValueError('请先在应用中投屏并指定唯一设备序列号，或用 windows 确认窗口')
+    return matches[0]['window_id'],matches[0]['session']
+
+
+def main():
+    parser=argparse.ArgumentParser(description=f'Mirror Copilot for Android {cp.core.VERSION} · 复用桌面投屏。输出 JSON，截图默认写入新文件。')
+    which=parser.add_mutually_exclusive_group()
+    which.add_argument('--device',help='设备序列号或唯一型号')
+    which.add_argument('--window',help='窗口编号，默认 main')
+    parser.add_argument('--json',action='store_true',help='紧凑 JSON')
+    sub=parser.add_subparsers(dest='cmd',required=True)
+    for name in ('tools','windows','devices','status','diagnose','inspect','ocr'):
+        sub.add_parser(name)
+    for name in ('find','wait-text','click-text'):
+        opt=sub.add_parser(name)
+        opt.add_argument('text')
+        if name=='click-text':opt.add_argument('--verify-text')
+    sub.add_parser('record').add_argument('operation',choices=['start','stop','status'])
+    shot=sub.add_parser('screenshot')
+    shot.add_argument('--mode',choices=['preview','detail','png'],default='png')
+    shot.add_argument('-o','--output',type=Path)
+    for cmd in ('find-color','find-image','compare'):
+        opt=sub.add_parser(cmd)
+        opt.add_argument('--box',type=int,nargs=4,metavar=('X','Y','W','H'))
+        opt.add_argument('--tolerance',type=int)
+        opt.add_argument('--frame-id')
+        if cmd=='find-color':
+            opt.add_argument('color',help='RRGGBB')
+        elif cmd=='find-image':
+            group=opt.add_mutually_exclusive_group(required=True)
+            group.add_argument('--template',type=Path,help='本机 PNG 文件')
+            group.add_argument('--template-id')
+            opt.add_argument('--template-box',type=int,nargs=4)
+            opt.add_argument('--limit',type=int)
+        else:
+            opt.add_argument('--reference-id')
+            opt.add_argument('-o','--output',type=Path,help='保存基准时同时导出 PNG')
+    focus=sub.add_parser('visual-focus',help='检测指定颜色的焦点框和控件')
+    focus.add_argument('color')
+    focus.add_argument('--box',type=int,nargs=4)
+    focus.add_argument('--tolerance',type=int)
+    focus.add_argument('--min-size',type=int)
+    sync=sub.add_parser('sync-displays',help='主副屏时差和内容差异')
+    sync.add_argument('display_id',type=int)
+    sync.add_argument('--max-skew-ms',type=int)
+    for cmd in ('wait-visual','run-case','response'):
+        task=sub.add_parser(cmd,help='读取 JSON 文件，断言未通过时退出码为 2')
+        task.add_argument('plan',type=Path)
+        task.add_argument('-o','--output',type=Path)
+    raw=sub.add_parser('call',help='调用公开工具，例如 call mirror_stream_health')
+    raw.add_argument('tool',choices=sorted(set(cp.ROUTES)|{'mirror_capabilities'}))
+    raw.add_argument('arguments',default='{}',nargs='?')
+    raw.add_argument('-o','--output',type=Path)
+    for command in sub.choices.values():
+        command.add_argument('--json',action='store_true',default=argparse.SUPPRESS,help='紧凑 JSON')
+    ns=parser.parse_args()
+    if ns.cmd=='tools':
+        print(json.dumps([t for t in cp.TOOLS if t['name'] not in ('mirror_tasks','mirror_cancel')],ensure_ascii=False))
+        return
+    window,expected=target(ns.device) if ns.device else (ns.window,None)
+    args={k:v for k,v in vars(ns).items() if k not in ('cmd','window','device','output','json') and v is not None}
+    output=getattr(ns,'output',None)
+    name='mirror_'+ns.cmd.replace('-','_')
+    if 'plan' in args:
+        args=json.loads(ns.plan.read_text(encoding='utf-8-sig'))
+        if not isinstance(args,dict) or 'window_id' in args:
+            raise ValueError('参数须为 JSON 对象，指定窗口请用 --window')
+    if ns.cmd=='call':
+        name=ns.tool
+        args=json.loads(ns.arguments)
+        if not isinstance(args,dict) or 'window_id' in args:
+            raise ValueError('参数须为 JSON 对象，指定窗口请用 --window')
+    if ns.cmd=='record':name+='_'+args.pop('operation')
+    if ns.cmd=='find':name='mirror_find_text'
+    if ns.cmd=='compare' and output:args['include_png']=True
+    if ns.cmd=='find-image' and 'template' in args:
+        with args.pop('template').open('rb') as file:
+            data=file.read(82501)
+        if len(data)>82500:raise ValueError('模板文件须不超过 82500 字节')
+        args['png_base64']=base64.b64encode(data).decode()
+    value,image=invoke(name,args,window,expected)
+    if image:
+        output=output or Path('screen.png' if image['mimeType']=='image/png' else 'screen.jpg')
+        data=base64.b64decode(image['data'],validate=True)
+        with output.open('xb') as f:f.write(data)
+        value.update(path=str(output.resolve()),mime_type=image['mimeType'])
+    report=json.dumps(value,ensure_ascii=False,indent=None if ns.json else 2)
+    if hasattr(ns,'plan') and output:
+        with output.open('x',encoding='utf-8') as f:f.write(json.dumps(public_report(value),indent=2)+'\n')
+    print(report)
+    if hasattr(ns,'plan') and not value.get('passed',value.get('matched')):
+        sys.exit(2)
+
+
+if __name__=='__main__':
+    try:main()
+    except (ValueError,OSError,KeyError) as exc:
+        print(json.dumps(dict(error=str(exc)),ensure_ascii=False),file=sys.stderr)
+        sys.exit(1)

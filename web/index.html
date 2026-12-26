@@ -1,0 +1,346 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mirror Copilot for Android</title><link rel="stylesheet" href="/style.css">
+<header><strong>Mirror Copilot for Android</strong><div class="device-actions"><select id="devices" aria-label="选择设备"></select><button id="refresh">刷新设备</button><button id="lan-open" aria-haspopup="dialog">发现设备</button><button id="start">启动投屏</button><button id="stop" disabled>停止</button></div><div class="tool-actions"><button id="toggle-links" aria-expanded="false" aria-controls="deep-links">外链调试</button><button id="open-capabilities" aria-haspopup="dialog">功能速查</button><button id="environment" hidden>环境设置</button><button id="guide-launch">接入与授权</button><button id="help-launch">帮助</button><button id="new-window" hidden title="新建窗口 ⌘T">新建窗口</button></div><div id="control-bar"><span id="status" role="status">未连接</span><span id="control-state">正在确认控制权…</span><button data-owner="user">手动操作</button><button data-owner="test">自动测试</button><button title="观看模式，不发送设备操作" data-owner="readonly">观看模式</button><span id="control-notice" role="status"></span></div><span id="case-now" hidden role="status"></span><div id="live-health" role="status">等待连接状态</div></header>
+<dialog id="guide" aria-labelledby="guide-heading">
+<div class="guide-top"><strong id="guide-heading">Mirror Copilot for Android · 2.4.0</strong><button id="guide-done" autofocus>完成</button></div>
+<nav aria-label="帮助"><button data-guide="connect">接入与授权</button><button data-guide="quick">功能速查</button><button data-guide="privacy">隐私政策</button><button data-guide="license">软件许可</button><button data-guide="credits">第三方致谢</button></nav>
+<section id="guide-connect">
+<h2>按需连接工具</h2>
+<p>普通投屏只需 ADB 和设备授权。其余项目可以跳过，稍后从顶部「接入与授权」重新打开。</p>
+<div class="guide-row"><div><b>01　设备环境</b><p>推荐 Platform-Tools 36.0.0（ADB 1.0.41）、Python 3.12.15、scrcpy 3.3.1。可用的其他版本也可以继续。</p></div><button id="guide-env">环境设置</button></div>
+<div class="guide-row"><div><b>02　授权这台电脑调试 Android</b><p>打开设备的 USB 调试并连接数据线。在设备上核对指纹后允许调试。取消授权请在开发者选项撤销 USB 调试授权。</p><small id="guide-devices"></small></div><button id="guide-refresh">检查设备</button></div>
+<div class="guide-row"><div><b>03　命令行 CLI</b><p id="cli-tip">在 ~/.local/bin 创建 android-copilot 快捷方式。请先将应用移入应用程序目录。移除该快捷方式即可取消注册。</p></div><button id="guide-cli">注册 CLI</button></div>
+<div class="guide-row"><div><b>04　AI 客户端 MCP</b><p>选择客户端，建议先用精简只读。连接自检后复制配置，合并到客户端并重新加载。不会自动改写现有配置。</p></div><button id="guide-mcp">配置 MCP</button></div>
+<div class="guide-row"><div><b>05　本机只读 HTTP</b><p>仅在客户端需要 HTTP 时启用。配置含令牌，关闭服务即可撤销。请勿发给他人。</p></div><button id="guide-http">管理服务</button></div>
+<div class="guide-row"><div><b>06　麦克风与语音识别</b><p id="voice-tip">仅在点击语音输入时请求权限。macOS 需要支持离线普通话识别，可在系统设置中单独关闭。</p></div><div id="permissions"><button id="guide-mic">麦克风</button><button id="guide-speech">语音识别</button></div></div>
+</section>
+<section id="guide-privacy" hidden><h2>隐私政策</h2><p>适用于 Mirror Copilot for Android 2.4 桌面版。请仅调试自己拥有或获准操作的设备，并在共享或录制前取得必要同意。</p>
+<h3>本机处理与保存</h3><p>投屏会读取设备标识、画面和操作时间。OCR 与图像分析默认在本机处理。控制、控件树、日志和命令按使用情况处理，可能包含个人信息。操作记录和变化缩略图保留在会话内存中。结束投屏会清空回看，退出应用释放内存记录。</p>
+<p>发现设备会读取邻居缓存和 ADB 服务。选择局域网设备或启动投屏时会尝试读取设备序列号，用于跨窗口去重，本机设备锁文件名使用标识摘要。连接历史最多 30 条，保存在 ~/.android-web-mirror/lan-history.json。桌面接入凭据位于 ~/.android-mirror-ocr/，旧式桥接配置可能保存在 ~/.android-web-mirror/。退出应用后可删除不再需要的历史、配置和凭据。环境路径可在设置中恢复默认。便携版路径保存在 ~/.android-web-mirror/portable-paths.json。手动保存的截图、录屏、报告、用例和设备端日志需要自行清理。</p>
+<h3>共享与撤销</h3><p>诊断及断言报告导出只保留选定指标。外链资料在本机解析。导出案例和复制整理指令会过滤常见凭据，直接复制链接仍是原文。复制到剪贴板后，其他应用可能读取。请在交给模型前删除敏感内容。应用没有内置广告和远程使用统计。MCP、CLI 和本机 HTTP 可向获准的客户端返回画面、文字或诊断数据，客户端可能转交外部模型。请只授予必要权限，停用时关闭 HTTP、删除客户端配置或退出应用。切换到「观看模式」会阻止后续控制，无法撤回已发出的指令。</p>
+<p>WebRTC 仅在配对后分享无声画面，接收端可转给指定视觉服务。点击停止共享可结束后续发送。Mac 原生语音使用系统离线识别，浏览器语音服务可能联网。可在系统或浏览器权限设置撤销。</p>
+<p>如需询问数据处理、申请更正或删除，请联系向你提供该版本的发布方或组织管理员。第三方服务按各自的隐私条款处理数据。</p></section>
+<section id="guide-license" hidden><h2>软件许可 · MIT</h2><p>Mirror Copilot for Android 原创部分允许个人与商业使用、修改和分发。请保留版权声明和许可全文。第三方组件按各自条款授权，使用者应确保设备控制及内容处理已获授权。</p><pre id="mit-text"></pre></section>
+<section id="guide-credits" hidden><h2>第三方软件与致谢</h2>
+<p>感谢以下项目及其贡献者。Mirror Copilot for Android 是独立项目，第三方名称用于说明兼容性与来源。Android is a trademark of Google LLC.</p>
+<ul><li>Genymobile、Romain Vimont · scrcpy-server 3.3.1，Apache-2.0，提供设备端投屏。</li><li>PaddleOCR PP-OCRv4 与字典、RapidOCR 模型封装 · Apache-2.0，用于中文识别。</li><li>Microsoft ONNX Runtime Web 1.20.1 · MIT，提供本地 WASM 推理。</li><li>Python Software Foundation、Astral python-build-standalone · Python 3.12.15。解释器及其组件保留各自许可，见运行时 LICENSE.txt 和 SOURCE.txt。</li><li>Android SDK Platform-Tools（ADB）由用户另行提供，适用 Google 的 SDK 条款。WebKit、系统语音服务、Chrome 或 Edge 由系统或用户提供。未随包分发这些产品。</li><li>Tcl/Tk 提供便携版环境设置界面。更多来源与说明见发行包 THIRD_PARTY.md。</li></ul>
+<details><summary>scrcpy 声明与 Apache 2.0 全文</summary><pre id="apache-text"></pre></details>
+<details><summary>ONNX Runtime Web 许可</summary><pre id="onnx-text"></pre></details></section>
+<label id="comfort-row"><input type="checkbox" id="comfort"> 舒适阅读 · 放大字号和按钮间距</label>
+<p id="guide-note" role="status"></p>
+</dialog>
+
+<dialog id="lan" aria-labelledby="lan-title">
+  <div class="link-heading"><strong id="lan-title">发现局域网设备</strong><button id="lan-refresh">刷新</button><form method="dialog"><button>关闭</button></form></div>
+  <form id="lan-form">
+    <input id="lan-address" aria-label="局域网 IPv4 地址" placeholder="IPv4 地址或 IP:端口" required autocomplete="off">
+    <input id="lan-port" title="留空使用 5555" aria-label="端口（选填）" placeholder="端口 · 选填" type="number" min="1" max="65535">
+    <button id="lan-connect">连接</button>
+  </form>
+  <p>其他窗口占用的设备需先释放。端口留空使用 5555。邻居缓存可能不全，未验证地址不代表设备在线或已开启 ADB。</p>
+  <div id="lan-note" role="status"></div>
+  <div id="lan-list"></div>
+</dialog>
+<dialog id="assertions" aria-labelledby="assert-title">
+<div class="ae-bar"><strong id="assert-title">可视化断言</strong><span id="ae-device"></span>
+<button id="ae-import">导入用例</button><input hidden id="ae-file" type="file" accept=".json,application/json">
+<button id="ae-save">保存用例</button><button id="ae-close" aria-label="关闭编辑器">关闭</button></div>
+<div class="ae-grid">
+<section class="ae-preview">
+<div class="ae-row"><b>主屏快照</b><button id="ae-refresh">更新画面</button><span id="ae-size"></span></div>
+<div id="ae-stage"><canvas id="ae-image" aria-label="拖动框选或单击取色"></canvas></div>
+<div class="ae-row"><span id="ae-area">全屏</span><button id="ae-clear">清除选区</button><button id="ae-crop">截取模板</button></div>
+<small id="ae-tip"></small>
+<div class="ae-row"><b>验证结果</b><button id="ae-export" disabled>导出报告</button><button id="ae-shot" hidden>保存结束画面</button></div>
+<div id="ae-results"></div>
+</section>
+<section id="ae-fields">
+<label>用例标题<input id="ae-title" maxlength="100" placeholder="例如 播放页焦点回归"></label>
+<div class="ae-row"><select id="ae-steps" aria-label="选择步骤"></select><button id="ae-plus">＋ 步骤</button><button id="ae-remove">删除步骤</button></div>
+<label>步骤名称<input id="ae-label" maxlength="80"></label>
+<div class="ae-row"><label>超时（毫秒）<input id="ae-timeout" type="number" min="100" max="15000"></label>
+<label>匹配方式<select id="ae-mode"><option value="all">全部满足</option><option value="any">任一满足</option></select></label></div>
+<div id="ae-list"></div>
+<div class="ae-row"><button id="ae-add">＋ 条件</button><button id="ae-delete">删除条件</button></div>
+<div class="ae-row"><label>识别方式<select id="ae-type"><option value="ocr">OCR 文字</option><option value="ui">控件树</option><option value="color">颜色</option><option value="png">图片模板</option><option value="reference">像素变化</option></select></label>
+<label>预期<select id="ae-absent"><option value="no">存在</option><option value="yes">不存在</option></select></label></div>
+<div data-kind="ui">
+<div class="ae-row"><label>字段<select id="ae-field"><option value="resource-id">资源 ID</option><option value="text">文字</option><option value="content-desc">内容描述</option><option value="class">控件类型</option></select></label>
+<label>焦点<select id="ae-focus"><option value="">不限</option><option value="true">已聚焦</option><option value="false">未聚焦</option></select></label></div>
+<label>来源<select id="ae-source"><option value="activity_views">Activity · 可见视图</option><option value="uiautomator">UI Automator · 系统控件树</option></select></label>
+</div>
+<div data-kind="ocr ui">
+<label>目标内容<input id="ae-query" maxlength="200" placeholder="输入文字或从下方选择"></label>
+<div class="ae-row"><label>匹配<select id="ae-exact"><option value="no">包含</option><option value="yes">完全一致</option></select></label>
+<label data-kind="ocr">置信度下限<input id="ae-score" type="number" min="0" max="1" step=".05" placeholder="自动"></label></div>
+<div class="ae-row"><button id="ae-read">读取候选</button><select id="ae-choices" aria-label="选择识别结果"><option>从当前画面选择</option></select></div>
+</div>
+<label data-kind="color">目标颜色<input id="ae-color" type="color"></label>
+<div data-kind="png" id="ae-template"></div>
+<div data-kind="reference"><button id="ae-base">保存当前帧为基准</button><small id="ae-ref"></small></div>
+<div class="ae-row" data-kind="color png reference"><label>RGB 容差<input type="number" id="ae-tol" min="0" max="255"></label><label data-kind="color reference">最少像素<input id="ae-min" type="number" min="1"></label></div>
+<label>断言失败时<select id="ae-failure"><option value="stop">停止用例</option><option value="continue">继续下一步</option></select></label>
+<label class="ae-check"><input id="ae-evidence" type="checkbox">用例未通过时保留结束画面</label>
+</section></div>
+<div class="ae-bar"><span id="ae-message" role="status"></span><button id="ae-test">验证本步</button><button id="ae-run">运行全部</button></div>
+</dialog>
+<dialog id="capabilities" aria-labelledby="capabilities-title">
+<div class="link-heading"><strong id="capabilities-title">Mirror Copilot for Android · 功能速查</strong><form method="dialog"><button>关闭速查</button></form></div>
+<h3>局域网设备</h3>
+<p>打开「发现设备」查看 ADB 服务、历史地址和本机邻居缓存。点「填入地址」可改端口，留空使用 5555。连接成功自动选中，点「启动投屏」开始。已在投屏时请点击「新建窗口」。无线调试设备需先完成配对。</p>
+<h3>变化回看、连续操作和实时视频</h3>
+<p>在右侧「变化回看与轨迹」点击「开始观察」。变化时保留最近 24 张缩略图，选择时间可暂停回看。绿色轨迹按「视觉分析」中的高亮颜色估算，粉色表示本工具发送的触控。点「拖框标注」后在主画面拖一次画框，标注不会写进截图。停止、切换尺寸或断线会清空历史。</p>
+<p>「连续操作与语音」支持“向下两次，然后向右，确定后等待设置”。预览后在自动测试模式确认，最多八步。画面变化可能来自视频背景，需要确定结果时指定等待文字。验证失败会停止，先查记录再决定是否继续。</p>
+<p>「实时视频」仅在手动配对后发送画面。接收端和配置说明在安装包 realtime 目录。模型建议不会自动下发。分享期间请避开敏感内容，结束后点击「停止共享」。</p>
+<h3>视觉分析与测试报告</h3>
+<p>在右侧「视觉分析」输入高亮色，检查候选框的尺寸、中心和边距。候选框不能证明系统焦点。输入副屏逻辑 ID，对比两路视频的收帧时差和画面差异。点击「可视化断言」添加步骤，选择 OCR、控件树、颜色、模板或像素变化。拖框选区或单击取色只作用于本机快照。用例运行时读取实时投屏，可保存用例、导入 JSON 和导出报告。</p>
+<p>用 <code>mirror_visual_focus</code> 测量，用 <code>mirror_sync_displays</code> 对比主副屏。用 <code>mirror_wait_visual</code> 等待同帧条件，用 <code>mirror_response</code> 结合操作编号测量，用 <code>mirror_run_case</code> 执行多步检查。</p>
+<h3>像素检查与命令行</h3>
+<p>用 <code>mirror_compare</code> 保存基准，再传 reference_id 逐像素比较。用 <code>mirror_find_color</code> 查颜色，用 <code>mirror_find_image</code> 查原尺寸 PNG 或存帧中的区域。tolerance 为每个 RGB 通道允许的误差，默认 0。结果坐标均为投屏原尺寸。</p>
+<p>每个投屏最多保留四帧，断开后释放。命令行可从安装镜像选装。先用 <code>android-copilot windows</code> 查看目标窗口。</p>
+<h3>AI 客户端接入</h3><p>在诊断面板展开「AI 客户端 · MCP」，选择客户端及权限。推荐先用精简只读。连接自检验证本地服务，模型是否选对工具需通过实际对话检查。多设备先核对窗口。</p>
+<h3>多设备与并发</h3>
+<p>按 ⌘T 或点击「新建窗口」后选择另一台设备。每个标签页单独切换控制模式。⌘1 返回主窗口。通过 <code>mirror_windows</code> 查询设备，再传 <code>window_id</code> 指定窗口。省略时使用主窗口。</p>
+<p>主屏截图、像素识别、副屏取图、画面观察和 OCR 分开排队。可在诊断面板查看各队列的待处理数量。同一设备的控制任务请逐个执行。用 <code>mirror_tasks</code> 查看本客户端正在执行的请求，用 <code>mirror_cancel</code> 按 task_id 请求取消。已发送的操作不会撤销。</p>
+<h3>投屏与录制</h3>
+<p>右侧常驻诊断面板，展开「操作记录」可查看按键、触控和命令耗时。macOS 可在「环境设置」中选择 Python 3、ADB 和 scrcpy，自定义路径均可选。选「默认」自动查找 ADB，并优先使用内置 Python 和 scrcpy。选「自己指定」后才需填写该项路径。</p>
+<p>在右侧「操作授权」勾选录屏，点击「开始录屏」后，从下一个关键帧开始录制当前投屏。点击「停止录屏」或停止投屏即可保存无声 MP4，保存到 <code>~/Movies/Mirror Copilot for Android/</code>。</p>
+<p>Codex 录屏请先切到「自动测试」，再单独授权录屏。使用 mirror_record_start、mirror_record_status、mirror_record_stop，切回用户模式时自动结束录屏。只读 OCR 无录屏权限。</p>
+<h3>识别投屏文字</h3>
+<p>启动投屏后，点右侧「识别文字」读取当前帧。投屏继续播放，拖框可单独识别一行，不会触控设备。「更新画面」抓取最新一帧。</p>
+<p>输入文字筛选结果，悬停查看位置。图标误识别时可勾选「仅显示置信度 ≥ 80%」。复制 JSON 可获得文本、置信度和投屏像素坐标 [x, y, 宽, 高]。</p>
+<section id="ocr-guide" hidden>
+<h3>让 Codex 读取投屏</h3>
+<p>截取副屏时，用 <code>mirror_display_screenshot</code> 不带参数列出屏幕，再传入指定的 <code>display_id</code>。连续预览可在 10 秒内复用副屏视频连接。单次物理屏截图可用 <code>transport="adb"</code>。副屏截图仅用于查看，不改变主屏控制目标。</p>
+<p>查看图标或布局时，<code>mirror_screenshot</code> 直接读取投屏帧，默认返回长边不超过 960 像素的预览。可用 <code>box</code> 裁剪局部，或用 <code>mode=detail</code> 查看原尺寸。像素测量用 <code>mode=png</code>。</p>
+<p>用 <code>mirror_map_point</code> 换算截图坐标。点击或滑动可直接传 <code>screenshot_id</code> 和截图坐标。按键后将操作编号传入 <code>after_operation</code>，只取操作完成后收到的帧。要确认应用响应，还需检查目标内容或焦点。</p>
+<p>配置 <code>android_copilot</code> 后，保持此窗口投屏即可。无需打开识别窗口或接管为自动测试。可直接对 Codex 说</p>
+<ul>
+<li>「列出当前屏幕上的标题和按钮。」<code>mirror_ocr</code></li>
+<li>「找出‘系统设置’的位置。」<code>mirror_find_text</code></li>
+<li>「等‘保存成功’出现，最多等 8 秒。」<code>mirror_wait_text</code></li>
+</ul>
+<p>用 <code>mirror_inspect</code> 同时查看画面文字、控件焦点和投屏状态。仅需画面时可传 source=none。连续查看指定副屏前，用 <code>mirror_preheat</code> 传入逻辑 display_id 后台预热。</p>
+<p>自动测试下，<code>mirror_click_text</code> 点击唯一完整匹配的文字，verify_text 可指定操作后要看到的文字。重名、低置信度或目标移动时取消。超时后先核对当前画面和操作记录。</p>
+<p>连接异常时用 <code>mirror_diagnose</code> 查看 ADB 状态、连接阶段和最近错误。用 <code>mirror_observe</code> 等待局部画面变化或稳定，精确定位请用原尺寸 PNG。</p>
+<p>自动测试中用 <code>mirror_act_and_verify</code> 按一次导航键或点击一次，等待画面变化、稳定或目标文字。超时先检查 sent 和当前画面，避免重复操作。</p>
+<p>对于短暂菜单，切换到「自动测试」后，可让 Codex 调用 <code>mirror_press_and_read</code>，只按一次方向键、菜单键或确定键，再读取按键后的新画面。指定目标文字后，未匹配时只重试识别。</p>
+<p>识别在本机按需运行。OCR 工具只读取文字和位置。停止投屏即停止读取。配置入口在「诊断与操作记录 → AI 客户端 · MCP」。</p>
+</section>
+<h3>设备与调试</h3>
+<ul>
+<li><strong>设备与投屏</strong>：顶部选择 ADB 设备，启动或停止投屏。</li>
+<li><strong>触控与按键</strong>：点击或拖动投屏画面。右侧可截图，发送方向键、返回、Home 和音量键。「按键工具」支持自定义 KeyCode、持续按住和连发，「坐标操作」支持点击、长按和滑动。</li>
+<li><strong>外链调试</strong>：直接输入自定义协议或 HTTPS 链接，或从文件批量导入。支持 XLSX、CSV、TSV、JSON、TXT 和 Markdown。先检查行号和错误，再确认导入有效条目。自定义案例仅在当前标签页保存，可导出 JSON 供下次使用。请核对包名与设备后手动发送。</li>
+<li><strong>诊断与操作记录</strong>：查看收帧和显示时间、操作结果，导出记录。可按需读取设备和安装包信息、写入或读取 Logcat 标记。</li>
+<li><strong>ADB 命令</strong>：「诊断与操作记录 → ADB 命令」支持单次设备 Shell 命令，例如 <code>adb shell dumpsys usb</code>。</li>
+<li><strong>AI 客户端 · MCP</strong>：「诊断与操作记录 → AI 客户端 · MCP」可选择客户端和权限，复制配置并自检。默认精简只读，完整模式可用 <code>mirror_capabilities</code>。</li>
+<li><strong>交互测试</strong>：「诊断与操作记录 → 交互测试」可连续发送按键、看焦点和控件树、按标记查日志。</li>
+<li id="python-script-capability" hidden><strong>Python 脚本</strong>：可在「诊断与操作记录」里运行服务启动时指定的脚本。</li>
+<li><strong>控制权</strong>：顶部切换手动操作、自动测试和观看模式。外链和 ADB 命令需要当前窗口持有控制权，选中设备即可使用。触控和按键还需启动投屏。</li>
+</ul>
+
+</dialog>
+<dialog id="ocr-panel" aria-label="投屏文字识别">
+<div class="link-heading"><strong>文字识别 · 当前帧</strong><button id="close-ocr">关闭</button></div>
+<iframe title="投屏 OCR" id="ocr-view"></iframe>
+</dialog>
+<main class="diagnostic-open"><section id="viewport"><canvas id="screen" width="1600" height="960" tabindex="0" aria-label="Android 设备画面，支持点击、拖动和方向键"></canvas><div id="empty">选择已通过 ADB 连接的设备，点击启动投屏</div></section><aside><button data-key="4">返回</button><button data-key="3">Home / 主页</button><button data-key="187">最近任务</button><hr><button data-key="19">↑</button><div><button data-key="21">←</button><button data-key="23">确定</button><button data-key="22">→</button></div><button data-key="20">↓</button><hr><button data-key="85">播放 / 暂停</button><div><button data-key="24" aria-label="音量加">音量＋</button><button data-key="25" aria-label="音量减">音量－</button></div><button data-key="164">静音切换</button><button id="record" disabled>开始录屏</button><small id="record-state" role="status"></small><button id="open-ocr" disabled aria-haspopup="dialog">识别文字</button><button id="capture">保存截图</button>
+<details id="key-tools"><summary>按键工具</summary>
+<label for="custom-key">KeyCode <input id="custom-key" type="number" min="0" max="2147483647" step="1" value="23"></label>
+<label for="key-preset">常用键 <select id="key-preset"><option value="23">确定 (23)</option><option value="3">Home (3)</option><option value="4">返回 (4)</option><option value="82">菜单 (82)</option><option value="24">音量＋ (24)</option><option value="25">音量－ (25)</option><option value="164">静音 (164)</option><option value="26">电源 (26)</option><option value="19">方向上 (19)</option><option value="20">方向下 (20)</option><option value="21">方向左 (21)</option><option value="22">方向右 (22)</option></select></label>
+<button id="key-hold" aria-pressed="false">按住 KeyCode 23</button><p id="key-held-state" role="status">未按下</p><button id="key-tap">单击 KeyCode</button>
+<small>点击“按住”持续保持，再点同一按钮松开；按住期间锁定 KeyCode。快捷按钮仍为短按。</small>
+<label>次数 <input id="key-count" aria-label="连发次数" type="number" min="1" max="500" value="10"></label>
+<label>间隔 ms <input id="key-interval" aria-label="连发间隔毫秒" type="number" min="50" max="5000" value="100"></label>
+<label>连发方式 <select id="key-repeat-mode"><option value="tap">连续短按</option><option value="down">按住重复</option></select></label><button id="key-repeat">连发 KeyCode</button><button id="key-release">停止连发 / 松开全部</button><details><summary>兼容事件</summary><button id="key-long">系统长按事件</button><small>固定时长的 Android 长按事件，会自动松开；与持续按住不同。</small></details><p id="key-status" role="status">需要先启动投屏。</p></details><details><summary>坐标操作</summary><label>X <input id="x" type="number" value="0" min="0"></label><label>Y <input id="y" type="number" value="0" min="0"></label><button id="tap">点击坐标</button><label>长按 ms <input id="touch-duration" aria-label="触屏长按毫秒" type="number" min="300" max="10000" value="800"></label><button id="long-touch">长按坐标</button><label>终点 X <input id="endX" type="number" value="0" min="0"></label><label>终点 Y <input id="endY" type="number" value="0" min="0"></label><button id="swipe">滑动到终点</button><small>使用下方显示的视频分辨率坐标</small></details><small>点击画面后可使用方向键、Enter、Esc。<br>长按和拖动直接作用于设备。<br>投屏不传输声音。</small></aside><section id="deep-links" hidden aria-label="外链调试面板">
+<div class="link-heading"><strong>外链调试</strong><button id="close-links" aria-label="关闭外链调试">关闭</button></div>
+<p class="hint">先粘贴链接或导入案例，再确认目标应用。只有点击发送才会操作设备。</p>
+<div class="link-heading"><b>1　选择案例</b><button id="link-import">导入案例…</button></div>
+<select id="link-source" aria-label="案例来源"><option value="manual">直接输入链接</option><option value="custom" disabled>我的案例（尚未导入）</option></select>
+<div id="link-library">
+<input type="search" id="link-filter" placeholder="搜索标题、包名或链接" aria-label="搜索案例">
+<select id="link-case" aria-label="选择外链案例"><option>尚未导入</option></select>
+<p id="link-expect" hidden></p>
+<details id="link-rules" hidden><summary>查看自动验证条件</summary><pre id="link-steps"></pre></details>
+<p id="link-origin" class="hint"></p>
+<details id="link-help"><summary>查看案例说明</summary><pre id="link-notes"></pre></details>
+<div id="link-clear-form" hidden><p>要清空当前页的所有导入案例吗？未导出内容将丢失。</p><div class="link-actions"><button id="link-clear-confirm">确认清空</button><button id="link-clear-cancel">取消</button></div></div>
+<div id="link-manage" hidden class="link-actions"><button id="link-export">脱敏导出案例</button><button id="link-clear">清空我的案例</button></div>
+</div>
+<b>2　检查应用与链接</b>
+<label for="link-package">目标应用包名</label><input id="link-package" maxlength="255" placeholder="com.example.app" autocomplete="off" spellcheck="false">
+<label for="link-uri">完整链接</label><textarea id="link-uri" maxlength="8192" rows="3" placeholder="demo://detail?id=123" spellcheck="false"></textarea>
+<div class="link-actions"><button id="link-copy">复制链接</button><button id="link-save">存入我的案例</button></div>
+<div id="link-save-form" hidden><label for="link-title">新案例标题</label>
+<input id="link-title" maxlength="120" placeholder="例如 商品详情">
+<div class="link-actions"><button id="link-save-confirm">另存为新案例</button><button id="link-save-cancel">取消</button></div></div>
+<details id="link-edit"><summary id="link-param-title">编辑查询参数</summary>
+<p class="hint">粘贴链接自动解析。编辑参数会更新链接，已签名的 URL 可能因此失效。</p>
+<div id="link-params"></div><button id="link-add">＋ 添加参数</button>
+</details>
+<b>3　确认发送</b>
+<div id="link-target"></div>
+<p id="link-validation" role="status"></p>
+<details><summary>查看设备端命令</summary><textarea id="link-preview" rows="4" readonly aria-label="命令预览"></textarea></details>
+<div class="link-actions" id="link-dispatch"><button id="link-send">发送到设备</button><button id="link-verify" hidden>发送并验证</button></div><p id="link-status" role="status"></p>
+<pre id="link-result" aria-label="外链执行结果"></pre>
+<dialog id="link-importer" aria-labelledby="link-import-title">
+<div class="link-heading"><strong id="link-import-title">导入外链案例</strong><button id="link-cancel">取消</button></div>
+<p class="hint">文件只在本机解析，案例保留在当前设备页，关闭页面前可导出。导入不会执行链接。</p>
+<details id="link-assist">
+<summary>有协议文档或测试用例？让模型整理</summary>
+<p>1　选择外链和用例资料，或直接粘贴。请先删除账号、令牌和其他敏感信息。</p>
+<input type="file" id="link-material-files" multiple hidden accept=".docx,.xlsx,.md,.txt,.json,.csv,.tsv">
+<button id="link-pick">选择资料（可多选）</button>
+<p class="hint">每份 ≤ 1 MB。读取 Word 正文、Excel 首张表或 UTF-8 文本，不提取图片。PDF 和截图可自行附给模型。</p>
+<textarea id="link-material" rows="5" aria-label="待整理的外链和用例" placeholder="粘贴链接、包名和预期结果，例如打开详情后显示「商品详情」。"></textarea>
+<p role="status" id="link-read"></p>
+<details><summary>预览整理指令</summary><pre id="link-instruction"></pre></details>
+<p>2　复制后粘贴到 Codex 或其他模型。应用不会自动上传资料。</p>
+<button id="link-prompt">脱敏复制指令和资料</button><small>自动隐藏常见凭据。请先移除个人信息和图片等敏感内容，复制或导出前人工核对。</small>
+<p role="status" id="link-copied"></p>
+<p>3　把模型返回的 JSON 粘到下方，解析后检查每条预期和断言。</p>
+</details>
+<div class="link-actions"><button id="link-file-open">选择文件…</button><button id="link-template">下载 CSV 模板</button></div>
+<input id="link-file" hidden type="file" accept=".txt,.md,.csv,.tsv,.xlsx,.json">
+<p class="hint">支持 Excel（.xlsx 首张表）、UTF-8 CSV、TSV、JSON、Markdown 和 TXT。最多 1 MB、500 条。</p>
+<details><summary>格式示例</summary>
+<p>表格首行写「标题、链接、包名、说明、预期结果」，后三列可省略。Excel 公式请先粘贴为值。</p>
+<pre>标题,链接,包名,说明
+详情,demo://detail?id=1,com.example.app,商品页</pre>
+<p>JSON 数组</p><pre>[{"title":"详情","uri":"demo://detail?id=1","package":"com.example.app"}]</pre>
+<p>文本每行一个链接，可在前面加标题和空格。也可用 Markdown 链接或表格。</p>
+</details>
+<label for="link-paste">粘贴模型返回的 JSON，或每行一条链接</label>
+<textarea id="link-paste" rows="4" placeholder="商品详情 demo://detail?id=123&#10;https://example.com/help"></textarea>
+<div class="link-heading"><button id="link-check">解析粘贴内容</button><span id="link-filename"></span></div>
+<div id="link-report" role="status"></div><div id="link-errors"></div>
+<button hidden id="link-repair">复制修正指令和错误信息</button>
+<textarea id="link-manual-copy" hidden readonly aria-label="手动复制指令"></textarea>
+<div id="link-confirm" hidden>
+<label for="link-default">为缺少包名的案例统一填写（可选）</label>
+<input id="link-default" placeholder="例如 com.example.app" spellcheck="false">
+<div id="link-sample"></div>
+<button id="link-apply">确认导入</button>
+</div></dialog>
+</section><section id="diagnostics-panel" aria-label="诊断与操作记录面板">
+<div class="link-heading"><strong>诊断与操作记录</strong></div>
+<details id="permissions-panel"><summary>操作授权 · 默认关闭</summary>
+<p>仅当前窗口和设备有效，15 分钟后失效。切换控制模式或会话后需重新授权。自动测试模式下，已接入的控制客户端也能使用对应能力。</p>
+<label><input type="checkbox" data-grant="record"> 录屏 · 保存当前画面到电脑</label>
+<label><input type="checkbox" data-grant="shell"> ADB Shell · 可修改设备数据</label>
+<label hidden><input type="checkbox" data-grant="python"> Python · 在电脑上执行指定脚本，仅限自动测试</label>
+<p id="permission-message" role="status"></p></details>
+<button id="open-assertions">可视化断言</button>
+<details id="watch-panel"><summary>变化回看与轨迹</summary>
+<small>只保留本窗口最近 24 张变化缩略图。关闭采集或断开即清空。焦点按「视觉分析」高亮色估算。</small>
+<label>最小变化百分比 <input id="watch-percent" type="number" min="0.01" max="100" step="0.01" value="0.4"></label>
+<button id="watch-toggle">开始观察</button>
+<button id="watch-mark" disabled>拖框标注</button><button id="watch-clear" disabled>清除轨迹与标注</button>
+<small id="watch-state" role="status"></small>
+<select id="watch-history" aria-label="回看画面"><option value="">跟随最新</option></select>
+<canvas id="watch-preview" hidden aria-label="历史变化缩略图"></canvas>
+</details>
+<details><summary>连续操作与语音</summary>
+<small>支持上、下、左、右、确定、菜单和返回。每步等待变化，末步可等待文字。验证失败即停。</small>
+<input id="plan-input" maxlength="200" placeholder="向下两次，然后向右，确定后等待设置" aria-label="导航指令">
+<button id="listen">语音输入</button>
+<small id="speech-note"></small>
+<button id="plan-preview">预览步骤</button>
+<pre id="plan-result" role="status"></pre>
+<button id="plan-run" disabled>确认执行 · 仅自动测试</button>
+</details>
+<details><summary>实时视频 · WebRTC</summary>
+<small>仅向你配对的本机接收端发送无声投屏。接收端可将画面提交给本机视觉模型。建议需手动预览并确认。</small>
+<input id="rtc-code" type="password" autocomplete="off" placeholder="粘贴接收端配对码" aria-label="接收端配对码">
+<button id="rtc-start">开始共享</button><button id="rtc-stop" disabled>停止共享</button>
+<pre id="rtc-status" role="status"></pre>
+<button id="rtc-use" disabled>将建议填入连续操作</button>
+</details>
+<details id="visual-tools">
+<summary>视觉分析</summary>
+<label>高亮颜色 <input id="highlight" type="color" value="#ffffff"></label>
+<label>RGB 容差 <input id="highlight-tol" type="number" min="0" max="255" value="16"></label>
+<button id="focus-boxes">测量高亮控件</button>
+<small>按颜色寻找矩形候选，使用原投屏像素。系统焦点请用「交互测试」核对。</small>
+<label>副屏逻辑 ID <input id="pair-id" type="number" min="1" value="2"></label>
+<button id="pair-read">分析主副屏</button>
+<small>时差按电脑收帧时间计算，静止画面可能长时间没有新帧。</small>
+<details><summary>高级 · 用例 JSON</summary><label>只读断言用例 · JSON<textarea id="case-plan" rows="8" spellcheck="false" placeholder="打开可视化断言创建用例，或粘贴自己的 JSON"></textarea></label>
+<button id="case-run">运行用例</button><button id="case-copy">复制用例</button></details>
+<label>已发送的操作编号 <input id="response-id" placeholder="WM-…" autocomplete="off"></label>
+<button id="response-read">分析首次命中耗时</button>
+<small>使用上方用例的第一步（限 OCR 和像素条件），从现在起采样。仅计算操作完成后命中的画面，无法回看已消失的状态。</small>
+<p id="analysis-status" role="status"></p><pre id="analysis-report"></pre>
+<button id="analysis-save" disabled>导出报告 JSON</button>
+</details>
+<details id="interactive-test" open>
+<summary>交互测试</summary>
+<form id="test-keys-form">
+<label>KeyCode 序列 <input id="test-keys" placeholder="20 19 22 23" autocomplete="off" maxlength="255" required></label>
+<label>间隔（毫秒） <input id="test-interval" type="number" min="0" max="500" value="250" required></label>
+<button id="test-send-keys" type="submit" disabled>发送按键</button>
+</form>
+<small>上 19 · 下 20 · 左 21 · 右 22 · 确定 23 · 返回 4。发送按键和打标记需要先接管为自动测试。</small>
+<div>
+<label>控件筛选 <input id="test-view-filter" placeholder="文本或资源 ID" maxlength="200"></label>
+<button id="test-focus" type="button" disabled>查焦点</button>
+<button id="test-tree" type="button" disabled>读取控件树</button>
+</div>
+<div>
+<button id="test-mark" type="button" disabled>打日志标记</button>
+<label>操作编号 <input id="test-marker" placeholder="WM-…" maxlength="40" autocomplete="off"></label>
+<button id="test-read-log" type="button" disabled>查标记后的日志</button>
+</div>
+<p id="test-status" role="status"></p>
+<pre id="test-result" hidden></pre>
+<details>
+<summary>临时指令</summary>
+<form id="commands-form">
+<label for="commands-input">每行一条，按顺序执行</label>
+<textarea id="commands-input" rows="6" maxlength="8000" spellcheck="false" placeholder="mark 检查焦点&#10;keys 20 23&#10;wait 500&#10;focus&#10;log" required></textarea>
+<small><code>keys</code> 发键，<code>wait</code> 等待毫秒数，<code>focus</code> 查焦点，<code>tree</code> 查控件，<code>mark</code> 打标记，<code>log</code> 查日志，<code>adb shell …</code> 执行设备命令。支持以 <code>#</code> 开头的注释。</small>
+<div><button id="commands-run" type="submit" disabled>运行指令</button><button id="commands-stop" type="button" disabled>停止后续指令</button></div>
+</form>
+<p id="commands-status" role="status"></p>
+<pre id="commands-output" hidden></pre>
+</details>
+</details>
+<details id="agent-panel"><summary>AI 客户端 · MCP</summary>
+<div id="agent-options"><label>客户端<select id="agent-client"><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="cursor">Cursor</option><option value="gemini">Gemini CLI</option><option value="vscode">VS Code</option><option value="json">通用 JSON</option></select></label>
+<label>权限<select id="agent-profile"><option value="lite">精简只读 · 8</option><option value="ocr">仅 OCR · 3</option><option value="full">完整 · 49</option></select></label>
+<small>完整模式仅在自动测试时允许控制。模型服务可能收到识别文字和截图。请先核对客户端。</small>
+<button id="agent-check">连接自检</button></div>
+<button id="agent-copy">复制 stdio 配置</button>
+<button id="agent-guide">复制通用 Agent 指南</button>
+<p id="agent-status" role="status"></p>
+<details id="agent-admin" hidden><summary>本机 HTTP · 仅精简只读</summary>
+<p id="agent-http-state"></p><small>只监听本机。HTTP 配置为通用 JSON，含独立令牌，请勿分享。关闭或重启后失效。</small>
+<button id="agent-enable">启用本机 HTTP</button><button id="agent-disable" hidden>关闭并撤销令牌</button>
+<button id="agent-copy-http" hidden>复制 HTTP 配置</button></details>
+<details><summary>工具调用统计</summary><small>本次应用运行期间，每项最近 100 次后端调用。仅保留工具名、耗时和错误计数。自检也会产生调用。</small>
+<button id="agent-refresh">刷新统计</button><pre id="agent-stats"></pre></details>
+</details>
+<p class="hint">采样与记录默认只在电脑端进行。仅凭画面停止更新，无法判断应用是否卡死或调试器是否暂停。</p>
+<details open><summary>画面与延迟</summary><pre id="diag-queues"></pre><pre id="diag-frame"></pre><pre id="diag-delay"></pre></details>
+<details><summary>ADB 命令</summary>
+<form id="adb-shell-form">
+<label for="adb-shell-command">设备 Shell 命令</label>
+<input id="adb-shell-command" placeholder="adb shell dumpsys usb" maxlength="3000" spellcheck="false" autocomplete="off" required>
+<button id="adb-shell-send" type="submit" disabled>执行命令</button>
+</form>
+<small>当前设备 <span id="adb-shell-target">未选择</span>。适合单次查询与调试，等待输出最多 10 秒。</small>
+<p id="adb-shell-status" role="status"></p>
+<pre id="adb-shell-output" hidden></pre>
+</details>
+<details id="python-script-panel" hidden><summary>Python 脚本</summary>
+<p id="python-script-name" class="hint"></p>
+<p id="python-script-workdir" class="hint"></p>
+<button id="python-script-run" type="button" disabled>运行脚本</button>
+<p id="python-script-status" role="status"></p>
+<pre id="python-script-output" hidden></pre>
+</details>
+<details open><summary>操作记录（显示最近 100 条）</summary><small>记录命令返回，不代表应用已响应；点击坐标与 KeyCode 在详情列。内存最多保留 1500 条，重启清空。</small><button id="diag-export">导出记录 JSON</button><div class="audit-scroll"><table><thead><tr><th>编号</th><th>客户端发送</th><th>服务端接收</th><th>操作</th><th>详情</th><th>结果/耗时</th><th>Logcat标记</th></tr></thead><tbody id="operation-list"></tbody></table></div></details>
+<details><summary>同步标记到 Logcat（默认关闭）</summary><label><input id="diag-sync" type="checkbox">按操作合并写 操作标记</label><small>切换控制权或结束投屏后自动关闭。开启后最多每秒合并写一批。标记包含操作编号和原始操作时间；Logcat 写入时间可能稍后。不持续读取日志。</small><input id="diag-mark-label" aria-label="日志标记内容" maxlength="200" value="人工检查点"><button id="diag-mark">打一次日志标记</button><button id="diag-read-log">读取最近标记日志</button><p id="diag-log-status" role="status"></p><pre id="diag-log-output"></pre></details>
+<details><summary>设备与已安装应用（按需读取）</summary><label>包名 <input id="diag-package" placeholder="选填，读取 APK 时必填" aria-label="诊断目标包名"></label><button id="diag-info">读取设备与版本信息</button><button id="diag-apk">读取 APK 构建信息（渠道 / 时间 / commit）</button><small>深度读取会把已安装 APK 临时拉到电脑解析，可能占用设备传输带宽；不会安装或修改 APK。未知字段不猜测。</small><p id="diag-info-status" role="status"></p><pre id="diag-info-result"></pre></details>
+</section></main><footer id="stats">画面由设备实时编码传输；无需关闭 Android Studio 的 ADB。</footer><script src="/observe.js"></script><script src="/stream.js"></script><script src="/app.js"></script><script src="/lan.js"></script><script src="/keys.js"></script><script src="/privacy.js"></script><script src="/links.js"></script><script src="/diagnostics.js"></script><script src="/assertions.js"></script><script src="/agents.js"></script><script src="/vision.js"></script><script src="/studio.js"></script><script src="/realtime.js"></script><script src="/setup.js"></script></html>

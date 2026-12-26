@@ -1,0 +1,9 @@
+This plugin bundles the unmodified scrcpy-server 3.3.1 binary.
+Project: https://github.com/Genymobile/scrcpy
+Source release: https://github.com/Genymobile/scrcpy/releases/tag/v3.3.1
+
+Copyright (C) 2018 Genymobile
+Copyright (C) 2018-2025 Romain Vimont
+Licensed under the Apache License, Version 2.0. See LICENSE in this directory.
+
+The rest of Android Web Mirror is a separate client and local browser bridge.

@@ -1,0 +1,32 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check tracked files and source archive
+        run: |
+          git -c core.quotepath=false ls-files | LC_ALL=C sort | diff -u portable/source-files.txt -
+          python3 -B portable/source.py
+          python3 -B portable/sbom.py > dist/SBOM.cdx.json
+      - name: Offline tests
+        run: |
+          python3 -B -m unittest discover -s tests
+          node --test tests/*.cjs
+          python3 -B bench/soak.py --seconds 10
+      - name: Verify pinned assets and build
+        if: runner.os == 'macOS'
+        run: |
+          python3 -B ocr-lab/prepare.py
+          python3 -B portable/build.py
+          macos/build.sh --smoke

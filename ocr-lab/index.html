@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob:">
+<title>Mirror Copilot for Android · 文字识别</title>
+<style>
+body{background:#111720;color:#edf4ff;font:15px/1.6 system-ui;margin:4vw auto;width:92vw;max-width:1440px}
+h1{font-size:24px}small,output{color:#94b4c7}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0}
+button,select,::file-selector-button{border:none;border-radius:6px;padding:9px 15px;background:#293b50;color:white;cursor:pointer}
+button{background:#5de3c7;color:#092820;font-weight:bold}
+:disabled{opacity:.55}
+main{display:grid;grid-template-columns:2fr 1fr;gap:22px}
+canvas{width:100%;background:#1b2432;cursor:crosshair;touch-action:none}
+section{overflow:auto;max-height:70vh}
+section div{padding:7px 10px;border-bottom:1px solid #304051}
+section div:hover{background:#293b50}
+small{float:right;font-variant-numeric:tabular-nums}
+@media(max-width:760px){main{display:block}}
+body.embedded{margin:8px auto;width:98vw}
+.embedded h1,.embedded input[type=file],.embedded #file-help{display:none}
+#actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#actions input{padding:9px;background:#1b2432;border:1px solid #304051;border-radius:6px;color:inherit}
+#actions button{background:#293b50;color:#edf4ff}
+section div{cursor:text;overflow-wrap:anywhere}
+</style>
+<h1>Mirror Copilot for Android · 中文文字识别</h1>
+<span id="file-help">选取本地截图后可识别整屏。</span>拖框识别单行，悬停文字定位。图片仅在本机处理。
+<div id="actions">
+<button hidden id="refresh">更新画面</button>
+<input type="search" placeholder="筛选识别结果" aria-label="筛选识别结果">
+<label><input type="checkbox" id="confident"> 仅显示置信度 ≥ 80%</label>
+<button id="copy" disabled>复制文本</button><button id="json" disabled>复制 JSON</button>
+</div>
+<header>
+<input type="file" accept="image/png,image/jpeg,image/webp" aria-label="截图">
+<select aria-label="检测长边"><option value="960">长边 960 px</option><option value="640">长边 640 px</option></select>
+<button disabled>识别整屏</button>
+<output>等待截图</output>
+</header>
+<main><canvas width="1000" height="600"></canvas><section></section></main>
+<script>
+const $ = s => document.querySelector(s);
+const canvas = $('canvas'), ctx = canvas.getContext('2d');
+const file = $('input[type=file]'), run = $('header button'), statusText = $('output'), list = $('section');
+let worker, lines = [], generation = 0;
+const embedded = window.parent !== window;
+const refresh = $('#refresh'), filter = $('input[type=search]');
+function ensureWorker() {
+  if (worker) return;
+  worker = new Worker('worker.js');
+  worker.onerror = e => fail(e.message);
+  worker.onmessage = receive;
+}
+let frame, start, busy = false;
+function lock(value) {
+  busy = value;
+  refresh.disabled = file.disabled = $('select').disabled = value;
+  run.disabled = value || !frame;
+}
+function paint(boxes = []) {
+  ctx.drawImage(frame, 0, 0);
+  ctx.lineWidth = Math.max(2, canvas.width/700);
+  ctx.strokeStyle = '#5de3c7';
+  for (const box of boxes) ctx.strokeRect(...box);
+}
+function resetResults() {
+  list.replaceChildren();
+  lines = [];
+  filter.value = '';
+  $('#copy').disabled = $('#json').disabled = true;
+}
+function setFrame(bitmap) {
+  frame?.close();
+  frame = bitmap;
+  canvas.width = frame.width;
+  canvas.height = frame.height;
+  paint();
+  resetResults();
+  statusText.textContent = frame.width+' × '+frame.height;
+}
+file.onchange = async () => {
+  if (!file.files.length) return;
+  lock(true);
+  try {
+    const bitmap = await createImageBitmap(file.files[0]);
+    setFrame(bitmap);
+  } catch (e) { statusText.textContent = String(e); }
+  finally { lock(false); }
+};
+async function scan(box) {
+  lock(true);
+  resetResults();
+  paint(box ? [box] : []);
+  statusText.textContent = '正在识别…';
+  try {
+    ensureWorker();
+    const id = generation;
+    const image = await createImageBitmap(frame);
+    if (id !== generation || !worker) return image.close();
+    worker.postMessage({image, box, limit: Number($('select').value)}, [image]);
+  } catch (e) { fail(e); }
+}
+function fail(error) {
+  worker?.terminate();
+  worker = null;
+  statusText.textContent = String(error)+' · 请检查 ocr-lab/prepare.py 是否已运行';
+  lock(false);
+}
+function receive({data}) {
+  if (data.error) return fail(data.error);
+  lock(false);
+  lines = data.lines.filter(line => line.text.trim());
+  showRows();
+  statusText.textContent = '初始化 '+Math.round(data.initMs)+' ms · 识别 '+Math.round(data.totalMs)+' ms · '+lines.length+' 行';
+}
+function visibleLines() {
+  return lines.filter(line => (!$('#confident').checked || line.score >= 0.8) && line.text.includes(filter.value.trim()));
+}
+function showRows() {
+  list.replaceChildren();
+  const matches = visibleLines();
+  $('#copy').disabled = $('#json').disabled = !matches.length;
+  const boxes = matches.map(line => line.box);
+  if (frame) paint(boxes);
+  for (const {text, score, box} of matches) {
+    const row = document.createElement('div'), label = document.createElement('small');
+    label.textContent = Math.round(score*100)+'%';
+    row.append(label, text);
+    row.title = 'x, y, 宽, 高 = '+box.join(', ');
+    row.onmouseenter = () => { if (!busy && !start) paint([box]); };
+    row.onmouseleave = () => { if (!busy && !start) paint(boxes); };
+    list.append(row);
+  }
+};
+filter.oninput = showRows;
+$('#confident').onchange = showRows;
+async function copy(json) {
+  const matches = visibleLines();
+  const content = json ? JSON.stringify({width: frame.width, height: frame.height, lines: matches})
+    : matches.map(line => line.text).join('\n');
+  try {
+    await navigator.clipboard.writeText(content);
+    statusText.textContent = '已复制 '+matches.length+' 行';
+  } catch { statusText.textContent = '复制失败，请检查剪贴板权限'; }
+}
+$('#copy').onclick = () => copy(false);
+$('#json').onclick = () => copy(true);
+run.onclick = () => scan();
+if (embedded) {
+  document.body.classList.add('embedded');
+  refresh.hidden = false;
+  window.clearMirrorFrame = () => {
+    generation++;
+    if (busy) { worker?.terminate(); worker = null; }
+    frame?.close();
+    frame = start = null;
+    canvas.width = canvas.width;
+    resetResults();
+    lock(false);
+  };
+  window.captureMirrorFrame = refresh.onclick = async () => {
+    window.clearMirrorFrame();
+    lock(true);
+    const id = generation;
+    try {
+      const bitmap = await createImageBitmap(parent.document.getElementById('screen'));
+      if (id !== generation || !parent.document.getElementById('ocr-panel').open) return bitmap.close();
+      setFrame(bitmap);
+      scan();
+    } catch (error) { fail(error); }
+  };
+  window.captureMirrorFrame();
+}
+function point(e) {
+  const r = canvas.getBoundingClientRect();
+  return [[e.clientX-r.left,r.width,canvas.width],[e.clientY-r.top,r.height,canvas.height]]
+    .map(([v,size,n]) => Math.min(n, Math.max(0, Math.round(v*n/size))));
+}
+function rect(e) {
+  const [x,y] = point(e), [a,b] = start;
+  return [Math.min(a,x),Math.min(b,y),Math.abs(a-x),Math.abs(b-y)];
+}
+canvas.onpointerdown = e => {
+  if (!frame || busy || !e.isPrimary) return;
+  canvas.setPointerCapture(e.pointerId);
+  start = point(e);
+};
+canvas.onpointermove = e => { if (start && e.isPrimary) paint([rect(e)]); };
+canvas.onpointercancel = () => { start = null; };
+canvas.onpointerup = e => {
+  if (!start || !e.isPrimary) return;
+  const box = rect(e);
+  start = null;
+  if (box[2] >= 4 && box[3] >= 4) scan(box);
+};
+</script>
+</html>

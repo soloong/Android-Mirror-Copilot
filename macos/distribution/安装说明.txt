@@ -1,0 +1,66 @@
+Mirror Copilot for Android  ·  2.4.0 · Mac 试用版
+
+Android is a trademark of Google LLC.
+
+适用于 macOS 14.5 或更新版本，支持 Apple 芯片和 Intel。
+内置 Python 3.12，需另备 Android SDK Platform-Tools 中的 adb。
+已内置 scrcpy-server 和中文 OCR 模型。使用投屏和识别功能无需安装 Codex。
+
+一、安装
+把 Mirror Copilot for Android 拖到 Applications（应用程序），从应用程序文件夹打开。
+如果没有共享应用程序目录的写入权限，也可以拖到个人文件夹下的 Applications。
+请勿从磁盘映像直接运行，否则推出映像后 Codex 的连接路径会失效。
+
+本试用版使用本地签名，未经 Apple 公证。首次打开可能被系统拦截。
+请先确认来源可信，按 macOS 提示处理。如公司限制安装，请联系管理员。
+
+二、首次投屏
+推荐使用 Platform-Tools 36.0.0、Python 3.12.15 和 scrcpy 3.3.1。可点击「检测环境」核对实际版本。
+首次验证环境后可跳过接入与授权。CLI、MCP、只读 HTTP 和语音均为可选项。
+点击「帮助」查看隐私政策、MIT 软件许可和第三方组件说明。
+1. 如提示缺少依赖，安装下方工具，再到「环境设置」选择 adb 可执行文件。Python 选择「默认」优先使用内置版本。
+   Platform-Tools    https://developer.android.com/tools/releases/platform-tools
+   已有 Android Studio 的用户通常可在 ~/Library/Android/sdk/platform-tools/ 下找到 adb。
+   scrcpy 选择「默认」即可。点击「检测环境」，成功后点「保存并应用」。
+2. 在 Android 测试设备上开启 USB 调试，用数据线连接，确认设备上的调试授权。
+3. 点击「刷新设备」，选择设备并「启动投屏」。看到画面后可点「识别文字」。
+   录屏不含声音，保存在 ~/Movies/Mirror Copilot for Android/。更多用法见顶部「功能速查」。
+
+4. 多设备可点「新建窗口」或按 ⌘T，各标签页分别选设备和控制模式，⌘1 返回主窗口。
+   保存环境设置会重启本地服务，结束所有投屏。关闭最后一个窗口或按 ⌘Q 退出。
+
+5. 在「视觉分析」里测量高亮控件，输入副屏逻辑 ID 分析两路收帧时差。
+   在「可视化断言」里添加 OCR、控件树、颜色、图片或变化条件，验证后保存用例和报告。
+
+三、可选接入 AI 客户端
+1. 展开右侧「诊断与操作记录 → AI 客户端 · MCP」。选择客户端和权限，点击「连接自检」和「复制 stdio 配置」。
+   默认精简只读。只读主窗口文字选「仅 OCR」，需要诊断或自动化选「完整」。其他客户端请参阅 AGENT-GUIDE.md。
+   以下步骤以 Codex 为例。
+2. 在 Finder 按 ⌘⇧G，输入 ~/.codex 并前往。用文本编辑器将配置追加到 config.toml。
+   如果已有同名服务，更新原配置。保留其他设置。不要复制其他电脑的配置路径。
+3. 使用完整配置时，可把磁盘映像内的 android-copilot 文件夹复制到 ~/.codex/skills/，
+   没有 skills 文件夹时先新建。重启 Codex，开始新对话，试试“读一下当前投屏上的文字”。
+4. 多设备使用统一配置，让 Codex 用 mirror_windows 核对设备和窗口。独立只读 OCR 默认读取主窗口。
+   从旧版升级时同步替换 Skill 文件夹，并重启 Codex 载入新工具。
+5. 识别在本机执行，调用结果会进入 Codex 对话。请避免展示敏感内容。
+   允许自动化前请确认任务和设备。切到「自动测试」后，Codex 可以发送按键、
+   触控、执行设备 Shell 命令及录屏。完成后请切回「手动操作」或「观看模式」。
+
+四、可选命令行
+点击「接入与授权 → 注册 CLI」或双击「安装命令行.command」，它会在 ~/.local/bin 下创建 android-copilot 符号链接，不更改 shell 配置。
+保持应用运行，在终端执行 ~/.local/bin/android-copilot windows 核对设备。运行 ~/.local/bin/android-copilot --help 查看命令。
+该工具复用桌面投屏和权限。卸载时可移除该链接。
+
+五、卸载
+退出应用后将它移到废纸篓。如曾接入 Codex，请移除所添加的服务配置及对应 Skill。
+已保存的录屏可在影片目录自行管理。
+
+第三方组件
+scrcpy-server 3.3.1、PaddleOCR PP-OCRv4 和字典（模型来自 RapidOCR ONNX Runtime 1.4.4）
+附 Apache License 2.0。ONNX Runtime Web 1.20.1 附 MIT 许可证。见应用包内 Resources/Mirror/vendor。
+
+
+局域网连接
+点「发现设备」查看 ADB 服务和本机邻居缓存。未验证地址不代表已开启 ADB，缓存也可能缺少在线设备。
+可手动输入局域网 IPv4 地址，端口留空使用 5555。连接成功后自动选中，点「启动投屏」。
+已连接地址保存在本机，后续可点「重连」。前往其他网络时，请先确认历史地址仍对应目标设备。
