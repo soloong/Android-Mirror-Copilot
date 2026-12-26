@@ -23,11 +23,180 @@ Der macOS-Build ist ad hoc signiert und nicht von Apple notarisiert. Die Version
 2. Aktiviere USB-Debugging, verbinde das Gerät und prüfe den Fingerabdruck des Computers vor der Freigabe.
 3. Wähle ein Gerät und klicke auf **Spiegelung starten**. Mit **Text erkennen** liest du Text aus. Unter **Visuelle Prüfungen** erstellst du Tests.
 
-Wähle die Sprache in der Symbolleiste oder bei der Einrichtung. Englisch ist voreingestellt. Deine Auswahl wird gespeichert. OCR-Modell und Sprachbefehle sind für Chinesisch ausgelegt.
+Die App übernimmt beim Start die Systemsprache. Fehlt eine Übersetzung für diese Sprache, wird Englisch verwendet. Wähle eine Sprache in der Symbolleiste oder bei der Einrichtung. Mit **Systemsprache** wechselst du zurück. OCR-Modell und Sprachbefehle sind für Chinesisch ausgelegt.
+
+## Bildschirmansichten
+
+### Bildschirm, Fernsteuerung und Diagnose
+
+![Bildschirm, Fernsteuerung und Diagnose](docs/previews/mirror.webp)
+
+### Editor für visuelle Prüfungen
+
+![Editor für visuelle Prüfungen](docs/previews/assertions.webp)
+
+### OCR-Bereiche und Konfidenz
+
+![OCR-Bereiche und Konfidenz](docs/previews/ocr.webp)
 
 ## Zugriff und Datenschutz
 
 **Nur ansehen** blockiert neue Eingaben. Aktiviere **Automatischer Test** nur für vertrauenswürdige Clients. Aufnahme, ADB Shell und das vorab ausgewählte lokale Python-Skript brauchen jeweils eine eigene Freigabe für maximal 15 Minuten. Prüfe Bildschirmfotos und Ausgaben vor dem Teilen.
+
+## Geräte verbinden
+
+Entsperre das Gerät und verwende ein USB-Datenkabel. Bei unauthorized prüfe den Fingerabdruck auf dem Gerät und erlaube das Debugging. Die Befehle zeigen Version und Verbindungsstatus.
+
+```sh
+adb version
+adb devices -l
+```
+
+Kopple das Gerät vor dem drahtlosen Debugging. Die Suche kombiniert ADB-mDNS, frühere Adressen und den lokalen Nachbarcache. Ein Cache-Eintrag garantiert keinen ADB-Zugang. Ohne Angabe gilt Port 5555. Übernimm gegebenenfalls den Port vom Gerät.
+
+```sh
+adb mdns services
+```
+
+Öffne für jedes Gerät ein eigenes Fenster. Bis zu vier Tabs verwalten Eingabe, Bildwarteschlangen und Aufnahmen getrennt. Gib ein Gerät im ersten Fenster frei, bevor du es in einem anderen auswählst. Auf dem Mac öffnet ⌘T ein Fenster und ⌘1 das Hauptfenster.
+
+## Text und kurz sichtbare Menüs
+
+Öffne **Text erkennen**, markiere eine Zeile und fahre über das Ergebnis. Der Videostream läuft weiter. JSON enthält Text, Konfidenz und Originalkoordinaten. Eine niedrige Konfidenz oder ein leeres Bild beweist nicht, dass ein Element fehlt.
+
+```sh
+android-copilot ocr
+android-copilot find "设置"
+android-copilot wait-text "保存成功"
+```
+
+Verwende für flüchtige Menüs im Testmodus mirror_press_and_read. Das Beispiel sendet die Menütaste einmal und sucht zwei Sekunden in neuen Bildern. Passe den Text an. Ein Timeout wiederholt die Taste nicht.
+
+```json
+{"key":82,"text":"播放","settle_ms":150,"timeout_ms":2000}
+```
+
+## Wiederholbare visuelle Tests
+
+Aktualisiere das Bild im Editor. Ziehe einen Bereich für OCR auf oder wähle eine Farbe per Klick. Prüfe den Fokus zusätzlich über die Ressourcen-ID. Ein farbiger Rand allein kann täuschen. OCR und Pixel stammen aus demselben Bild, der UI-Baum wird separat erfasst.
+
+Speichere das Beispiel als case.json und ersetze Text und Ressourcen-ID. Alle drei Bedingungen müssen zutreffen. Mit any reicht eine Bedingung. absent kehrt eine einzelne Bedingung um.
+
+```json
+{
+  "title": "Playback",
+  "stop_on_failure": true,
+  "steps": [
+    {
+      "label": "Player",
+      "mode": "all",
+      "timeout_ms": 5000,
+      "conditions": [
+        {"ocr":"暂停","min_score":0.6,"exact":false},
+        {"ui":"id/play","field":"resource-id","source":"activity_views","focused":true},
+        {"color":"ffffff","tolerance":16,"min_pixels":20}
+      ]
+    }
+  ]
+}
+```
+
+```sh
+android-copilot run-case case.json -o report.json
+```
+
+Ein Test umfasst 1–10 Schritte mit jeweils 1–8 Bedingungen. Pro Schritt gelten 100–15.000 ms, insgesamt höchstens 30 Sekunden. Speichere den Test zum Wiederholen und exportiere Messwerte als Bericht. Exitcodes sind 0 für Erfolg, 2 für nicht erfüllte Bedingungen und 1 für Fehler.
+
+## CLI und Bildvergleich
+
+Lass die App geöffnet. Verwende das installierte android-copilot oder ./android-copilot im Quellordner. Wähle vor dem Befehl mit --window den Tab aus. Standard ist main. Verwende neue Dateinamen.
+
+```sh
+android-copilot windows
+android-copilot --device DEVICE_SERIAL inspect --json
+android-copilot --window main screenshot -o pad.png
+android-copilot find-color 32DB79 --tolerance 8
+android-copilot visual-focus ffffff --tolerance 16
+android-copilot compare -o baseline.png
+```
+
+Setze FRAME_ID auf die von compare gelieferte frame_id. Koordinaten sind x, y, Breite und Höhe in Originalpixeln. Die RGB-Toleranz gilt je Kanal von 0 bis 255. Die vier letzten Bilder bleiben bis zum Auflösungswechsel oder Sitzungsende verfügbar. Verwende PNG für spätere Sitzungen.
+
+```sh
+android-copilot compare --reference-id "$FRAME_ID" --box 0 0 400 240
+android-copilot find-image --template-id "$FRAME_ID" --template-box 12 18 32 32 --tolerance 8
+android-copilot find-image --template icon.png --limit 3
+```
+
+## MCP-Client einrichten
+
+Öffne den MCP-Bereich in der Diagnose und wähle den Client. Beginne mit eingeschränktem Lesezugriff. Teste die Verbindung, ergänze die vorhandene Konfiguration um den stdio-Eintrag und lade sie neu. Prüfe bei Vollzugriff mit mirror_capabilities zuerst current.mode und current.grants.
+
+[AGENT-GUIDE.md](AGENT-GUIDE.md) · [MCP-AUDIT.md](MCP-AUDIT.md)
+
+| CLI | MCP |
+| --- | --- |
+| `windows` | `mirror_windows` |
+| `inspect` | `mirror_inspect` |
+| `ocr` / `find` | `mirror_ocr` / `mirror_find_text` |
+| `screenshot` | `mirror_screenshot` |
+| `wait-visual` / `run-case` | `mirror_wait_visual` / `mirror_run_case` |
+| `call mirror_ui_state` | `mirror_ui_state` |
+| `call mirror_operation_history` | `mirror_operation_history` |
+
+### `mirror_sequence` · Automation
+
+```json
+{
+  "steps": [
+    {"key":20},
+    {"key":23,"condition":"text","text":"设置"}
+  ]
+}
+```
+
+## Deep Links und Testdaten
+
+Füge eine URI oder HTTPS-Adresse ein oder importiere CSV, TSV, XLSX, JSON, TXT oder Markdown. Prüfe Zeilenfehler und Zielpaket. Der Import sendet nichts an das Gerät. Ersetze Paket und Link und exportiere die Fälle vor dem Schließen.
+
+```json
+{
+  "cases": [
+    {
+      "title": "Product",
+      "uri": "demo://detail?id=123",
+      "package": "com.example.app",
+      "expected": "商品详情",
+      "steps": [{"conditions":[{"ocr":"商品详情"}]}]
+    }
+  ]
+}
+```
+
+## Aufnahmen, Bildschirme und Zeitmessung
+
+Erlaube die Aufnahme nach der Moduswahl. Sie beginnt beim nächsten Schlüsselbild des H.264-Streams und speichert beim Stopp eine stumme MP4-Datei. Der Verlauf hält bis zu 24 Vorschaubilder. Sehr kurze Änderungen können fehlen.
+
+```sh
+android-copilot record status
+```
+
+Ermittle zuerst die logische display_id. Das Eingabeziel bleibt unverändert. Bei positivem secondary_minus_main_ms kam das Nebenbild später an. Prüfe das Alter beider Bilder. Geräteeigene Aufnahme und Kodierung sind nicht enthalten.
+
+```sh
+android-copilot call mirror_display_screenshot
+android-copilot sync-displays 2
+```
+
+## Fehlersuche
+
+Prüfe bei leerem Bild die erste Übertragung sowie Empfangs- und Anzeigezeiten. Statische Inhalte senden eventuell keine neuen Bilder. Grenze bei OCR-Problemen den Bereich ein oder prüfe den UI-Baum. Kontrolliere bei verweigerter Eingabe Fenster, Modus und Rechte. Wiederhole Eingaben nicht allein wegen eines Timeouts.
+
+```sh
+android-copilot diagnose
+android-copilot call mirror_stream_health
+android-copilot call mirror_operation_history
+```
 
 ## Aus dem Quellcode starten
 

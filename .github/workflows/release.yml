@@ -15,11 +15,11 @@ jobs:
       - name: Fetch the reviewed local builds
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 6c066a6de115a8a3d348c2ce2166f4f3ac320a7e
+          ref: 48f84708acde64d764aad243aff7e2e47e227cd6
           persist-credentials: false
       - name: Verify the manifest and every package
         run: |
-          echo '37fac529b59e6ab682d258fd3426f25a61ec003ff50af6df837353f06169c523  SHA256SUMS-2.5.0.txt' | sha256sum -c -
+          echo '09763876e98648699f6ec55c9d965fe217fcd2a103184c8cdf23f1bd63b3c4b3  SHA256SUMS-2.5.0.txt' | sha256sum -c -
           sha256sum --strict -c SHA256SUMS-2.5.0.txt
       - name: Publish tag attachments
         env:
@@ -27,6 +27,6 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title 'Mirror Copilot for Android 2.5.0' \
-            --notes 'Choose English, 简体中文, 日本語, 한국어, Deutsch, Français or Español from the toolbar. The language preference is saved locally. Download a DMG or ZIP below. ADB is required separately. macOS 14.5+ builds are ad hoc signed and not notarized. Windows and Linux builds are experimental. The generic portable package requires Python 3.9+.' \
+            --notes 'The interface follows the system language by default. Choose English, 简体中文, 日本語, 한국어, Deutsch, Français or Español from the toolbar. The language preference is saved locally. Download a DMG or ZIP below. ADB is required separately. macOS 14.5+ builds are ad hoc signed and not notarized. Windows and Linux builds are experimental. The generic portable package requires Python 3.9+.' \
             Mirror-Copilot-for-Android-2.5.0-{macOS-universal.dmg,linux-x64.zip,windows-x64.zip,portable.zip} \
             SBOM-2.5.0.cdx.json SHA256SUMS-2.5.0.txt

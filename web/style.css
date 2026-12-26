@@ -174,7 +174,7 @@ header button,header select,#guide button{min-height:34px;border-radius:8px;padd
 #permissions-panel label:not([hidden]) {display:flex;align-items:center;gap:8px;padding:6px 0;}
 #permissions-panel input[type=checkbox] {width:18px;height:18px;flex:none;accent-color:#699efa;}
 #permissions-panel p {font-size:13px;line-height:1.55;}
-[data-language]{font-size:13px;max-width:135px;padding:6px;min-height:30px}
+[data-language]{font-size:13px;max-width:176px;padding:6px;min-height:30px}
 .guide-top{flex-wrap:wrap;gap:8px}
 .guide-top label{margin-left:auto}
 html:not(:lang(zh)) .diagnostic-open aside div button{white-space:normal;min-width:0;padding:6px 3px;overflow-wrap:anywhere}

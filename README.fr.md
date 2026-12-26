@@ -23,11 +23,180 @@ La version macOS possède une signature ad hoc, sans notarisation Apple. Les ver
 2. Activez le débogage USB et connectez votre appareil. Vérifiez l’empreinte de l’ordinateur avant d’autoriser la connexion.
 3. Choisissez un appareil, puis **Démarrer la recopie**. Utilisez **Lire le texte** pour la reconnaissance ou **Vérifications visuelles** pour créer un test.
 
-Choisissez la langue dans la barre d’outils ou le guide de configuration. La langue par défaut est l’anglais. Votre choix est enregistré. Le modèle OCR intégré et les commandes vocales sont conçus pour le chinois.
+Au démarrage, l’application utilise la langue du système ou l’anglais si celle-ci n’est pas prise en charge. Pour modifier ce choix, utilisez la barre d’outils ou le guide de configuration. **Langue du système** rétablit le mode automatique. Le modèle OCR et les commandes vocales sont conçus pour le chinois.
+
+## Aperçu
+
+### Recopie, télécommande et diagnostic
+
+![Recopie, télécommande et diagnostic](docs/previews/mirror.webp)
+
+### Éditeur de vérifications visuelles
+
+![Éditeur de vérifications visuelles](docs/previews/assertions.webp)
+
+### Zones OCR et scores de confiance
+
+![Zones OCR et scores de confiance](docs/previews/ocr.webp)
 
 ## Accès et confidentialité
 
 **Lecture seule** bloque les nouvelles commandes. Réservez le mode **Test automatique** aux clients de confiance. L’enregistrement, ADB Shell et le script Python local présélectionné exigent chacun une autorisation de 15 minutes maximum. Vérifiez les captures et résultats avant de les partager.
+
+## Connecter des appareils
+
+Déverrouillez l’appareil et branchez un câble USB de données. Si ADB affiche unauthorized, vérifiez l’empreinte sur l’appareil et autorisez le débogage. Vérifiez ensuite la version et l’état de la connexion.
+
+```sh
+adb version
+adb devices -l
+```
+
+Pour le débogage sans fil, associez d’abord l’appareil. La recherche combine mDNS ADB, adresses récentes et cache de voisinage. Une adresse ne garantit pas qu’ADB écoute. Le port par défaut est 5555. Saisissez celui indiqué par l’appareil s’il diffère.
+
+```sh
+adb mdns services
+```
+
+Ouvrez une fenêtre par appareil. Quatre onglets au maximum disposent chacun de leurs commandes, files d’images et enregistrements. Libérez un appareil avant de le sélectionner ailleurs. Sur Mac, ⌘T ouvre une fenêtre et ⌘1 revient à la fenêtre principale.
+
+## Lire le texte des menus temporaires
+
+Ouvrez **Lire le texte** sans interrompre la recopie. Encadrez une ligne et survolez un résultat pour le localiser. Le JSON contient le texte, la confiance et les coordonnées d’origine. Un score faible ou une image vide ne suffit pas à conclure à une absence.
+
+```sh
+android-copilot ocr
+android-copilot find "设置"
+android-copilot wait-text "保存成功"
+```
+
+Pour un menu temporaire, activez le test automatique et utilisez mirror_press_and_read. L’exemple envoie une seule touche Menu et vérifie les nouvelles images pendant deux secondes au maximum. Adaptez le texte recherché. Un délai expiré ne répète pas la touche.
+
+```json
+{"key":82,"text":"播放","settle_ms":150,"timeout_ms":2000}
+```
+
+## Créer un test visuel réutilisable
+
+Actualisez l’image dans l’éditeur. Délimitez une zone OCR ou cliquez sur une couleur. Ajoutez une condition sur l’identifiant de ressource pour confirmer le focus. Une bordure seule peut induire en erreur. L’OCR et les pixels utilisent la même image, l’arbre est lu séparément.
+
+Enregistrez cet exemple dans case.json et remplacez le texte et l’identifiant. Les trois conditions doivent être remplies. Utilisez any pour accepter une alternative et absent pour inverser une condition.
+
+```json
+{
+  "title": "Playback",
+  "stop_on_failure": true,
+  "steps": [
+    {
+      "label": "Player",
+      "mode": "all",
+      "timeout_ms": 5000,
+      "conditions": [
+        {"ocr":"暂停","min_score":0.6,"exact":false},
+        {"ui":"id/play","field":"resource-id","source":"activity_views","focused":true},
+        {"color":"ffffff","tolerance":16,"min_pixels":20}
+      ]
+    }
+  ]
+}
+```
+
+```sh
+android-copilot run-case case.json -o report.json
+```
+
+Un test contient 1 à 10 étapes de 1 à 8 conditions. Prévoyez 100 à 15 000 ms par étape, dans une limite totale de 30 secondes. Sauvegardez le test pour le rejouer et exportez les mesures dans un rapport. Codes de sortie : 0 succès, 2 condition non remplie, 1 erreur.
+
+## CLI et comparaison d’images
+
+Gardez l’application ouverte. Utilisez android-copilot après installation ou ./android-copilot dans le dossier source. Placez --window avant la commande pour choisir un onglet. La cible par défaut est main. Choisissez de nouveaux noms de fichiers.
+
+```sh
+android-copilot windows
+android-copilot --device DEVICE_SERIAL inspect --json
+android-copilot --window main screenshot -o pad.png
+android-copilot find-color 32DB79 --tolerance 8
+android-copilot visual-focus ffffff --tolerance 16
+android-copilot compare -o baseline.png
+```
+
+Affectez à FRAME_ID la valeur frame_id renvoyée par compare. Les coordonnées sont x, y, largeur et hauteur en pixels d’origine. La tolérance RVB varie de 0 à 255 par canal. Les quatre dernières images sont conservées jusqu’au changement de résolution ou à la fin de session. Pour réutiliser un modèle, choisissez PNG.
+
+```sh
+android-copilot compare --reference-id "$FRAME_ID" --box 0 0 400 240
+android-copilot find-image --template-id "$FRAME_ID" --template-box 12 18 32 32 --tolerance 8
+android-copilot find-image --template icon.png --limit 3
+```
+
+## Configurer un client MCP
+
+Dans le panneau MCP du diagnostic, choisissez le client et commencez en lecture seule. Testez la connexion, ajoutez l’entrée stdio à votre configuration, puis rechargez le client. En accès complet, vérifiez current.mode et current.grants via mirror_capabilities avant toute action.
+
+[AGENT-GUIDE.md](AGENT-GUIDE.md) · [MCP-AUDIT.md](MCP-AUDIT.md)
+
+| CLI | MCP |
+| --- | --- |
+| `windows` | `mirror_windows` |
+| `inspect` | `mirror_inspect` |
+| `ocr` / `find` | `mirror_ocr` / `mirror_find_text` |
+| `screenshot` | `mirror_screenshot` |
+| `wait-visual` / `run-case` | `mirror_wait_visual` / `mirror_run_case` |
+| `call mirror_ui_state` | `mirror_ui_state` |
+| `call mirror_operation_history` | `mirror_operation_history` |
+
+### `mirror_sequence` · Automation
+
+```json
+{
+  "steps": [
+    {"key":20},
+    {"key":23,"condition":"text","text":"设置"}
+  ]
+}
+```
+
+## Liens et données de test
+
+Collez une URI ou un lien HTTPS, ou importez un fichier CSV, TSV, XLSX, JSON, TXT ou Markdown. Vérifiez les erreurs de ligne et le paquet cible. L’import ne déclenche aucun envoi. Remplacez le lien et le paquet, puis exportez les cas avant de fermer l’onglet.
+
+```json
+{
+  "cases": [
+    {
+      "title": "Product",
+      "uri": "demo://detail?id=123",
+      "package": "com.example.app",
+      "expected": "商品详情",
+      "steps": [{"conditions":[{"ocr":"商品详情"}]}]
+    }
+  ]
+}
+```
+
+## Enregistrement, écrans et mesures
+
+Autorisez l’enregistrement après avoir choisi le mode. Il réutilise le flux H.264 à partir de l’image clé suivante et produit un MP4 muet à l’arrêt. L’historique garde 24 vignettes au maximum. Les changements très brefs peuvent lui échapper.
+
+```sh
+android-copilot record status
+```
+
+Listez les écrans pour choisir le display_id logique. La cible de saisie reste inchangée. Si secondary_minus_main_ms est positif, la seconde image est arrivée plus tard. Vérifiez l’âge des images. La capture et l’encodage sur l’appareil sont exclus.
+
+```sh
+android-copilot call mirror_display_screenshot
+android-copilot sync-displays 2
+```
+
+## Dépannage
+
+Si l’écran est vide, vérifiez les heures de réception et d’affichage. Une image fixe peut ne pas être retransmise. En cas d’échec OCR, réduisez la zone ou consultez l’arbre. Si une commande est refusée, vérifiez fenêtre, mode et droits. Un délai expiré ne justifie pas à lui seul de répéter une action.
+
+```sh
+android-copilot diagnose
+android-copilot call mirror_stream_health
+android-copilot call mirror_operation_history
+```
 
 ## Exécution depuis les sources
 

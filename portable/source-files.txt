@@ -41,6 +41,9 @@ copilot_mcp.py
 desktop.py
 device_lease.py
 diagnostics.py
+docs/previews/assertions.webp
+docs/previews/mirror.webp
+docs/previews/ocr.webp
 frame_bus.py
 lan.py
 link_import.py

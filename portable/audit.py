@@ -15,6 +15,13 @@ TERMS=[t.strip().lower().encode() for t in os.environ.get('MIRROR_FORBIDDEN_TERM
 ASSETS={line.split()[1]:line.split()[0] for line in checked('portable/assets.sha256').read_text().splitlines()}
 
 
+PREVIEWS={
+    'docs/previews/assertions.webp':'c4c0cdea60a4f24f49aab740b95c94305599a20de1abe21bd7f2448229b1ad20',
+    'docs/previews/mirror.webp':'602162f4759aa4df1d7a64dc8a063dc63cedea2005dc38ed3a2d9fd9bd4de5a2',
+    'docs/previews/ocr.webp':'5f13720bb36ceb7d0052032ea7323743d08143249f07f38e77a43eda4391da87',
+}
+
+
 def check(name,data,source=False):
     path=PurePosixPath(name)
     if not name or path.is_absolute() or '..' in path.parts or '\\' in name or ':' in name or str(path)!=name:
@@ -25,7 +32,10 @@ def check(name,data,source=False):
         raise ValueError('Private or unexpected file: '+name)
     if TERMS and any(t in name.lower().encode() or t in data.lower() for t in TERMS):
         raise ValueError('Private marker in '+name)
-    if name in ASSETS:
+    if source and name in PREVIEWS:
+        if hashlib.sha256(data).hexdigest()!=PREVIEWS[name]:
+            raise ValueError('Review updated screenshot: '+name)
+    elif name in ASSETS:
         if hashlib.sha256(data).hexdigest()!=ASSETS[name]:
             raise ValueError('Asset mismatch: '+name)
     elif not runtime and not name.startswith('ocr-lab/assets/'):

@@ -218,8 +218,8 @@ final class MirrorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             return
         }
         if let code = (message.body as? [String:String])?["language"],
-           ["en","zh-CN","ja","ko","de","fr","es"].contains(code) {
-            displayLanguage = code
+           ["system","en","zh-CN","ja","ko","de","fr","es"].contains(code) {
+            displayLanguage = resolveLanguage(code)
             setupMenus()
             for target in [window!] + Array(extra.keys) {
                 guard let view = target.contentView as? WKWebView, view !== source else { continue }
@@ -280,6 +280,9 @@ final class MirrorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         #if SMOKE
         bridge.environment = ProcessInfo.processInfo.environment.merging(["ANDROID_MIRROR_SMOKE": "1"]) { _, new in new }
         #endif
+        var environment = bridge.environment ?? ProcessInfo.processInfo.environment
+        environment["MIRROR_SYSTEM_LANGUAGE"] = systemLanguage
+        bridge.environment = environment
         let pipe = Pipe()
         bridge.standardOutput = pipe
         bridge.terminationHandler = { [weak self] bridge in

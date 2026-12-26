@@ -15,14 +15,15 @@ async function verifyTabs(){
   for(let i=0;i<60&&!main.setupUI;i++)await wait(100);
   const el=id=>main.document.getElementById(id);
   if(!el('guide').open)throw Error('welcome');
-  if(main.document.querySelector('[data-owner=readonly]').textContent!=='View only')throw Error('default language');
+  if(main.document.documentElement.lang!=='de')throw Error('system locale');
   const picker=main.document.querySelector('#guide [data-language]');
   async function change(code){
     picker.value=code;
     await picker.onchange();
-    if(main.document.documentElement.lang!==code)throw Error('failed language '+code);
+    if(main.document.documentElement.lang!==(code==='system'?'de':code))throw Error('failed language '+code);
   }
-  await change('zh-CN');
+  if(picker.value!=='system')throw Error('missing system choice');
+  await change('en');await change('system');await change('zh-CN');
   if(main.document.querySelector('[data-owner=readonly]').textContent!==String.fromCodePoint(0x89c2,0x770b,0x6a21,0x5f0f))throw Error('mode');
   el('guide-done').click();el('new-window').click();
   for(let i=0;i<60&&tabs.size!==2;i++)await wait(100);
@@ -112,6 +113,7 @@ with server.ThreadingHTTPServer(('127.0.0.1',0),Fixture) as host, tempfile.Tempo
     localization.PREFERENCE=Path(profile)/'language'
     host.authority='127.0.0.1:'+str(host.server_port)
     host.app=server.App('unused','unused')
+    host.app.system_language='de'
     server.App.devices=lambda self:[dict(serial=s,state='device',model='fixture') for s in ['A123','B123']]
     threading.Thread(target=host.serve_forever,daemon=True).start()
     try:

@@ -5,7 +5,8 @@ const interfaceLanguage=(()=>{
   const languages={en:'English','zh-CN':'简体中文',ja:'日本語',ko:'한국어',de:'Deutsch',fr:'Français',es:'Español'};
   const selectors=[...document.querySelectorAll('[data-language]')];
   const bindings=[];
-  let current='';
+  const automatic={en:'System default','zh-CN':'跟随系统',ja:'システム設定',ko:'시스템 설정',de:'Systemsprache',fr:'Langue du système',es:'Idioma del sistema'};
+  let current='', preference='';
   function translate(source){
     if(typeof source!=='string')return source;
     const key=source.trim();
@@ -28,27 +29,33 @@ const interfaceLanguage=(()=>{
     for(const name of ['placeholder','aria-label','title'])bind(element,name,element.getAttribute(name));
   }
   function apply(code){
-    if(!Object.hasOwn(languages,code)||code===current&&document.documentElement.lang===code)return;
-    current=code;
-    document.documentElement.lang=code;
+    if(typeof code!=='string'||(code!=='system'&&!Object.hasOwn(languages,code))||code===preference)return;
+    preference=code;
+    current=code==='system'?window.mirrorSystemLanguage:code;
+    document.documentElement.lang=current;
     for(const render of bindings)render();
-    for(const select of selectors)select.value=code;
+    for(const select of selectors){
+      select.options[0].textContent=automatic[current];
+      select.value=code;
+      select.title=languages[current];
+    }
     window.dispatchEvent(new Event('languagechange-ui'));
     for(const frame of document.querySelectorAll('iframe')){
       frame.contentWindow?.postMessage({mirrorLanguage:code},location.origin);
     }
   }
   for(const select of selectors){
+    select.add(new Option('System default','system'));
     for(const [code,label] of Object.entries(languages))select.add(new Option(label,code));
     select.onchange=async()=>{
       for(const picker of selectors)picker.disabled=true;
       try{
         const result=await api('/language',{language:select.value});
         apply(result.language);
-        window.webkit?.messageHandlers?.environment?.postMessage({language:current});
-        if(parent!==window)parent.postMessage({mirrorLanguage:current},location.origin);
+        window.webkit?.messageHandlers?.environment?.postMessage({language:preference});
+        if(parent!==window)parent.postMessage({mirrorLanguage:preference},location.origin);
       }catch(error){
-        select.value=current;
+        select.value=preference;
         alert(translate('语言保存失败')+' · '+error.message);
       }finally{for(const picker of selectors)picker.disabled=false;}
     };

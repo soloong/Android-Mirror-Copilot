@@ -7,8 +7,17 @@ private let translations: [String:[String:String]] = {
 }()
 private let languageFile = FileManager.default.homeDirectoryForCurrentUser
     .appendingPathComponent(".android-web-mirror/language")
-var displayLanguage = (try? String(contentsOf:languageFile,encoding:.utf8))?
-    .trimmingCharacters(in:.whitespacesAndNewlines) ?? "en"
+let systemLanguage: String = {
+    let primary = Locale.preferredLanguages.first?.lowercased().split(separator:"-").first.map(String.init) ?? "en"
+    if primary == "zh" { return "zh-CN" }
+    return ["en","ja","ko","de","fr","es"].contains(primary) ? primary : "en"
+}()
+
+func resolveLanguage(_ code: String) -> String {
+    ["en","zh-CN","ja","ko","de","fr","es"].contains(code) ? code : systemLanguage
+}
+var displayLanguage = resolveLanguage((try? String(contentsOf:languageFile,encoding:.utf8))?
+    .trimmingCharacters(in:.whitespacesAndNewlines) ?? "system")
 
 func localized(_ source:String) -> String {
     let key = source.trimmingCharacters(in:.whitespacesAndNewlines)

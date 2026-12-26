@@ -840,6 +840,8 @@ class DiagnosticsTest(unittest.TestCase):
         app.devices=lambda:[dict(serial='device',state='device')]
         return app
 
+    # Match the native launcher so the subprocess spy only observes device work.
+    @patch.dict('os.environ', MIRROR_SYSTEM_LANGUAGE='en')
     def test_default_telemetry_and_ownership_do_not_call_adb(self):
         with patch.object(mirror.subprocess,'run') as run:
             app=self.app();diag=app.diagnostics

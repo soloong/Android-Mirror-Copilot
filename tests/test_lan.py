@@ -127,6 +127,8 @@ Pair _adb-tls-pairing._tcp 192.168.1.5:39799'''.splitlines())
                 lan.connect(self.app,self.event)
         self.assertEqual(lan.history(), [])
 
+    # Match the native launcher so the subprocess spy only observes device work.
+    @patch.dict('os.environ', MIRROR_SYSTEM_LANGUAGE='en')
     @patch('lan.subprocess.Popen')
     def test_window_guard_and_timeout(self, popen):
         child=self.app.resolve(self.app.open_window())

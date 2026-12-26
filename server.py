@@ -469,6 +469,7 @@ class App:
         self.adb, self.server_path = adb, server_path
         self.server_version = server_version
         self.language = localization.language()
+        self.system_language = localization.system_language()
         self.token = secrets.token_urlsafe(32)
         self.lock = threading.Lock()
         self.mcp_batch_lock = threading.Lock()
@@ -903,7 +904,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path=='/messages.js':
             locale=json.dumps(self.server.app.language)
-            script=b'window.mirrorLanguage='+locale.encode()+b';window.mirrorMessages='+localization.CATALOG.read_bytes()
+            system=json.dumps(self.server.app.system_language)
+            script=(f'window.mirrorLanguage={locale};window.mirrorSystemLanguage={system};'
+                    'window.mirrorMessages=').encode()+localization.CATALOG.read_bytes()
             return self.reply(200,script,'text/javascript; charset=utf-8')
         if url.path=='/tabs':
             return self.reply(200,(WEB/'tabs.html').read_bytes(),'text/html; charset=utf-8')

@@ -23,11 +23,180 @@ macOS 版はアドホック署名済みですが、Apple の公証は受けて�
 2. 端末の USB デバッグを有効にして接続し、パソコンの指紋を確認してから許可します。
 3. 端末を選んで「ミラーリング開始」をクリックします。「文字認識」で画面を読み取り、「ビジュアル検証」でテストを作成できます。
 
-ツールバーまたは初期設定画面で言語を選択します。初期値は英語で、選択は保存されます。内蔵 OCR と音声コマンドは中国語向けです。
+起動時はシステムの言語を使用し、未対応の場合は英語で表示します。ツールバーまたは初期設定で変更できます。「システム設定」で自動選択に戻ります。内蔵 OCR と音声コマンドは中国語向けです。
+
+## 画面プレビュー
+
+### ミラーリングと操作パネル
+
+![ミラーリングと操作パネル](docs/previews/mirror.webp)
+
+### ビジュアル検証エディタ
+
+![ビジュアル検証エディタ](docs/previews/assertions.webp)
+
+### 文字認識の領域と信頼度
+
+![文字認識の領域と信頼度](docs/previews/ocr.webp)
 
 ## 権限とプライバシー
 
 「閲覧のみ」では新たな入力を禁止します。「自動テスト」は信頼できるクライアントにのみ許可してください。録画、ADB Shell、指定したローカル Python スクリプトには、それぞれ最長 15 分間の許可が必要です。共有前に画像や出力を確認してください。
+
+## デバイスの接続
+
+USB 接続では端末のロックを解除し、データ通信対応のケーブルで接続します。unauthorized と表示された場合は、端末で指紋を確認し、デバッグを許可してください。次のコマンドで ADB のバージョンと接続状態を確認できます。
+
+```sh
+adb version
+adb devices -l
+```
+
+ワイヤレスデバッグは先にペア設定を済ませます。検索には ADB mDNS、接続履歴、近隣キャッシュを使います。候補にあっても ADB が有効とは限りません。ポートの既定値は 5555 です。端末の表示と異なる場合は実際の値を入力します。
+
+```sh
+adb mdns services
+```
+
+別の端末には新規ウインドウを使います。最大 4 タブで操作モード、フレームキュー、録画状態を個別に管理します。同じ端末は元のウインドウで解放してから選択します。macOS では ⌘T で新規、⌘1 でメイン画面に戻ります。
+
+## 文字認識と一時的なメニュー
+
+「文字認識」で投影を続けたまま静止画を確認できます。1 行を囲んで結果にカーソルを合わせ、位置を確認します。JSON には文字列、信頼度、元の画像の座標が含まれます。スコアが低い場合や画像が空の場合は、要素がないと断定できません。
+
+```sh
+android-copilot ocr
+android-copilot find "设置"
+android-copilot wait-text "保存成功"
+```
+
+短時間だけ表示されるメニューには自動テストで mirror_press_and_read を使います。次の例はメニューキーを 1 回だけ押し、最大 2 秒間新しいフレームを確認します。検索文字列は端末に合わせてください。タイムアウトでも再送しません。
+
+```json
+{"key":82,"text":"播放","settle_ms":150,"timeout_ms":2000}
+```
+
+## 再利用できるテスト
+
+検証画面で画像を更新し、ドラッグで OCR 範囲を限定するか、クリックで色を選びます。枠の色だけではフォーカスを確定できないため、リソース ID の条件を追加します。OCR とピクセルは同じ画像を使い、UI ツリーは別に取得します。
+
+以下を case.json として保存し、文字列とリソース ID を実際の値に置き換えます。3 条件をすべて満たすと成功です。いずれかでよい場合は any、個別の条件を反転するには absent を使います。
+
+```json
+{
+  "title": "Playback",
+  "stop_on_failure": true,
+  "steps": [
+    {
+      "label": "Player",
+      "mode": "all",
+      "timeout_ms": 5000,
+      "conditions": [
+        {"ocr":"暂停","min_score":0.6,"exact":false},
+        {"ui":"id/play","field":"resource-id","source":"activity_views","focused":true},
+        {"color":"ffffff","tolerance":16,"min_pixels":20}
+      ]
+    }
+  ]
+}
+```
+
+```sh
+android-copilot run-case case.json -o report.json
+```
+
+1 件のテストは 1～10 ステップ、各ステップは 1～8 条件です。待ち時間は各 100～15,000 ms、合計 30 秒以内です。再実行にはテストを保存し、計測にはレポートを出力します。終了コードは成功が 0、条件未達が 2、実行エラーが 1 です。
+
+## CLI と画像比較
+
+アプリを起動したまま、インストール済みの android-copilot またはソース内の ./android-copilot を実行します。コマンドの前に --window を指定すると対象を選べます。省略時は main です。保存には新しいファイル名を使います。
+
+```sh
+android-copilot windows
+android-copilot --device DEVICE_SERIAL inspect --json
+android-copilot --window main screenshot -o pad.png
+android-copilot find-color 32DB79 --tolerance 8
+android-copilot visual-focus ffffff --tolerance 16
+android-copilot compare -o baseline.png
+```
+
+compare の frame_id を FRAME_ID に設定します。座標は元画像の x、y、幅、高さの順です。RGB の許容差は各チャンネル 0～255 です。直近 4 枚は解像度変更または終了まで有効です。再利用には PNG を使います。
+
+```sh
+android-copilot compare --reference-id "$FRAME_ID" --box 0 0 400 240
+android-copilot find-image --template-id "$FRAME_ID" --template-box 12 18 32 32 --tolerance 8
+android-copilot find-image --template icon.png --limit 3
+```
+
+## MCP クライアント
+
+診断の MCP パネルでクライアントを選び、まず読み取り専用で接続テストを行います。既存の設定に stdio 項目を追加し、クライアントを再読み込みします。フルアクセスでは mirror_capabilities を呼び、操作前に current.mode と current.grants を確認します。
+
+[AGENT-GUIDE.md](AGENT-GUIDE.md) · [MCP-AUDIT.md](MCP-AUDIT.md)
+
+| CLI | MCP |
+| --- | --- |
+| `windows` | `mirror_windows` |
+| `inspect` | `mirror_inspect` |
+| `ocr` / `find` | `mirror_ocr` / `mirror_find_text` |
+| `screenshot` | `mirror_screenshot` |
+| `wait-visual` / `run-case` | `mirror_wait_visual` / `mirror_run_case` |
+| `call mirror_ui_state` | `mirror_ui_state` |
+| `call mirror_operation_history` | `mirror_operation_history` |
+
+### `mirror_sequence` · Automation
+
+```json
+{
+  "steps": [
+    {"key":20},
+    {"key":23,"condition":"text","text":"设置"}
+  ]
+}
+```
+
+## ディープリンクとテストデータ
+
+カスタム URI、HTTPS、CSV、TSV、XLSX、JSON、TXT、Markdown に対応します。行ごとのエラーと対象パッケージを確認します。読み込みだけでは送信されません。例の URI とパッケージを自分のアプリに置き換え、タブを閉じる前に書き出してください。
+
+```json
+{
+  "cases": [
+    {
+      "title": "Product",
+      "uri": "demo://detail?id=123",
+      "package": "com.example.app",
+      "expected": "商品详情",
+      "steps": [{"conditions":[{"ocr":"商品详情"}]}]
+    }
+  ]
+}
+```
+
+## 録画・複数画面・計測
+
+操作モードの選択後に録画を許可します。既存の H.264 映像の次のキーフレームから開始し、停止時に無音 MP4 を保存します。変化履歴には最大 24 枚が残ります。短いポップアップは取得できない場合があります。
+
+```sh
+android-copilot record status
+```
+
+論理 display_id は画面一覧で確認します。副画面を取得しても入力先は変わりません。secondary_minus_main_ms が正なら副画面の受信が後です。各画像の経過時間を確認してください。端末での取得とエンコード時間は含みません。
+
+```sh
+android-copilot call mirror_display_screenshot
+android-copilot sync-displays 2
+```
+
+## トラブルシューティング
+
+映像が出ない場合は初回フレームと受信・表示時刻を確認します。静止画面では新しいフレームが届かない場合があります。OCR 失敗時は範囲を絞るかツリーを確認し、操作拒否時は対象と権限を確認します。タイムアウトだけを理由に操作を繰り返さないでください。
+
+```sh
+android-copilot diagnose
+android-copilot call mirror_stream_health
+android-copilot call mirror_operation_history
+```
 
 ## ソースから実行
 

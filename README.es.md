@@ -23,11 +23,180 @@ La versión de macOS tiene firma ad hoc y no está notarizada por Apple. Las ver
 2. Activa la depuración USB y conecta tu dispositivo. Verifica la huella digital del ordenador antes de autorizarlo.
 3. Elige un dispositivo y pulsa **Duplicar pantalla**. Usa **Leer texto** para reconocer texto o **Verificaciones visuales** para crear una prueba.
 
-Elige un idioma en la barra de herramientas o en la guía de configuración. El inglés es el idioma predeterminado. Tu elección se guarda. El OCR integrado y los comandos de voz están diseñados para el chino.
+La interfaz usa el idioma del sistema al iniciar. Si no está disponible, usa el inglés. Elige otro idioma en la barra de herramientas o en la guía de configuración. **Idioma del sistema** restaura la selección automática. El OCR y los comandos de voz están diseñados para el chino.
+
+## Vista previa
+
+### Pantalla, mando y diagnóstico
+
+![Pantalla, mando y diagnóstico](docs/previews/mirror.webp)
+
+### Editor de verificaciones visuales
+
+![Editor de verificaciones visuales](docs/previews/assertions.webp)
+
+### Regiones OCR y confianza
+
+![Regiones OCR y confianza](docs/previews/ocr.webp)
 
 ## Acceso y privacidad
 
 **Solo lectura** bloquea las entradas nuevas. Activa **Prueba automática** solo para clientes de confianza. La grabación, ADB Shell y el script local de Python seleccionado requieren permisos independientes de hasta 15 minutos. Revisa las capturas y los resultados antes de compartirlos.
+
+## Conectar dispositivos
+
+Desbloquea el dispositivo y usa un cable USB de datos. Si ADB indica unauthorized, comprueba la huella en el dispositivo y autoriza la depuración. Estos comandos muestran la versión y el estado de conexión.
+
+```sh
+adb version
+adb devices -l
+```
+
+Para la depuración inalámbrica, vincula primero el dispositivo. La búsqueda combina mDNS de ADB, direcciones recientes y la caché de vecinos. Una dirección no garantiza que ADB esté activo. El puerto predeterminado es 5555. Usa el que muestre el dispositivo si es distinto.
+
+```sh
+adb mdns services
+```
+
+Abre una ventana por dispositivo. Hasta cuatro pestañas tienen controles, colas de imágenes y grabaciones independientes. Libera el dispositivo antes de seleccionarlo en otra ventana. En Mac, ⌘T abre una ventana y ⌘1 vuelve a la principal.
+
+## Leer texto y capturar menús temporales
+
+Abre **Leer texto** sin detener la emisión. Delimita una línea y pasa el puntero sobre el resultado para localizarlo. El JSON incluye texto, confianza y coordenadas originales. Una puntuación baja o una imagen vacía no demuestran que falte un control.
+
+```sh
+android-copilot ocr
+android-copilot find "设置"
+android-copilot wait-text "保存成功"
+```
+
+Para un menú temporal, activa la prueba automática y usa mirror_press_and_read. El ejemplo pulsa Menú una sola vez y busca texto durante dos segundos en los fotogramas nuevos. Ajusta el texto a tu aplicación. La tecla no se repite al expirar el plazo.
+
+```json
+{"key":82,"text":"播放","settle_ms":150,"timeout_ms":2000}
+```
+
+## Crear una prueba visual reutilizable
+
+Actualiza la imagen en el editor. Arrastra para limitar el OCR o haz clic para tomar una muestra de color. Añade una condición de ID de recurso para confirmar el foco. El borde puede engañar. El OCR y los píxeles usan el mismo fotograma. El árbol de IU se lee aparte.
+
+Guarda el ejemplo como case.json y sustituye el texto y el ID por los de tu pantalla. Deben cumplirse las tres condiciones. Usa any para aceptar alternativas y absent para invertir una condición.
+
+```json
+{
+  "title": "Playback",
+  "stop_on_failure": true,
+  "steps": [
+    {
+      "label": "Player",
+      "mode": "all",
+      "timeout_ms": 5000,
+      "conditions": [
+        {"ocr":"暂停","min_score":0.6,"exact":false},
+        {"ui":"id/play","field":"resource-id","source":"activity_views","focused":true},
+        {"color":"ffffff","tolerance":16,"min_pixels":20}
+      ]
+    }
+  ]
+}
+```
+
+```sh
+android-copilot run-case case.json -o report.json
+```
+
+Cada prueba admite de 1 a 10 pasos y de 1 a 8 condiciones por paso. El plazo por paso es de 100 a 15 000 ms, con un máximo total de 30 segundos. Guarda la prueba para repetirla y exporta las mediciones en un informe. Códigos de salida: 0 éxito, 2 condición incumplida y 1 error.
+
+## CLI y comparación de imágenes
+
+Mantén la aplicación abierta. Usa android-copilot tras instalarlo o ./android-copilot en la carpeta de código. Anteponle --window al subcomando para elegir una pestaña. La predeterminada es main. Usa nombres de archivo nuevos.
+
+```sh
+android-copilot windows
+android-copilot --device DEVICE_SERIAL inspect --json
+android-copilot --window main screenshot -o pad.png
+android-copilot find-color 32DB79 --tolerance 8
+android-copilot visual-focus ffffff --tolerance 16
+android-copilot compare -o baseline.png
+```
+
+Asigna a FRAME_ID el frame_id de compare. Las coordenadas son x, y, ancho y alto en píxeles originales. La tolerancia RGB es de 0 a 255 por canal. Los últimos cuatro fotogramas guardados se descartan al cambiar de resolución o cerrar la sesión. Usa PNG para sesiones posteriores.
+
+```sh
+android-copilot compare --reference-id "$FRAME_ID" --box 0 0 400 240
+android-copilot find-image --template-id "$FRAME_ID" --template-box 12 18 32 32 --tolerance 8
+android-copilot find-image --template icon.png --limit 3
+```
+
+## Conectar un cliente MCP
+
+Abre el panel MCP en diagnóstico, elige el cliente y empieza con lectura limitada. Comprueba la conexión, añade la entrada stdio a la configuración existente y recarga el cliente. Con acceso completo, consulta current.mode y current.grants con mirror_capabilities antes de enviar acciones.
+
+[AGENT-GUIDE.md](AGENT-GUIDE.md) · [MCP-AUDIT.md](MCP-AUDIT.md)
+
+| CLI | MCP |
+| --- | --- |
+| `windows` | `mirror_windows` |
+| `inspect` | `mirror_inspect` |
+| `ocr` / `find` | `mirror_ocr` / `mirror_find_text` |
+| `screenshot` | `mirror_screenshot` |
+| `wait-visual` / `run-case` | `mirror_wait_visual` / `mirror_run_case` |
+| `call mirror_ui_state` | `mirror_ui_state` |
+| `call mirror_operation_history` | `mirror_operation_history` |
+
+### `mirror_sequence` · Automation
+
+```json
+{
+  "steps": [
+    {"key":20},
+    {"key":23,"condition":"text","text":"设置"}
+  ]
+}
+```
+
+## Enlaces y datos de prueba
+
+Pega una URI o un enlace HTTPS, o importa CSV, TSV, XLSX, JSON, TXT o Markdown. Comprueba los errores por fila y el paquete de destino. Importar no envía el enlace. Sustituye los datos del ejemplo y exporta los casos antes de cerrar la pestaña.
+
+```json
+{
+  "cases": [
+    {
+      "title": "Product",
+      "uri": "demo://detail?id=123",
+      "package": "com.example.app",
+      "expected": "商品详情",
+      "steps": [{"conditions":[{"ocr":"商品详情"}]}]
+    }
+  ]
+}
+```
+
+## Grabación, pantallas y tiempos
+
+Autoriza la grabación tras elegir el modo. Se reutiliza el vídeo H.264 desde el siguiente fotograma clave. Al detenerlo se guarda un MP4 sin sonido. El historial conserva hasta 24 miniaturas y puede perder cambios muy breves.
+
+```sh
+android-copilot record status
+```
+
+Consulta las pantallas para elegir el display_id lógico. Capturar la secundaria no cambia el destino de entrada. Un valor positivo de secondary_minus_main_ms indica que llegó después. Revisa la antigüedad de las imágenes. No incluye la captura ni la codificación del dispositivo.
+
+```sh
+android-copilot call mirror_display_screenshot
+android-copilot sync-displays 2
+```
+
+## Solución de problemas
+
+Si la pantalla está vacía, comprueba los tiempos de recepción y visualización. Una imagen estática puede no generar fotogramas nuevos. Si falla el OCR, reduce la región o revisa el árbol de IU. Si se deniega el control, comprueba la ventana, el modo y los permisos. No repitas una acción solo porque haya expirado el plazo.
+
+```sh
+android-copilot diagnose
+android-copilot call mirror_stream_health
+android-copilot call mirror_operation_history
+```
 
 ## Ejecución desde el código fuente
 

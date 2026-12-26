@@ -13,7 +13,7 @@ class Languages(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'settings'/'language'
             with patch.object(localization,'PREFERENCE',path):
-                self.assertEqual(localization.language(),'en')
+                self.assertEqual(localization.language(),'system')
                 for code in localization.LANGUAGES:
                     localization.save(code)
                     self.assertEqual(localization.language(),code)
@@ -22,7 +22,17 @@ class Languages(unittest.TestCase):
                     localization.save('../invalid')
                 self.assertEqual(localization.language(),'es')
                 path.write_bytes(b'\xff')
-                self.assertEqual(localization.language(),'en')
+                self.assertEqual(localization.language(),'system')
+
+                localization.save('ja')
+                localization.save('system')
+                with patch.object(localization,'system_language',return_value='de'):
+                    self.assertEqual(localization.translator()('关闭'),'Schließen')
+
+    def test_system_locales(self):
+        for tag,code in [('en-GB','en'),('zh_Hans_CN','zh-CN'),('zh-TW','zh-CN'),('ko_KR.UTF-8','ko'),
+                         ('de-AT','de'),('fr-CA','fr'),('es-MX','es'),('ja-JP','ja'),('it-IT','en')]:
+            self.assertEqual(localization.match_language(tag),code)
 
     def test_catalog(self):
         catalog=json.loads(localization.CATALOG.read_text(encoding='utf-8'))
@@ -41,6 +51,10 @@ class Languages(unittest.TestCase):
             content=(root/name).read_text(encoding='utf-8')
             first=content.split('\n## ')[1]
             self.assertEqual(len(re.findall(r'/releases/download/v2\.5\.0/[^)]+\.(?:dmg|zip)\)',first)),4)
+            previews=['docs/previews/'+key+'.webp' for key in ('mirror','assertions','ocr')]
+            self.assertEqual(re.findall(r'!\[.*?\]\((docs/previews/[^)]+)\)',content),previews)
+            self.assertIn('android-copilot run-case',content)
+            self.assertIn('mirror_press_and_read',content)
             for link in re.findall(r'\]\(([^)]+)\)',content):
-                if not link.startswith('https://'):
+                if not link.startswith(('https://','#')):
                     self.assertTrue((root/link).is_file(),link)
