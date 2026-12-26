@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
-const context=vm.createContext({setTimeout});
+const context=vm.createContext({setTimeout,ui:s=>s});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/keys.js'),'utf8')+'\nglobalThis.TestKeys=KeyActions;',context);
 const Keys=context.TestKeys;
 module.exports=(async()=>{

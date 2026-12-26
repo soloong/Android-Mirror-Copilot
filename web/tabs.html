@@ -6,7 +6,7 @@ nav:empty{display:none}
 button{padding:8px 14px;border:0;color:inherit;background:#263145;border-radius:8px 8px 0 0;cursor:pointer;max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button[aria-pressed=true]{background:#38568c}
 iframe{width:100%;border:0;flex:1;min-height:0}
-</style><nav aria-label="设备标签页"></nav>
+</style><nav aria-label="设备标签页"></nav><script src="/messages.js"></script><script src="/language.js"></script>
 <script>
 const params=new URLSearchParams(location.hash.slice(1)),nav=document.querySelector('nav');
 const tabs=new Map();
@@ -29,12 +29,12 @@ function add(id){
   values.set('window',id);
   if(id!=='main'){values.delete('welcome');values.delete('autostart');values.delete('serial');}
   frame.src='/device-tab#'+values;
-  label.textContent=frame.title=id==='main'?'主设备':'选择设备';
+  label.textContent=frame.title=ui(id==='main'?'主设备':'选择设备');
   label.onclick=()=>select(id);
   nav.append(label);
   if(id!=='main'){
     const close=document.createElement('button');
-    close.textContent='×';close.setAttribute('aria-label','关闭标签页');nav.append(close);
+    close.textContent='×';close.setAttribute('aria-label',ui('关闭标签页'));nav.append(close);
     close.onclick=async()=>{
       close.disabled=true;
       try{
@@ -51,9 +51,18 @@ addEventListener('message',async e=>{
   if(e.origin!==location.origin)return;
   const tab=[...tabs.values()].find(t=>t.frame.contentWindow===e.source);
   if(!tab)return;
-  if(typeof e.data?.device==='string')tab.label.textContent=tab.frame.title=e.data.device||(tab.frame===tabs.get('main').frame?'主设备':'选择设备');
+  if(typeof e.data?.device==='string'){
+    tab.device=e.data.device;
+    tab.label.textContent=tab.frame.title=tab.device||ui(tab.frame===tabs.get('main').frame?'主设备':'选择设备');
+  }
   if(e.data?.newTab){
     try{add((await request('open',{})).window_id);}catch(e){alert(e.message);}
+  }
+});
+addEventListener('languagechange-ui',()=>{
+  for(const [id,t] of tabs){
+    if(!t.device)t.label.textContent=t.frame.title=ui(id==='main'?'主设备':'选择设备');
+    if(id!=='main')t.label.nextElementSibling.setAttribute('aria-label',ui('关闭标签页'));
   }
 });
 add('main');

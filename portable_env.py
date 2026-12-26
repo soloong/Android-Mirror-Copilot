@@ -16,20 +16,22 @@ def read():
 
 
 def edit(defaults):
+    from localization import translator
+    tr = translator()
     import tkinter as tk
     from tkinter import filedialog
     root=tk.Tk()
-    root.title('Mirror Copilot for Android · 环境设置')
+    root.title(tr('Mirror Copilot for Android · 环境设置'))
     root.configure(bg='#1a2232',padx=24,pady=18)
     root.columnconfigure(2,weight=1)
     def label(text,row,column=0,span=4,color='#e3ebff'):
         tk.Label(root,text=text,bg='#1a2232',fg=color,justify='left',wraplength=560).grid(
             row=row,column=column,columnspan=span,sticky='w',pady=6)
-    label('自定义路径均为可选项。投屏需要 ADB，默认自动查找。',0)
+    label(tr('自定义路径均为可选项。投屏需要 ADB，默认自动查找。'),0)
     saved=read()
     entries={}
     modes={}
-    note=tk.StringVar(value='使用默认配置无需手填。下一步可跳过 CLI、MCP 和语音授权。')
+    note=tk.StringVar(value=tr('使用默认配置无需手填。下一步可跳过 CLI、MCP 和语音授权。'))
     def row(n,key,name,hint,summary):
         label(name,n,span=1)
         mode=modes[key]=tk.BooleanVar(value=bool(saved.get(key)))
@@ -41,7 +43,7 @@ def edit(defaults):
         def choose():
             path=filedialog.askopenfilename(parent=root)
             if path:var.set(path)
-        browse=tk.Button(root,text='浏览…',command=choose)
+        browse=tk.Button(root,text=tr('浏览…'),command=choose)
         def toggle(*_):
             if mode.get():
                 info.grid_remove()
@@ -51,17 +53,17 @@ def edit(defaults):
                 field.grid_remove()
                 browse.grid_remove()
                 info.grid(row=n,column=2,columnspan=2,sticky='w')
-            note.set('自定义路径可选，保存前可检测环境。')
-        for value,text in [(False,'默认'),(True,'自己指定')]:
+            note.set(tr('自定义路径可选，保存前可检测环境。'))
+        for value,text in [(False,tr('默认')),(True,tr('自己指定'))]:
             tk.Radiobutton(switch,text=text,variable=mode,value=value,selectcolor='#43557c',
                            bg='#1a2232',fg='white',activebackground='#33476c',activeforeground='white').pack(side='left')
         mode.trace_add('write',toggle)
         toggle()
         label(hint,n+1,1,3,'#abcaff')
-    row(1,'adb','ADB','推荐 Platform-Tools 36.0.0 · ADB 1.0.41',
-        '已自动找到 ADB' if defaults['adb'] else '未找到 ADB，请指定路径')
-    row(3,'python','Python','推荐 Python 3.12.15','使用启动器的 Python')
-    row(5,'scrcpy','scrcpy','推荐 scrcpy 3.3.1','使用内置 scrcpy-server')
+    row(1,'adb','ADB',tr('推荐 Platform-Tools 36.0.0 · ADB 1.0.41'),
+        tr('已自动找到 ADB') if defaults['adb'] else tr('未找到 ADB，请指定路径'))
+    row(3,'python','Python',tr('推荐 Python 3.12.15'),tr('使用启动器的 Python'))
+    row(5,'scrcpy','scrcpy',tr('推荐 scrcpy 3.3.1'),tr('使用内置 scrcpy-server'))
     tk.Label(root,textvariable=note,bg='#1a2232',fg='#ffdbab',wraplength=540).grid(row=7,columnspan=4,pady=10)
     def reset():
         for mode in modes.values():
@@ -70,10 +72,10 @@ def edit(defaults):
         paths={k:v.get().strip() for k,v in entries.items() if modes[k].get()}
         for key,path in paths.items():
             if not path:
-                note.set('请指定 '+key+' 的路径，或切回「默认」。')
+                note.set(tr('请指定 ')+key+tr(' 的路径，或切回「默认」。'))
                 return
         if not paths.get('adb',defaults['adb']):
-            note.set('未找到 ADB，请选择「自己指定」并浏览选择 adb。')
+            note.set(tr('未找到 ADB，请选择「自己指定」并浏览选择 adb。'))
             return
         args=[paths.get('python',defaults['python']),'-E','-s','-B',str(Path(__file__).with_name('server.py')),
               '--check-environment','--adb',paths.get('adb',defaults['adb'])]
@@ -81,7 +83,7 @@ def edit(defaults):
         try:
             result=subprocess.run(args,capture_output=True,text=True,timeout=12)
             if result.returncode or not result.stdout.startswith('OK '):
-                note.set(result.stderr[-220:] or '检测失败，请检查所选文件')
+                note.set(result.stderr[-220:] or tr('检测失败，请检查所选文件'))
                 return
             note.set(result.stdout.strip())
             if save:
@@ -90,8 +92,8 @@ def edit(defaults):
                 root.destroy()
         except (OSError,subprocess.SubprocessError) as error:
             note.set(str(error))
-    tk.Button(root,text='全部用默认',command=reset).grid(row=8,column=2)
-    tk.Button(root,text='取消',command=root.destroy).grid(row=8,column=0)
-    tk.Button(root,text='检测环境',command=lambda:verify(False)).grid(row=8,column=1)
-    tk.Button(root,text='保存并继续',command=lambda:verify(True)).grid(row=8,column=3)
+    tk.Button(root,text=tr('全部用默认'),command=reset).grid(row=8,column=2)
+    tk.Button(root,text=tr('取消'),command=root.destroy).grid(row=8,column=0)
+    tk.Button(root,text=tr('检测环境'),command=lambda:verify(False)).grid(row=8,column=1)
+    tk.Button(root,text=tr('保存并继续'),command=lambda:verify(True)).grid(row=8,column=3)
     root.mainloop()

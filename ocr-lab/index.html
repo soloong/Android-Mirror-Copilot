@@ -40,7 +40,7 @@ section div{cursor:text;overflow-wrap:anywhere}
 <output>等待截图</output>
 </header>
 <main><canvas width="1000" height="600"></canvas><section></section></main>
-<script>
+<script src="/messages.js"></script><script src="/language.js"></script><script>
 const $ = s => document.querySelector(s);
 const canvas = $('canvas'), ctx = canvas.getContext('2d');
 const file = $('input[type=file]'), run = $('header button'), statusText = $('output'), list = $('section');
@@ -93,7 +93,7 @@ async function scan(box) {
   lock(true);
   resetResults();
   paint(box ? [box] : []);
-  statusText.textContent = '正在识别…';
+  statusText.textContent = ui('正在识别…');
   try {
     ensureWorker();
     const id = generation;
@@ -105,7 +105,7 @@ async function scan(box) {
 function fail(error) {
   worker?.terminate();
   worker = null;
-  statusText.textContent = String(error)+' · 请检查 ocr-lab/prepare.py 是否已运行';
+  statusText.textContent = String(error)+ui(' · 请检查 ocr-lab/prepare.py 是否已运行');
   lock(false);
 }
 function receive({data}) {
@@ -113,7 +113,7 @@ function receive({data}) {
   lock(false);
   lines = data.lines.filter(line => line.text.trim());
   showRows();
-  statusText.textContent = '初始化 '+Math.round(data.initMs)+' ms · 识别 '+Math.round(data.totalMs)+' ms · '+lines.length+' 行';
+  statusText.textContent = ui('初始化 ')+Math.round(data.initMs)+ui(' ms · 识别 ')+Math.round(data.totalMs)+' ms · '+lines.length+ui(' 行');
 }
 function visibleLines() {
   return lines.filter(line => (!$('#confident').checked || line.score >= 0.8) && line.text.includes(filter.value.trim()));
@@ -128,7 +128,7 @@ function showRows() {
     const row = document.createElement('div'), label = document.createElement('small');
     label.textContent = Math.round(score*100)+'%';
     row.append(label, text);
-    row.title = 'x, y, 宽, 高 = '+box.join(', ');
+    row.title = ui('x, y, 宽, 高 = ')+box.join(', ');
     row.onmouseenter = () => { if (!busy && !start) paint([box]); };
     row.onmouseleave = () => { if (!busy && !start) paint(boxes); };
     list.append(row);
@@ -142,8 +142,8 @@ async function copy(json) {
     : matches.map(line => line.text).join('\n');
   try {
     await navigator.clipboard.writeText(content);
-    statusText.textContent = '已复制 '+matches.length+' 行';
-  } catch { statusText.textContent = '复制失败，请检查剪贴板权限'; }
+    statusText.textContent = ui('已复制 ')+matches.length+ui(' 行');
+  } catch { statusText.textContent = ui('复制失败，请检查剪贴板权限'); }
 }
 $('#copy').onclick = () => copy(false);
 $('#json').onclick = () => copy(true);

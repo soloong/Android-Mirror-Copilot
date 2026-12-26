@@ -9,7 +9,7 @@ const canvas = $('screen'), context = canvas.getContext('2d', {alpha:false});
 let activeSerial = null, presentedAt = 0;
 let shownFrame = {}, geometryVersion = 0, pendingSnapshot = null;
 let session = null, aborter = null, decoder = null, pointer = null, rendered = 0;
-setInterval(() => { const id=session;if(id)api('/heartbeat',{session:id,timing:window.diagnostics?.timing()}).then(result=>{if(session===id)window.keyActions?.sync(result);}).catch(error=>{if(session===id)status(error.message);}); },5000);
+setInterval(() => { const id=session;if(id)api('/heartbeat',{session:id,timing:window.diagnostics?.timing()}).then(result=>{if(session===id)window.keyActions?.sync(result);}).catch(error=>{if(session===id)status(ui(error.message));}); },5000);
 let controlQueue = Promise.resolve();
 let lastControlError=null;
 let activeTouch=null, gestureGeneration=0;
@@ -19,9 +19,12 @@ async function api(path, body, options={}) {
   const response = await fetch(path, {...options,method:body ? 'POST':'GET', headers:{'X-Mirror-Token':token,'X-Mirror-Window':windowId,'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {})});
   const value = await response.json();
   if(value.operation)window.diagnostics?.operation(value.operation);
-  if (!response.ok) {if(response.status===403)window.diagnostics?.refresh();throw new Error(value.error || response.statusText);}
+  if (!response.ok) {if(response.status===403)window.diagnostics?.refresh();throw new Error(ui(value.error || response.statusText));}
   return value;
 }
+addEventListener('languagechange-ui',()=>{
+  if(!picking)displayDevices(knownDevices,$('devices').value,false);
+});
 let deviceRevision = 0;
 let picking=false,chosen='',knownDevices=[],occupied=[];
 function updateOccupied(next){
@@ -39,17 +42,17 @@ function displayDevices(devices,selected,fresh=true){
   const options=devices.map(device=>{
     const busy=occupied.includes(device.serial);
     const label=device.model===device.serial?device.serial:device.model+' · '+device.serial;
-    const option=new Option(label+' ('+(busy?'其他窗口使用中':device.state)+')',device.serial);
+    const option=new Option(label+' ('+(busy?ui('其他窗口使用中'):device.state)+')',device.serial);
     option.disabled=busy||device.state!=='device';
     return option;
   });
-  selector.replaceChildren(new Option('选择设备',''),...options);
+  selector.replaceChildren(new Option(ui('选择设备'),''),...options);
   selector.value=options.some(o=>!o.disabled&&o.value===selected)?selected:'';
   window.setupUI?.device();
-  if(!devices.length)status('未发现设备，请检查 ADB 连接');
+  if(!devices.length)status(ui('未发现设备，请检查 ADB 连接'));
 }
 async function pickDevice(serial){
-  if(picking||aborter)throw Error('请等待当前连接结束');
+  if(picking||aborter)throw Error(ui('请等待当前连接结束'));
   const selector=$('devices');
   picking=selector.disabled=true;
   ++deviceRevision;
@@ -69,7 +72,7 @@ async function pickDevice(serial){
 }
 $('devices').addEventListener('change',async()=>{
   try{await pickDevice($('devices').value);}
-  catch(error){status(error.message);await refresh();}
+  catch(error){status(ui(error.message));await refresh();}
 });
 async function refresh() {
   const revision = ++deviceRevision;
@@ -84,16 +87,16 @@ async function refresh() {
       const serial=preferred||((windowId==='main'&&params.get('autostart')==='1')?devices.find(d=>d.state==='device'&&!d.busy)?.serial:'');
       if(serial&&devices.some(d=>d.serial===serial&&d.state==='device'&&!d.busy))await pickDevice(serial);
     }
-  } catch (error) { if (revision === deviceRevision) status(error.message); }
+  } catch (error) { if (revision === deviceRevision) status(ui(error.message)); }
 }
 function control(event) {
-  if(window.diagnostics && !window.diagnostics.canControl() && event.type!=='release-keys'){lastControlError='当前仅可观看，请先明确接管控制权';status(lastControlError);return Promise.resolve(false);}
-  if (!session) {lastControlError='请先启动投屏';return Promise.resolve(false);}
+  if(window.diagnostics && !window.diagnostics.canControl() && event.type!=='release-keys'){lastControlError=ui('当前仅可观看，请先明确接管控制权');status(lastControlError);return Promise.resolve(false);}
+  if (!session) {lastControlError=ui('请先启动投屏');return Promise.resolve(false);}
   const id = session;
   const access={...(window.diagnostics?.context() || {}),client_enqueued_ms:Date.now()};
   if(event.type==='touch') activeTouch=[0,2].includes(event.action) ? {...event} : null;
   const operation=controlQueue.then(()=>session===id ? api('/control', {...event, session:id, ...access}) : false)
-    .then(result=>{if(session!==id || (window.diagnostics && access.owner_revision!==window.diagnostics.revision))return false;if(result){lastControlError=null;window.keyActions?.sync(result);if(event.type==='touch')window.studio?.touch(event);}return result;}).catch(error=>{lastControlError=error.message;status(error.message);return false;});
+    .then(result=>{if(session!==id || (window.diagnostics && access.owner_revision!==window.diagnostics.revision))return false;if(result){lastControlError=null;window.keyActions?.sync(result);if(event.type==='touch')window.studio?.touch(event);}return result;}).catch(error=>{lastControlError=error.message;status(ui(error.message));return false;});
   controlQueue=operation;
   return operation;
 }
@@ -119,27 +122,27 @@ function avcCodec(config) {
     if (start>=0 && (config[start]&31)===7)
       return 'avc1.'+Array.from(config.slice(start+1,start+4), n=>n.toString(16).padStart(2,'0')).join('');
   }
-  throw new Error('视频缺少 H.264 SPS 配置');
+  throw new Error(ui('视频缺少 H.264 SPS 配置'));
 }
 async function start() {
   if (aborter||picking) return;
-  if(window.diagnostics && !window.diagnostics.canControl()){status('请先明确接管控制权');return;}
-  if (!window.VideoDecoder) { status('当前环境不支持视频解码，请更新系统或浏览器'); return; }
+  if(window.diagnostics && !window.diagnostics.canControl()){status(ui('请先明确接管控制权'));return;}
+  if (!window.VideoDecoder) { status(ui('当前环境不支持视频解码，请更新系统或浏览器')); return; }
   const serial = $('devices').value;
-  if (!serial) { status('请先连接设备'); return; }
+  if (!serial) { status(ui('请先连接设备')); return; }
   const currentAborter = new AbortController(); aborter = currentAborter; activeSerial=serial;
   window.diagnostics?.resetFrames();
   $('start').disabled=true; $('stop').disabled=false; $('devices').disabled=true; rendered=0;
-  status('正在连接设备…');
+  status(ui('正在连接设备…'));
   try {
     const response = await fetch('/stream?'+new URLSearchParams({serial,token,client_id:clientId,owner_revision:window.diagnostics?.revision ?? 0}), {signal:currentAborter.signal,headers:{'X-Mirror-Window':windowId}});
     if (!response.ok) throw new Error((await response.json()).error);
     session = response.headers.get('X-Mirror-Session');
-    if(!session)throw Error('服务未返回投屏会话');
+    if(!session)throw Error(ui('服务未返回投屏会话'));
     const reader = new StreamReader(response.body.getReader());
     const length = (await reader.header(4)).getUint32(0);
     const metadata = JSON.parse(new TextDecoder().decode(await reader.read(length)));
-    status('已连接 · '+metadata.name+' · scrcpy '+metadata.version); $('empty').hidden=true;
+    status(ui('已连接 · ')+metadata.name+' · scrcpy '+metadata.version); $('empty').hidden=true;
     const frameTimes=new Map();
     let streamFrame=0;
     shownFrame={}; geometryVersion=0; presentedAt=0;
@@ -150,7 +153,7 @@ async function start() {
           canvas.width=frame.displayWidth; canvas.height=frame.displayHeight;
           geometryVersion++;
           if (rendered) api('/snapshot/resize',{session,geometry_version:geometryVersion},
-              {signal:currentAborter.signal}).catch(error=>console.warn('画面尺寸',error.message));
+              {signal:currentAborter.signal}).catch(error=>console.warn(ui('画面尺寸'),error.message));
         }
         context.drawImage(frame,0,0,canvas.width,canvas.height); rendered++;
         const timing=frameTimes.get(frame.timestamp);
@@ -170,15 +173,15 @@ async function start() {
         window.diagnostics?.displayed(frame.timestamp,frameTimes.get(frame.timestamp));frameTimes.delete(frame.timestamp);
         pendingSnapshot?.();
         window.studio?.frame();
-        $('stats').textContent=`${canvas.width} × ${canvas.height} · 已显示 ${rendered} 帧 · ${serial}`;
+        $('stats').textContent=`${canvas.width} × ${canvas.height} · ${ui("已显示")} ${rendered} ${ui("帧")} · ${serial}`;
       } finally { frame.close(); }
-    },error:error=>{ status('解码失败：'+error.message); currentAborter.abort(); }});
+    },error:error=>{ status(ui('解码失败：')+error.message); currentAborter.abort(); }});
     let config=null, needKey=true;
     while (!currentAborter.signal.aborted) {
       const header = await reader.header(20);
       const bridgeTime=Number(header.getBigUint64(12));
       const flags = header.getBigUint64(0), size=header.getUint32(8);
-      if (size>16*1024*1024) throw new Error('视频包大小异常');
+      if (size>16*1024*1024) throw new Error(ui('视频包大小异常'));
       let data = await reader.read(size);
       if (flags & (1n<<63n)) {
         config=data.slice(); needKey=true;
@@ -199,12 +202,12 @@ async function start() {
       window.diagnostics?.received(pts,bridgeTime);
       decoder.decode(new EncodedVideoChunk({type:key?'key':'delta',timestamp:pts,data}));
     }
-  } catch(error) { if (error.name!=='AbortError') status(error.message); }
+  } catch(error) { if (error.name!=='AbortError') status(ui(error.message)); }
   finally {
     currentAborter.abort();
     window.setupUI?.title();
     await releaseAllInputs();
-    if (session) { try { await api('/stop',{session}); } catch (error) { if(error.name!=='AbortError')console.warn('停止投屏',error.message); } }
+    if (session) { try { await api('/stop',{session}); } catch (error) { if(error.name!=='AbortError')console.warn(ui('停止投屏'),error.message); } }
     window.studio?.reset();
     if(!session&&chosen){
       try{await api('/devices/select',{serial:''});}catch(_){}
@@ -227,7 +230,7 @@ async function stop() {
   else if(chosen&&!picking) {
     try{await pickDevice('');}catch(e){status(e.message);return;}
   }
-  status('已停止');
+  status(ui('已停止'));
 }
 function touch(event, action) {
   const rect=canvas.getBoundingClientRect();
@@ -255,7 +258,7 @@ window.addEventListener('pagehide',event=>{
     keepalive:true}).catch(()=>{});
 });
 window.addEventListener('load',async()=>{await window.diagnostics?.ready;await refresh();if(params.get('autostart')==='1' && window.diagnostics?.canControl()){
-    if(params.get('serial') && $('devices').value !== params.get('serial')) status('指定设备未连接');
+    if(params.get('serial') && $('devices').value !== params.get('serial')) status(ui('指定设备未连接'));
     else start();
   }});
 
@@ -273,7 +276,7 @@ $('swipe').onclick=async()=>{
 };
 $('long-touch').onclick=async()=>{
   const duration=Number($('touch-duration').value);
-  if(!Number.isInteger(duration) || duration<300 || duration>10000){status('长按时间须为 300～10000 ms');return;}
+  if(!Number.isInteger(duration) || duration<300 || duration>10000){status(ui('长按时间须为 300～10000 ms'));return;}
   if(!session)return;
   const generation=++gestureGeneration, id=session;
   const event={type:'touch',x:Number($('x').value),y:Number($('y').value),width:canvas.width,height:canvas.height};
@@ -299,7 +302,7 @@ function snapshot({box, engine, expires}, source=canvas) {
   if (Date.now() >= expires) return {expired:true};
   const {width,height} = source;
   const [x,y,w,h] = box || [0,0,width,height];
-  if (!rendered || x+w>width || y+h>height) throw Error('截图区域超出投屏范围 '+width+' × '+height);
+  if (!rendered || x+w>width || y+h>height) throw Error(ui('截图区域超出投屏范围 ')+width+' × '+height);
   const scale = engine==='preview' ? Math.min(1,960/Math.max(w,h)) : 1;
   let output = source;
   if (box || scale<1) {
@@ -312,7 +315,7 @@ function snapshot({box, engine, expires}, source=canvas) {
   }
   const url = engine==='png' ? output.toDataURL('image/png')
     : output.toDataURL('image/jpeg',engine==='detail'?0.94:0.8);
-  if (url.length > 16*1024*1024) throw Error('截图超过 12 MiB，请缩小区域或使用预览');
+  if (url.length > 16*1024*1024) throw Error(ui('截图超过 12 MiB，请缩小区域或使用预览'));
   if (source!==canvas) return {width,height,image_width:output.width,image_height:output.height,data:url.split(',')[1]};
   return {data:url.split(',')[1],width,height,image_width:output.width,image_height:output.height,
           frame:rendered,captured:presentedAt,...shownFrame};
@@ -381,13 +384,13 @@ function secondaryReader(id,streamId,signal) {
   (async()=>{
     const response=await fetch('/secondary-stream?'+new URLSearchParams({session:streamId,id}),
       {signal:stop.signal,headers:{'X-Mirror-Token':token,'X-Mirror-Window':windowId}});
-    if(!response.ok) throw Error('副屏连接失败');
+    if(!response.ok) throw Error(ui('副屏连接失败'));
     const reader=new StreamReader(response.body.getReader());
     let config,needKey=true;
     while(!stop.signal.aborted) {
       const header=await reader.header(20);
       const flags=header.getBigUint64(0), size=header.getUint32(8);
-      if(size>12*1024*1024) throw Error('副屏视频包过大');
+      if(size>12*1024*1024) throw Error(ui('副屏视频包过大'));
       let data=await reader.read(size);
       if(flags & (1n<<63n)) {
         config=data.slice();needKey=true;stamps.clear();
@@ -486,7 +489,7 @@ function pixelReader(signal){
       const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
       try {
         const {width,height}=bitmap,tmp=document.createElement('canvas');
-        if(width>512||height>512)throw Error('模板过大');
+        if(width>512||height>512)throw Error(ui('模板过大'));
         tmp.width=width;tmp.height=height;
         const ctx=tmp.getContext('2d');
         ctx.drawImage(bitmap,0,0);
@@ -496,7 +499,7 @@ function pixelReader(signal){
         delete option.png_base64;
       } finally {bitmap.close();}
     }
-    if(signal.aborted||version!==geometryVersion)throw Error('投屏已切换');
+    if(signal.aborted||version!==geometryVersion)throw Error(ui('投屏已切换'));
     worker??=new Worker('/vision.js');
     const result=await new Promise((resolve,reject)=>{
       function finish(value,error){
@@ -505,14 +508,14 @@ function pixelReader(signal){
         if(error){worker.terminate();worker=null;reject(Error(error));}
         else resolve(value);
       }
-      const abort=()=>finish(null,'投屏已停止');
-      const timer=setTimeout(()=>finish(null,'像素处理超时，请重新取帧'),Math.max(1,job.expires-Date.now()));
+      const abort=()=>finish(null,ui('投屏已停止'));
+      const timer=setTimeout(()=>finish(null,ui('像素处理超时，请重新取帧')),Math.max(1,job.expires-Date.now()));
       signal.addEventListener('abort',abort,{once:true});
       worker.onmessage=e=>finish(e.data);
-      worker.onerror=()=>finish(null,'像素处理线程异常');
+      worker.onerror=()=>finish(null,ui('像素处理线程异常'));
       worker.postMessage(payload,transfer);
     });
-    if(version!==geometryVersion)throw Error('画面尺寸已变化');
+    if(version!==geometryVersion)throw Error(ui('画面尺寸已变化'));
     if(png)result.data=png.data;
     return result;
   };
@@ -532,7 +535,7 @@ function sharedPixels(signal){
       if(ocr.status==='rejected')throw ocr.reason;
       if(pixel.value.error || ocr.value.expired)return pixel.value.error?pixel.value:ocr.value;
       if(pixel.value.frame!==ocr.value.frame || pixel.value.geometry_version!==ocr.value.geometry_version)
-        throw Error('OCR 和像素帧不一致，请重新验证');
+        throw Error(ui('OCR 和像素帧不一致，请重新验证'));
       return {...ocr.value,result:pixel.value.result};
     });
     idle=task.then(()=>{},()=>{});
@@ -552,9 +555,9 @@ async function serveScreenshots(streamId, signal, pixels) {
     let timer;
     try {
       await Promise.race([aux.first,new Promise((_,reject)=>{
-        timer=setTimeout(()=>reject(Error('副屏首帧超时')),Math.max(0,job.expires-Date.now()));
+        timer=setTimeout(()=>reject(Error(ui('副屏首帧超时'))),Math.max(0,job.expires-Date.now()));
       })]);
-      if(aux.failed)throw Error('副屏连接已断开');
+      if(aux.failed)throw Error(ui('副屏连接已断开'));
       if(job.external.pair){
         // Sample both canvases without yielding to either decoder.
         const sampled=Date.now(),tmp=document.createElement('canvas');
@@ -593,7 +596,7 @@ async function serveScreenshots(streamId, signal, pixels) {
         catch(error){result={error:error.message};}
         if(!active() || lane.next)continue;
         try {await api('/snapshot/result',{session:streamId,id:job.id,...result},{signal});}
-        catch(error){if(active())console.warn('返回画面结果',error.message);}
+        catch(error){if(active())console.warn(ui('返回画面结果'),error.message);}
       }
     } finally {lane.busy=false;}
   }
@@ -606,7 +609,7 @@ async function serveScreenshots(streamId, signal, pixels) {
       void drain(lane);
     } catch(error){
       if(!active())return;
-      console.warn('读取画面任务',error.message);
+      console.warn(ui('读取画面任务'),error.message);
       await new Promise(resolve=>setTimeout(resolve,500));
     }
   }
@@ -635,7 +638,7 @@ async function serveOcr(streamId, signal, pixels) {
     const start = performance.now();
     const {width, height} = canvas, frame = rendered;
     if (box && (box[0]+box[2] > width || box[1]+box[3] > height))
-      throw Error('单行区域超出投屏范围 '+width+' × '+height);
+      throw Error(ui('单行区域超出投屏范围 ')+width+' × '+height);
     const read=(...rect)=>context.getImageData(...rect);
     if(engine==='guard'){
       const key=['auto',width,height,0,0,width,height].join('/');
@@ -701,9 +704,9 @@ async function serveOcr(streamId, signal, pixels) {
       }
       worker ??= new Worker('/ocr/worker.js');
       const image = await createImageBitmap(canvas);
-      if (!active()) { image.close(); throw Error('投屏已结束'); }
+      if (!active()) { image.close(); throw Error(ui('投屏已结束')); }
       const data = await new Promise((resolve, reject) => {
-        const abort = () => finish(null, '投屏已停止');
+        const abort = () => finish(null, ui('投屏已停止'));
         const timer = setTimeout(() => finish({expired:true}), Math.max(0,remaining()));
         function finish(value, error) {
           clearTimeout(timer);
@@ -713,7 +716,7 @@ async function serveOcr(streamId, signal, pixels) {
         }
         signal.addEventListener('abort', abort, {once:true});
         worker.onmessage = e => finish(e.data, e.data.error);
-        worker.onerror = e => finish(null, e.message || 'OCR 模型加载失败');
+        worker.onerror = e => finish(null, e.message || ui('OCR 模型加载失败'));
         worker.postMessage({image, box}, [image]);
       });
       if (data.expired) { worker.terminate(); worker=null; return data; }
@@ -753,18 +756,18 @@ function setupAnalysis(){
     buttons.forEach(b=>b.disabled=true);
     save.disabled=true;
     report.textContent='';
-    notice.textContent='分析中…';
+    notice.textContent=ui('分析中…');
     try{
-      if(!current)throw Error('请先启动投屏');
+      if(!current)throw Error(ui('请先启动投屏'));
       const args=read();
-      if(tool==='mirror_run_case')notice.textContent='执行中 · '+(args.title||args.steps?.[0]?.label||'未命名用例');
+      if(tool==='mirror_run_case')notice.textContent=ui('执行中 · ')+(args.title||args.steps?.[0]?.label||ui('未命名用例'));
       const value=await window.diagnostics.requestTest(tool,args);
       if(tool==='mirror_run_case')window.diagnostics.refresh();
       notice.textContent=tool==='mirror_run_case'?
-        value.title+' · '+(value.passed?'通过':'未通过')+' · '+value.succeeded+'/'+value.total+' · '+value.elapsed_ms+' ms':
-        tool==='mirror_response'?(value.matched?'操作到收帧 '+value.operation_to_bridge_ms+' ms · 到显示 '+value.operation_to_display_ms+' ms':'等待超时'):
-        tool==='mirror_visual_focus'?'找到 '+value.count+' 个候选框':
-          '副屏收帧时间 − 主屏收帧时间  '+value.secondary_minus_main_ms+' ms';
+        value.title+' · '+(value.passed?ui('通过'):ui('未通过'))+' · '+value.succeeded+'/'+value.total+' · '+value.elapsed_ms+' ms':
+        tool==='mirror_response'?(value.matched?ui('操作到收帧 ')+value.operation_to_bridge_ms+ui(' ms · 到显示 ')+value.operation_to_display_ms+' ms':ui('等待超时')):
+        tool==='mirror_visual_focus'?ui('找到 ')+value.count+ui(' 个候选框'):
+          ui('副屏收帧时间 − 主屏收帧时间  ')+value.secondary_minus_main_ms+' ms';
       report.textContent=JSON.stringify(value,null,2);
       save.disabled=false;
     }catch(e){notice.textContent=e.message;}
@@ -775,13 +778,13 @@ function setupAnalysis(){
   buttons[2].onclick=()=>run('mirror_run_case',()=>JSON.parse($('case-plan').value));
   buttons[3].onclick=()=>run('mirror_response',()=>{
     const step=JSON.parse($('case-plan').value).steps?.[0],op=$('response-id').value.trim();
-    if(!step||!op)throw Error('请填写操作编号和第一步条件');
+    if(!step||!op)throw Error(ui('请填写操作编号和第一步条件'));
     const {label,...options}=step;
     return {...options,after_operation:op};
   });
   $('case-copy').onclick=async()=>{
-    try{await navigator.clipboard.writeText($('case-plan').value);notice.textContent='用例已复制';}
-    catch{ $('case-plan').select();notice.textContent='已选中用例，请复制'; }
+    try{await navigator.clipboard.writeText($('case-plan').value);notice.textContent=ui('用例已复制');}
+    catch{ $('case-plan').select();notice.textContent=ui('已选中用例，请复制'); }
   };
   save.onclick=async()=>{
     let safe;

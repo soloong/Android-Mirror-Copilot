@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm'), fs=require('node:fs');
-const env={performance,setTimeout};
+const env={performance,setTimeout,ui:s=>s};
 const {TextCache,compareCells,observer,ViewHealth}=vm.runInNewContext(
   ['observe','diagnostics'].map(name=>fs.readFileSync('web/'+name+'.js','utf8')).join('\n')+
   '\n;({TextCache,compareCells,observer,ViewHealth})',env);

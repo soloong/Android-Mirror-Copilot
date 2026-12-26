@@ -12,41 +12,45 @@ final class MirrorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     private var stopping = false
     private var failed = false
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
+    private func setupMenus() {
         let bar = NSMenu()
         let appMenu = NSMenu()
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = appMenu
-        appMenu.addItem(withTitle: "关于 Mirror Copilot for Android", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
-        appMenu.addItem(withTitle: "环境设置…", action: #selector(editEnvironment), keyEquivalent: ",").target = self
-        appMenu.addItem(withTitle: "隐藏 Mirror Copilot for Android", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        appMenu.addItem(withTitle: "退出 Mirror Copilot for Android", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        let edit = NSMenu(title: "编辑")
+        appMenu.addItem(withTitle: localized("关于 Mirror Copilot for Android"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: localized("环境设置…"), action: #selector(editEnvironment), keyEquivalent: ",").target = self
+        appMenu.addItem(withTitle: localized("隐藏 Mirror Copilot for Android"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: localized("退出 Mirror Copilot for Android"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let edit = NSMenu(title: localized("编辑"))
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
-        for (name, action, key) in [("撤销","undo:","z"), ("剪切","cut:","x"), ("复制","copy:","c"), ("粘贴","paste:","v"), ("全选","selectAll:","a")] {
+        for (name, action, key) in [(localized("撤销"),"undo:","z"), (localized("剪切"),"cut:","x"), (localized("复制"),"copy:","c"), (localized("粘贴"),"paste:","v"), (localized("全选"),"selectAll:","a")] {
             edit.addItem(withTitle: name, action: NSSelectorFromString(action), keyEquivalent: key)
         }
-        let windows = NSMenu(title: "窗口")
+        let windows = NSMenu(title: localized("窗口"))
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = windows
-        windows.addItem(withTitle: "新建窗口", action: #selector(newDevice), keyEquivalent: "t").target = self
-        windows.addItem(withTitle: "显示主窗口", action: #selector(showMain), keyEquivalent: "1").target = self
-        windows.addItem(withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windows.addItem(withTitle: "关闭", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        let help = NSMenu(title: "帮助")
+        windows.addItem(withTitle: localized("新建窗口"), action: #selector(newDevice), keyEquivalent: "t").target = self
+        windows.addItem(withTitle: localized("显示主窗口"), action: #selector(showMain), keyEquivalent: "1").target = self
+        windows.addItem(withTitle: localized("最小化"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windows.addItem(withTitle: localized("关闭"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let help = NSMenu(title: localized("帮助"))
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = help
-        for (index,title) in ["接入与授权…","功能速查","隐私政策","软件许可","第三方软件与致谢"].enumerated() {
+        for (index,title) in [localized("接入与授权…"),localized("功能速查"),localized("隐私政策"),localized("软件许可"),localized("第三方软件与致谢")].enumerated() {
             let item = help.addItem(withTitle: title, action: #selector(helpPage(_:)), keyEquivalent: "")
             item.tag = index
             item.target = self
         }
         NSApp.helpMenu = help
         NSApp.mainMenu = bar
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        setupMenus()
 
         web = makeView()
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1240, height: 780),
                           styleMask: [.titled,.closable,.miniaturizable,.resizable], backing: .buffered, defer: false)
         window.tabbingIdentifier = "MirrorCopilotDevices"
         window.tabbingMode = .preferred
-        window.title = "Mirror Copilot for Android · 正在启动"
+        window.title = localized("Mirror Copilot for Android · 正在启动")
         window.appearance = NSAppearance(named: .darkAqua)
         window.minSize = NSSize(width: 880, height: 580)
         window.isReleasedWhenClosed = false
@@ -85,15 +89,15 @@ final class MirrorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             try fm.createDirectory(at:dir,withIntermediateDirectories:true)
             let existing = try? fm.destinationOfSymbolicLink(atPath:link.path)
             if existing == MirrorEnvironment.root.appendingPathComponent("android-copilot").path {
-                source.callAsyncJavaScript("window.setupUI.notice(text)",arguments:["text":"CLI 已通过此应用注册，可直接使用 android-copilot windows。"],in:nil,in:.page,completionHandler:nil)
+                source.callAsyncJavaScript("window.setupUI.notice(text)",arguments:["text":localized("CLI 已通过此应用注册，可直接使用 android-copilot windows。")],in:nil,in:.page,completionHandler:nil)
                 return
             }
             if existing != cli.path {
                 try fm.createSymbolicLink(at:link,withDestinationURL:cli)
             }
-            result = "已注册到 " + link.path + "。若终端找不到命令，请将 ~/.local/bin 加入 PATH。"
+            result = localized("已注册到 ") + link.path + localized("。若终端找不到命令，请将 ~/.local/bin 加入 PATH。")
         } catch {
-            result = "未改动已有文件，请检查 ~/.local/bin/android-copilot。 " + error.localizedDescription
+            result = localized("未改动已有文件，请检查 ~/.local/bin/android-copilot。 ") + error.localizedDescription
         }
         source.callAsyncJavaScript("window.setupUI.notice(text)",arguments:["text":result],in:nil,in:.page,completionHandler:nil)
     }
@@ -136,7 +140,7 @@ final class MirrorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
                   let token = parts.fragment?.split(separator: "&").first(where: { $0.hasPrefix("token=") })
             else {
                 let alert = NSAlert()
-                alert.messageText = "无法新建窗口，请检查连接或关闭多余窗口（最多四个）。"
+                alert.messageText = localized("无法新建窗口，请检查连接或关闭多余窗口（最多四个）。")
                 alert.runModal()
                 return
             }
@@ -194,7 +198,7 @@ final class MirrorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             return
         }
         let alert = NSAlert()
-        alert.messageText = "Mirror Copilot for Android 无法运行"
+        alert.messageText = localized("Mirror Copilot for Android 无法运行")
         alert.informativeText = message
         alert.runModal()
         #endif
@@ -211,6 +215,17 @@ final class MirrorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         if let setting = (message.body as? [String:Bool])?["comfort"] {
             UserDefaults.standard.set(setting,forKey:"copilot.comfort")
             source.pageZoom = setting ? 1.08 : 1
+            return
+        }
+        if let code = (message.body as? [String:String])?["language"],
+           ["en","zh-CN","ja","ko","de","fr","es"].contains(code) {
+            displayLanguage = code
+            setupMenus()
+            for target in [window!] + Array(extra.keys) {
+                guard let view = target.contentView as? WKWebView, view !== source else { continue }
+                view.callAsyncJavaScript("interfaceLanguage.apply(code)", arguments:["code":code],
+                                         in:nil,in:.page,completionHandler:nil)
+            }
             return
         }
         if let title = (message.body as? [String:String])?["device"] {
@@ -270,7 +285,7 @@ final class MirrorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         bridge.terminationHandler = { [weak self] bridge in
             DispatchQueue.main.async {
                 guard let self, self.bridge === bridge, !self.stopping else { return }
-                self.fail("本地服务已停止，请检查 Python 3 和 Android SDK。")
+                self.fail(localized("本地服务已停止，请检查 Python 3 和 Android SDK。"))
             }
         }
         do { try bridge.run() } catch { return fail(error.localizedDescription) }
@@ -281,14 +296,14 @@ final class MirrorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
                 guard !self.stopping, self.bridge === bridge else { return }
                 guard line.hasPrefix("MIRROR_URL=http://127.0.0.1:"),
                       let url = URL(string: String(line.dropFirst("MIRROR_URL=".count))) else {
-                    return self.fail("本地服务启动失败，请检查 Python 3 和应用资源。")
+                    return self.fail(localized("本地服务启动失败，请检查 Python 3 和应用资源。"))
                 }
                 self.origin = url
                 self.web.load(URLRequest(url: url))
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
-            if self.bridge === bridge && self.origin == nil { self.fail("本地投屏服务启动超时。") }
+            if self.bridge === bridge && self.origin == nil { self.fail(localized("本地投屏服务启动超时。")) }
         }
     }
 

@@ -1,4 +1,4 @@
-# Mirror Copilot for Android 2.4 第三方说明
+# Mirror Copilot for Android 2.5 第三方说明
 
 Android is a trademark of Google LLC. 本项目与 Google 和 Microsoft 无隶属关系。
 
@@ -15,3 +15,5 @@ Android is a trademark of Google LLC. 本项目与 Google 和 Microsoft 无隶�
 安装包中的 SBOM.cdx.json 采用 CycloneDX 1.5，列出直接分发的模型、字典、WASM 资源、服务端及构建时使用的解释器归档摘要。解释器内嵌库沿用上游各自的许可，清单未逐一展开其传递依赖。源码仓库不含下载的模型或解释器。
 
 ADB 由使用者通过 Android SDK Platform-Tools 提供。Chrome、Edge、系统 WebKit、系统语音识别和本机视觉服务不随安装包分发。请按供应商条款使用。分发自定义版时需重新检查引入的组件、素材、模型和使用场景。
+
+部分界面译文使用 [Argos Translate](https://github.com/argosopentech/argos-translate) 的离线语言包和 CTranslate2 辅助生成。翻译模型和推理工具不随应用分发。

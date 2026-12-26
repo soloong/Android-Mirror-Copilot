@@ -2,6 +2,7 @@
 """Local-only scrcpy → browser bridge, Python standard library only."""
 import argparse
 import lan
+import localization
 from access_policy import Grants, public_report
 from device_lease import DeviceLease
 import link_import
@@ -467,10 +468,12 @@ class App:
     def __init__(self, adb, server_path, server_version=VERSION, python_script=None, selected_serial='', python_workdir=None):
         self.adb, self.server_path = adb, server_path
         self.server_version = server_version
+        self.language = localization.language()
         self.token = secrets.token_urlsafe(32)
         self.lock = threading.Lock()
         self.mcp_batch_lock = threading.Lock()
         self.writer = threading.Lock()
+        self.language_lock = threading.Lock()
         self.window_lock = threading.RLock()
         self.discovery = None
         self.connecting = None
@@ -898,11 +901,15 @@ class Handler(BaseHTTPRequestHandler):
                 except (BrokenPipeError,ConnectionResetError):
                     pass
             return
+        if url.path=='/messages.js':
+            locale=json.dumps(self.server.app.language)
+            script=b'window.mirrorLanguage='+locale.encode()+b';window.mirrorMessages='+localization.CATALOG.read_bytes()
+            return self.reply(200,script,'text/javascript; charset=utf-8')
         if url.path=='/tabs':
             return self.reply(200,(WEB/'tabs.html').read_bytes(),'text/html; charset=utf-8')
         if url.path in ('/','/device-tab'):
             return self.reply(200,(WEB/'index.html').read_bytes(),'text/html; charset=utf-8')
-        if url.path in ('/stream.js','/setup.js','/studio.js','/realtime.js','/agents.js','/assertions.js','/vision.js','/observe.js','/app.js',
+        if url.path in ('/language.js','/stream.js','/setup.js','/studio.js','/realtime.js','/agents.js','/assertions.js','/vision.js','/observe.js','/app.js',
                         '/lan.js','/keys.js','/privacy.js','/links.js','/diagnostics.js','/style.css'):
             kind = 'text/css' if url.path.endswith('.css') else 'text/javascript'
             return self.reply(200,(WEB/url.path[1:]).read_bytes(),kind)
@@ -1202,6 +1209,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200,dict(ok=True))
             app = app.resolve(self.headers.get('X-Mirror-Window','main'))
             diagnostics = app.diagnostics
+            if self.path=='/language':
+                if not self.headers.get('X-Mirror-Token') or self.headers.get('Origin')!='http://'+self.server.authority:
+                    raise PermissionError('Only the local interface can change the language')
+                root=self.server.app
+                with root.language_lock:
+                    localization.save(event.get('language'))
+                    root.language=event['language']
+                return self.reply(200,{'language':event['language']})
             if self.path=='/reports/safe':
                 return self.reply(200,public_report(event.get('report')))
             if self.path=='/permissions':

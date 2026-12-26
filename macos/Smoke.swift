@@ -77,7 +77,7 @@ extension MirrorApp {
             el('guide-mcp').click();
             result.mcp=el('agent-panel').open;
             result.overflow=document.documentElement.scrollWidth-innerWidth;
-            result.windowOrder=el('help-launch').nextElementSibling===el('new-window') && el('new-window').textContent==='新建窗口';
+            result.windowOrder=el('help-launch').nextElementSibling===el('new-window') && el('new-window').textContent===ui('新建窗口');
             el('new-window').click();
             await wait(1800);
             result.windows=(await api('/diagnostics')).window_id;

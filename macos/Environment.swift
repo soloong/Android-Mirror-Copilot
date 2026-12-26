@@ -1,5 +1,23 @@
 import Cocoa
 
+private let translations: [String:[String:String]] = {
+    let url = MirrorEnvironment.root.appendingPathComponent("web/messages.json")
+    guard let data = try? Data(contentsOf:url) else { return [:] }
+    return (try? JSONDecoder().decode([String:[String:String]].self, from:data)) ?? [:]
+}()
+private let languageFile = FileManager.default.homeDirectoryForCurrentUser
+    .appendingPathComponent(".android-web-mirror/language")
+var displayLanguage = (try? String(contentsOf:languageFile,encoding:.utf8))?
+    .trimmingCharacters(in:.whitespacesAndNewlines) ?? "en"
+
+func localized(_ source:String) -> String {
+    let key = source.trimmingCharacters(in:.whitespacesAndNewlines)
+    guard displayLanguage != "zh-CN",
+          let translation = (translations[displayLanguage] ?? translations["en"])?[key] else { return source }
+    return source.replacingOccurrences(of:key,with:translation)
+}
+
+
 struct MirrorEnvironment {
     static let root = Bundle.main.resourceURL!.appendingPathComponent("Mirror")
     static let keys = ["python", "adb", "scrcpy"]
@@ -33,7 +51,7 @@ struct MirrorEnvironment {
         for index in 0...1 {
             guard values[index].hasPrefix("/"), FileManager.default.isExecutableFile(atPath: values[index]) else {
                 throw NSError(domain: "Mirror", code: 1, userInfo: [NSLocalizedDescriptionKey:
-                    "未找到 " + Self.titles[index] + "，请选择可执行文件。"])
+                    localized("未找到 ") + Self.titles[index] + localized("，请选择可执行文件。")])
             }
         }
         var args = ["-E", "-s", "-B", "server.py", "--adb", values[1]]
@@ -60,7 +78,7 @@ struct MirrorEnvironment {
         let output = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
         guard task.terminationStatus == 0, output.hasPrefix("OK ") else {
             throw NSError(domain: "Mirror", code: 2, userInfo: [NSLocalizedDescriptionKey:
-                output.isEmpty ? "环境检查失败，请检查 Python 3 路径。" : String(output.suffix(320))])
+                output.isEmpty ? localized("环境检查失败，请检查 Python 3 路径。") : String(output.suffix(320))])
         }
         return String(output.dropFirst(3))
     }
@@ -75,10 +93,10 @@ struct MirrorEnvironment {
 final class EnvironmentEditor: NSObject {
     private let fields = MirrorEnvironment.keys.map { _ in NSTextField() }
     private let modes = MirrorEnvironment.keys.map { _ in
-        NSSegmentedControl(labels: ["默认", "自己指定"], trackingMode: .selectOne, target: nil, action: nil)
+        NSSegmentedControl(labels: [localized("默认"), localized("自己指定")], trackingMode: .selectOne, target: nil, action: nil)
     }
     private let summaries = MirrorEnvironment.keys.map { _ in NSTextField(labelWithString: "") }
-    private let browsers = MirrorEnvironment.keys.map { _ in NSButton(title: "浏览…", target: nil, action: nil) }
+    private let browsers = MirrorEnvironment.keys.map { _ in NSButton(title: localized("浏览…"), target: nil, action: nil) }
     private let note = NSTextField(wrappingLabelWithString: "")
     private let detected = MirrorEnvironment.defaults
     private let order = [1,0,2]
@@ -88,7 +106,7 @@ final class EnvironmentEditor: NSObject {
         panel.canChooseDirectories = button.tag == 2
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
-        panel.title = "选择 " + MirrorEnvironment.titles[button.tag]
+        panel.title = localized("选择 ") + MirrorEnvironment.titles[button.tag]
         if panel.runModal() == .OK, let url = panel.url {
             fields[button.tag].stringValue = url.path
             updateHint()
@@ -98,8 +116,8 @@ final class EnvironmentEditor: NSObject {
     private func updateHint() {
         let missing = modes[1].selectedSegment == 0 && detected[1].isEmpty
         note.textColor = missing ? .systemOrange : .secondaryLabelColor
-        note.stringValue = missing ? "未找到 ADB。请在 ADB 一行选「自己指定」，再浏览选择 platform-tools/adb。" :
-            modes.allSatisfy({ $0.selectedSegment == 0 }) ? "使用默认配置，无需手动填写路径。" : "只需填写选择了「自己指定」的项目。请仅选择可信程序。"
+        note.stringValue = missing ? localized("未找到 ADB。请在 ADB 一行选「自己指定」，再浏览选择 platform-tools/adb。") :
+            modes.allSatisfy({ $0.selectedSegment == 0 }) ? localized("使用默认配置，无需手动填写路径。") : localized("只需填写选择了「自己指定」的项目。请仅选择可信程序。")
     }
 
     @objc private func switchMode(_ sender: NSSegmentedControl) {
@@ -125,7 +143,7 @@ final class EnvironmentEditor: NSObject {
             let path = fields[i].stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !path.isEmpty else {
                 throw NSError(domain: "Mirror", code: 3, userInfo: [NSLocalizedDescriptionKey:
-                    "请指定 " + MirrorEnvironment.titles[i] + " 的路径，或切回「默认」。"])
+                    localized("请指定 ") + MirrorEnvironment.titles[i] + localized(" 的路径，或切回「默认」。")])
             }
             paths[i] = path
         }
@@ -135,19 +153,19 @@ final class EnvironmentEditor: NSObject {
     func present(reason: String = "", onboarding: Bool = false) -> Bool {
         let alert = NSAlert()
         alert.window.appearance = NSAppearance(named: .darkAqua)
-        alert.icon = NSImage(systemSymbolName:"slider.horizontal.3", accessibilityDescription:"环境设置")
-        alert.messageText = onboarding ? "欢迎使用 Mirror Copilot for Android · 设备环境" : "环境设置"
-        alert.informativeText = "自定义路径均为可选项。投屏需要 ADB，默认自动查找。Python 和 scrcpy 优先使用内置版本。" +
-            (onboarding ? "下一步的工具接入和授权也可以跳过。" : "更改配置并保存会停止投屏和录屏。")
-        let panel = NSView(frame: NSRect(x:0,y:0,width:556,height:284))
+        alert.icon = NSImage(systemSymbolName:"slider.horizontal.3", accessibilityDescription:localized("环境设置"))
+        alert.messageText = onboarding ? localized("欢迎使用 Mirror Copilot for Android · 设备环境") : localized("环境设置")
+        alert.informativeText = localized("自定义路径均为可选项。投屏需要 ADB，默认自动查找。Python 和 scrcpy 优先使用内置版本。") +
+            (onboarding ? localized("下一步的工具接入和授权也可以跳过。") : localized("更改配置并保存会停止投屏和录屏。"))
+        let panel = NSView(frame: NSRect(x:0,y:0,width:650,height:284))
         let current = MirrorEnvironment()
         let bundled = detected[0].hasPrefix(MirrorEnvironment.root.deletingLastPathComponent().path + "/")
         let descriptions = [
-            detected[0].isEmpty ? "未找到 Python，请指定路径" : (bundled ? "使用应用内置 Python" : "使用本机 Python"),
-            detected[1].isEmpty ? "未找到 ADB，请指定路径" : "已自动找到 ADB",
-            "使用内置 scrcpy-server"
+            detected[0].isEmpty ? localized("未找到 Python，请指定路径") : (bundled ? localized("使用应用内置 Python") : localized("使用本机 Python")),
+            detected[1].isEmpty ? localized("未找到 ADB，请指定路径") : localized("已自动找到 ADB"),
+            localized("使用内置 scrcpy-server")
         ]
-        let recommendations = ["推荐 Python 3.12.15", "推荐 Platform-Tools 36.0.0 · ADB 1.0.41", "推荐 scrcpy 3.3.1"]
+        let recommendations = [localized("推荐 Python 3.12.15"), localized("推荐 Platform-Tools 36.0.0 · ADB 1.0.41"), localized("推荐 scrcpy 3.3.1")]
         for (row,i) in order.enumerated() {
             let y = 249 - row * 76
             let title = MirrorEnvironment.titles[i]
@@ -155,29 +173,29 @@ final class EnvironmentEditor: NSObject {
             label.frame = NSRect(x:0,y:y,width:76,height:23)
             label.font = .boldSystemFont(ofSize:14)
             let mode = modes[i]
-            mode.frame = NSRect(x:78,y:y-2,width:157,height:29)
+            mode.frame = NSRect(x:78,y:y-2,width:194,height:29)
             mode.target = self
             mode.action = #selector(switchMode(_:))
-            mode.setAccessibilityLabel(title + " 路径来源")
+            mode.setAccessibilityLabel(title + localized(" 路径来源"))
             mode.tag = i
             mode.selectedSegment = current.paths[i].isEmpty ? 0 : 1
             let summary = summaries[i]
-            summary.frame = NSRect(x:247,y:y,width:305,height:23)
+            summary.frame = NSRect(x:283,y:y,width:305,height:23)
             summary.stringValue = descriptions[i]
             summary.toolTip = detected[i].isEmpty ? nil : detected[i]
             summary.textColor = detected[i].isEmpty && i != 2 ? .systemOrange : .labelColor
             let field = fields[i]
-            field.frame = NSRect(x:247,y:y,width:232,height:25)
-            field.placeholderString = i == 2 ? "安装目录或可执行文件" : "选择 " + title + " 可执行文件"
+            field.frame = NSRect(x:283,y:y,width:232,height:25)
+            field.placeholderString = i == 2 ? localized("安装目录或可执行文件") : localized("选择 ") + title + localized(" 可执行文件")
             field.stringValue = current.paths[i]
             field.cell?.isScrollable = true
-            field.setAccessibilityLabel(title + " 自定义路径")
+            field.setAccessibilityLabel(title + localized(" 自定义路径"))
             let browse = browsers[i]
-            browse.frame = NSRect(x:481,y:y-3,width:75,height:31)
+            browse.frame = NSRect(x:523,y:y-3,width:126,height:31)
             browse.tag = i
             browse.target = self
             browse.action = #selector(choose(_:))
-            browse.setAccessibilityLabel("选择 " + title)
+            browse.setAccessibilityLabel(localized("选择 ") + title)
             let tip = NSTextField(labelWithString: recommendations[i])
             tip.frame = NSRect(x:81,y:y-27,width:462,height:20)
             tip.font = .systemFont(ofSize:12)
@@ -188,11 +206,11 @@ final class EnvironmentEditor: NSObject {
         note.frame = NSRect(x:0,y:0,width:434,height:54)
         if !reason.isEmpty { note.stringValue = reason; note.textColor = .systemOrange }
         panel.addSubview(note)
-        let reset = NSButton(title:"全部用默认",target:self,action:#selector(resetDefaults))
-        reset.frame = NSRect(x:438,y:12,width:118,height:30)
+        let reset = NSButton(title:localized("全部用默认"),target:self,action:#selector(resetDefaults))
+        reset.frame = NSRect(x:475,y:12,width:175,height:30)
         panel.addSubview(reset)
         alert.accessoryView = panel
-        for title in [onboarding ? "验证并继续" : "保存并应用", onboarding ? "沿用原配置" : "取消", "检测环境"] {
+        for title in [onboarding ? localized("验证并继续") : localized("保存并应用"), onboarding ? localized("沿用原配置") : localized("取消"), localized("检测环境")] {
             alert.addButton(withTitle: title)
         }
         while true {
@@ -201,7 +219,7 @@ final class EnvironmentEditor: NSObject {
             do {
                 var proposed = current
                 proposed.paths = try selectedPaths()
-                note.stringValue = "实际版本 · " + (try proposed.validate())
+                note.stringValue = localized("实际版本 · ") + (try proposed.validate())
                 note.textColor = .systemGreen
                 if choice == .alertFirstButtonReturn {
                     if proposed.paths == current.paths { return onboarding }

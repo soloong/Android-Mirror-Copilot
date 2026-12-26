@@ -6,6 +6,7 @@ import sys
 import tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import server
+import localization
 
 check=b"""<script>
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -14,6 +15,14 @@ async function verifyTabs(){
   for(let i=0;i<60&&!main.setupUI;i++)await wait(100);
   const el=id=>main.document.getElementById(id);
   if(!el('guide').open)throw Error('welcome');
+  if(main.document.querySelector('[data-owner=readonly]').textContent!=='View only')throw Error('default language');
+  const picker=main.document.querySelector('#guide [data-language]');
+  async function change(code){
+    picker.value=code;
+    await picker.onchange();
+    if(main.document.documentElement.lang!==code)throw Error('failed language '+code);
+  }
+  await change('zh-CN');
   if(main.document.querySelector('[data-owner=readonly]').textContent!==String.fromCodePoint(0x89c2,0x770b,0x6a21,0x5f0f))throw Error('mode');
   el('guide-done').click();el('new-window').click();
   for(let i=0;i<60&&tabs.size!==2;i++)await wait(100);
@@ -24,6 +33,7 @@ async function verifyTabs(){
   if(a.window_id!=='main'||b.window_id===a.window_id)throw Error('id');
   const next=second.frame.contentWindow;
   await Promise.all([main.diagnostics.ready,next.diagnostics.ready]);
+  if(next.document.documentElement.lang!=='zh-CN')throw Error('new window language');
   await main.pickDevice('A123');
   const toggle=main.document.querySelector('[data-grant=shell]');
   await main.diagnostics.refresh();
@@ -31,6 +41,15 @@ async function verifyTabs(){
   toggle.click();
   for(let i=0;i<40&&!toggle.checked;i++)await wait(50);
   if(!(await main.api('/diagnostics')).grants.shell)throw Error('grant missing');
+  const labels=new Set();
+  el('link-uri').value='demo://sample?id=123';
+  for(const code of ['ja','ko','de','fr','es','zh-CN','en']){
+    await change(code);
+    for(let i=0;i<50&&next.document.documentElement.lang!==code;i++)await wait(50);
+    if(next.document.documentElement.lang!==code||el('devices').value!=='A123'||!toggle.checked||el('link-uri').value!=='demo://sample?id=123')throw Error('state changed '+code);
+    labels.add(el('start').textContent);
+  }
+  if(labels.size!==7)throw Error('translated buttons');
   toggle.click();
   for(let i=0;i<40&&toggle.checked;i++)await wait(50);
   if((await main.api('/diagnostics')).grants.shell)throw Error('grant stale');
@@ -68,6 +87,8 @@ async function verifyTabs(){
   produce();
   await wait(150);
   if(!second.label.textContent.includes('B123'))throw Error('live title');
+  await change('fr');await wait(120);
+  if(!second.label.textContent.includes('B123'))throw Error('language broke stream');
   finish();await playing;
   await wait(150);
   if(second.label.textContent.includes('B123'))throw Error('stale title');
@@ -88,6 +109,7 @@ class Fixture(server.Handler):
 
 
 with server.ThreadingHTTPServer(('127.0.0.1',0),Fixture) as host, tempfile.TemporaryDirectory() as profile:
+    localization.PREFERENCE=Path(profile)/'language'
     host.authority='127.0.0.1:'+str(host.server_port)
     host.app=server.App('unused','unused')
     server.App.devices=lambda self:[dict(serial=s,state='device',model='fixture') for s in ['A123','B123']]
@@ -95,10 +117,11 @@ with server.ThreadingHTTPServer(('127.0.0.1',0),Fixture) as host, tempfile.Tempo
     try:
         output=subprocess.check_output(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
             '--headless','--no-first-run','--user-data-dir='+profile,'--disable-background-networking','--disable-sync',
-            '--dump-dom','--virtual-time-budget=12000','http://'+host.authority+'/tabs#token='+host.app.token+'&portable=1&welcome=1'],
+            '--dump-dom','--virtual-time-budget=22000','http://'+host.authority+'/tabs#token='+host.app.token+'&portable=1&welcome=1'],
             timeout=30,stderr=subprocess.DEVNULL)
         title=output.split(b'<title>')[1].split(b'</title>')[0]
         print(title)
+        assert localization.language()=='fr'
         assert title==b'Tabs passed'
     finally:
         host.shutdown()

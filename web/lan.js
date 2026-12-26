@@ -6,9 +6,9 @@
 
   async function choose(serial, connected) {
     if (connecting) return;
-    if (aborter) { note.textContent = '当前窗口正在投屏，请先停止或新建窗口'; return; }
+    if (aborter) { note.textContent = ui('当前窗口正在投屏，请先停止或新建窗口'); return; }
     if (!connected && !window.diagnostics?.canControl()) {
-      note.textContent = '当前仅可观看，请先接管为手动操作或自动测试';
+      note.textContent = ui('当前仅可观看，请先接管为手动操作或自动测试');
       return;
     }
     const current = ++revision;
@@ -16,7 +16,7 @@
     $('lan-refresh').disabled = true;
     $('lan-connect').disabled = true;
     list.inert = true;
-    note.textContent = (connected ? '正在确认 ' : '正在连接 ') + serial + '…';
+    note.textContent = (connected ? ui('正在确认 ') : ui('正在连接 ')) + serial + '…';
     try {
       const reply = connected ? {serial, devices:await api('/devices')} : await api('/lan-connect',{address:serial});
       if (!panel.open || current !== revision || aborter) {
@@ -24,12 +24,12 @@
         return;
       }
       if (!reply.devices.some(d => d.serial === reply.serial && d.state === 'device'))
-        throw Error('设备状态已变化，请刷新');
+        throw Error(ui('设备状态已变化，请刷新'));
       if(connected)await pickDevice(reply.serial);
       else chosen=reply.serial;
       displayDevices(reply.devices, reply.serial);
       $('start').disabled=!window.diagnostics?.canControl();
-      status('已选择 ' + reply.serial + '，可启动投屏');
+      status(ui('已选择 ') + reply.serial + ui('，可启动投屏'));
       panel.close();
       $('start').focus();
     } catch (error) { if (current === revision) note.textContent = error.message; }
@@ -45,19 +45,19 @@
     const button = document.createElement('button');
     const connected = device.state === 'device';
     title.textContent = device.serial;
-    info.textContent = [device.source, device.model !== device.serial && device.model].filter(Boolean).join(' · ');
+    info.textContent = [ui(device.source||""), device.model !== device.serial && device.model].filter(Boolean).join(' · ');
     label.append(title, info);
     if (!connected) {
       const edit = document.createElement('button');
-      edit.textContent = '填入地址';
+      edit.textContent = ui('填入地址');
       edit.onclick = () => {
         const [ip, servicePort] = device.serial.split(':');
         host.value = ip; port.value = servicePort || ''; port.focus();
       };
       item.append(edit);
     }
-    button.textContent = connected ? '选择' : device.source === '历史记录' ? '重连' : '连接';
-    if(device.busy){button.textContent='其他窗口使用中';button.disabled=true;}
+    button.textContent = connected ? ui('选择') : device.source === '历史记录' ? ui('重连') : ui('连接');
+    if(device.busy){button.textContent=ui('其他窗口使用中');button.disabled=true;}
     button.onclick = () => choose(device.serial, connected);
     item.prepend(label); item.append(button);
     return item;
@@ -66,13 +66,13 @@
     if (connecting) return;
     const current = ++revision;
     $('lan-refresh').disabled = true;
-    note.textContent = '正在读取本机设备列表…';
+    note.textContent = ui('正在读取本机设备列表…');
     list.replaceChildren();
     try {
       const {rows, warnings} = await api('/lan-devices');
       if (current !== revision) return;
       list.replaceChildren(...rows.map(row));
-      note.textContent = [rows.length ? '共 ' + rows.length + ' 项' : '未发现设备，可手动输入地址', ...warnings].join(' · ');
+      note.textContent = [rows.length ? ui('共 ') + rows.length + ui(' 项') : ui('未发现设备，可手动输入地址'), ...warnings].join(' · ');
     } catch (error) { if (current === revision) note.textContent = error.message; }
     finally { if (current === revision) $('lan-refresh').disabled = false; }
   }
@@ -87,7 +87,7 @@
     event.preventDefault();
     const ip = host.value.trim();
     if (ip.includes(':') && port.value) {
-      note.textContent = '地址已含端口，请只填写一次端口';
+      note.textContent = ui('地址已含端口，请只填写一次端口');
       return;
     }
     return choose(ip + (port.value ? ':' + port.value : ''), false);

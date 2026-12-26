@@ -15,11 +15,11 @@
   }
   function availability(){
     const device=target();
-    text('target',device?'设备 · '+device:'尚未选择设备');
+    text('target',device?ui('设备 · ')+device:ui('尚未选择设备'));
     const allowed=window.diagnostics?.canControl();
     $('link-send').disabled=busy||picking||!device||!allowed||checked!==key()||Boolean(aborter&&!session);
     verifyButton.disabled=$('link-send').disabled||!session||!active()?.steps;
-    if(checked===key())text('validation',!allowed?'请先取得设备控制权':!device?'请在顶部选择已连接的设备':active()?.steps&&!session?'自动验证需要先开始投屏，可单独发送。':'格式检查通过，请确认设备和目标应用。');
+    if(checked===key())text('validation',!allowed?ui('请先取得设备控制权'):!device?ui('请在顶部选择已连接的设备'):active()?.steps&&!session?ui('自动验证需要先开始投屏，可单独发送。'):ui('格式检查通过，请确认设备和目标应用。'));
   }
   function validate(){
     clearTimeout(timer);checked='';$('link-preview').value='';
@@ -27,11 +27,11 @@
     $('link-validation').classList.remove('error');
     text('result','');statusLine('');
     if(tableError||!uri.value.trim()||!pkg.value.trim()){
-      text('validation',tableError||(!uri.value.trim()?'请输入完整链接':'请补充目标应用包名后再发送'));
+      text('validation',tableError||(!uri.value.trim()?ui('请输入完整链接'):ui('请补充目标应用包名后再发送')));
       return;
     }
     const snapshot=key();
-    text('validation','正在检查格式…');
+    text('validation',ui('正在检查格式…'));
     timer=setTimeout(async()=>{
       try{
         const result=await api('/links/check',{package:pkg.value.trim(),uri:uri.value.trim()});
@@ -58,21 +58,21 @@
     for(const row of rows.children){
       const name=row.children[0].value,value=row.children[1].value;
       if(row.saved&&row.saved.name===name&&row.saved.value===value){args.push(row.saved.raw);continue;}
-      if(!name){tableError='请填写参数名，或删除空行';break;}
+      if(!name){tableError=ui('请填写参数名，或删除空行');break;}
       args.push(encodeURIComponent(name)+'='+encodeURIComponent(value));
     }
     if(!tableError)uri.value=path+(args.length?'?'+args.join('&'):'')+fragment;
-    text('param-title','编辑查询参数（'+rows.children.length+'）');
+    text('param-title',ui('编辑查询参数（')+rows.children.length+'）');
     validate();
   }
   function addRow(name='',value='',raw){
     const row=document.createElement('div');row.className='param-row';
     if(raw!==undefined)row.saved={name,value,raw};
-    for(const [label,v] of [['参数名',name],['参数值',value]]){
+    for(const [label,v] of [[ui('参数名'),name],[ui('参数值'),value]]){
       const input=document.createElement('input');
       input.value=v;input.setAttribute('aria-label',label);input.oninput=fromTable;row.append(input);
     }
-    const remove=document.createElement('button');remove.textContent='删除';
+    const remove=document.createElement('button');remove.textContent=ui('删除');
     remove.onclick=()=>{row.remove();fromTable();};
     row.append(remove);rows.append(row);
   }
@@ -85,9 +85,9 @@
       const i=raw.indexOf('=');
       const decode=v=>decodeURIComponent(v.replace(/\+/g,' '));
       try{addRow(decode(i<0?raw:raw.slice(0,i)),decode(i<0?'':raw.slice(i+1)),raw);}
-      catch(_){rows.replaceChildren();tableError='参数编码错误，请检查 % 后的两位十六进制数和 UTF-8 编码';break;}
+      catch(_){rows.replaceChildren();tableError=ui('参数编码错误，请检查 % 后的两位十六进制数和 UTF-8 编码');break;}
     }
-    text('param-title','编辑查询参数（'+parts.length+'）');
+    text('param-title',ui('编辑查询参数（')+parts.length+'）');
     validate();
   }
   function choose(){
@@ -95,14 +95,14 @@
     const entry=active();
     verifyButton.hidden=$('link-rules').hidden=!entry?.steps;
     $('link-expect').hidden=!entry?.expected&&!entry?.steps;
-    text('expect','预期 · '+(entry?.expected||'见下方条件')+(entry?.steps?' · '+entry.steps.length+' 步验证':' · 需人工确认'));
+    text('expect',ui('预期 · ')+(entry?.expected||ui('见下方条件'))+(entry?.steps?' · '+entry.steps.length+ui(' 步验证'):ui(' · 需人工确认')));
     text('steps',entry?.steps?JSON.stringify(entry.steps,null,2):'');
-    text('send',entry?.steps?'仅发送':'发送到设备');
+    text('send',entry?.steps?ui('仅发送'):ui('发送到设备'));
     uri.value=entry?.uri||'';
     pkg.value=entry?.package||'';
     text('notes',entry?.notes||'');
     $('link-help').hidden=!entry?.notes;
-    text('origin',entry?.source||(!entry?'未找到匹配案例':''));
+    text('origin',entry?.source||(!entry?ui('未找到匹配案例'):''));
     $('link-edit').open=Boolean(entry?.placeholders);
     parse();
   }
@@ -128,7 +128,7 @@
   }
   function updateCount(){
     source.options[1].disabled=!custom.length;
-    source.options[1].textContent='我的案例（'+custom.length+'）';
+    source.options[1].textContent=ui('我的案例（')+custom.length+'）';
   }
   function show(open){
     panel.hidden=!open;
@@ -146,8 +146,8 @@
   uri.oninput=parse;pkg.oninput=validate;
   $('devices').addEventListener('change',availability);
   $('link-copy').onclick=async()=>{
-    try{await navigator.clipboard.writeText(uri.value.trim());statusLine('链接已复制');}
-    catch(e){statusLine('复制失败，请手动复制链接。'+e.message,true);}
+    try{await navigator.clipboard.writeText(uri.value.trim());statusLine(ui('链接已复制'));}
+    catch(e){statusLine(ui('复制失败，请手动复制链接。')+e.message,true);}
   };
   $('link-send').onclick=()=>send(false);
   verifyButton.onclick=()=>send(true);
@@ -156,18 +156,18 @@
     if($('link-send').disabled||(verify&&verifyButton.disabled)||dialog.open)return;
     const item=active();
     const serial=target(),value=uri.value.trim(),id=session,packageName=pkg.value.trim(),snapshot=key();
-    busy=true;availability();statusLine((verify?'正在发送并等待验证 · ':'正在发送至 ')+serial);text('result','');
+    busy=true;availability();statusLine((verify?ui('正在发送并等待验证 · '):ui('正在发送至 '))+serial);text('result','');
     try{
       const result=await api('/launch-link',{serial,package:packageName,uri:value,...(id?{session:id}:{}),...(verify?{title:item.title,steps:item.steps}:{})});
       if(snapshot!==key()||serial!==target()||active()!==item||session!==id)return;
-      text('result',result.output||'ADB 未返回文本');
+      text('result',result.output||ui('ADB 未返回文本'));
       if(result.report){
         const r=result.report;
-        statusLine((r.passed?'验证通过':'验证未通过')+' · 通过 '+r.succeeded+'/'+r.total+' 步 · '+r.elapsed_ms+' ms',!r.passed);
+        statusLine((r.passed?ui('验证通过'):ui('验证未通过'))+ui(' · 通过 ')+r.succeeded+'/'+r.total+ui(' 步 · ')+r.elapsed_ms+' ms',!r.passed);
         text('result',JSON.stringify(r.steps,null,2)+'\n'+result.output);
       }else if(result.verification_error){
-        statusLine('已发送，验证中断 · '+result.verification_error,true);
-      }else statusLine(result.ok?'ADB 已返回，请在设备上确认跳转结果。':'应用未成功打开，请检查包名、安装状态和协议支持。',!result.ok);
+        statusLine(ui('已发送，验证中断 · ')+result.verification_error,true);
+      }else statusLine(result.ok?ui('ADB 已返回，请在设备上确认跳转结果。'):ui('应用未成功打开，请检查包名、安装状态和协议支持。'),!result.ok);
     }catch(e){if(snapshot===key()&&item===active())statusLine(e.message,true);}
     finally{busy=false;availability();window.diagnostics?.refresh();}
   };
@@ -176,7 +176,7 @@
   $('link-clear').onclick=()=>{$('link-clear-form').hidden=false;};
   $('link-clear-cancel').onclick=()=>{$('link-clear-form').hidden=true;};
   $('link-clear-confirm').onclick=()=>{
-    custom=[];updateCount();switchTo('manual');statusLine('已清空本页导入案例。');
+    custom=[];updateCount();switchTo('manual');statusLine(ui('已清空本页导入案例。'));
   };
   $('link-save').onclick=()=>{
     $('link-save-form').hidden=false;
@@ -187,10 +187,10 @@
   $('link-save-confirm').onclick=()=>{
     if(tableError)return statusLine(tableError,true);
     const item={steps:active()?.steps,expected:active()?.expected,notes:active()?.notes,title:$('link-title').value.trim(),uri:uri.value.trim(),package:pkg.value.trim()};
-    if(!item.title)return statusLine('请输入案例标题',true);
+    if(!item.title)return statusLine(ui('请输入案例标题'),true);
     $('link-save-form').hidden=true;
     openImporter();
-    inspect(new Blob([JSON.stringify([item])]),'json','当前编辑内容');
+    inspect(new Blob([JSON.stringify([item])]),'json',ui('当前编辑内容'));
   };
   function download(name,content,type){
     const link=document.createElement('a');
@@ -203,7 +203,7 @@
   $('link-export').onclick=()=>download('link-cases.json',JSON.stringify(maskCase(JSON.parse(exportJSON(custom)))),'application/json');
   const file=$('link-file'),paste=$('link-paste'),report=$('link-report'),apply=$('link-apply');
   function clearPreview(){
-    text('repair','复制修正指令和错误信息');$('link-repair').hidden=true;$('link-manual-copy').hidden=true;
+    text('repair',ui('复制修正指令和错误信息'));$('link-repair').hidden=true;$('link-manual-copy').hidden=true;
     $('link-default').value='';
     revision++;pending=null;report.textContent='';text('filename','');text('errors','');text('sample','');
     $('link-confirm').hidden=true;
@@ -219,10 +219,10 @@
       const fragment=document.createDocumentFragment();
       for(const item of pending.slice(count,count+20)){
         const line=document.createElement('p');
-        line.textContent=item.title+' · '+(item.package||'待填包名')+(item.placeholders?' · 待填参数':'')+'\n'+item.uri+(item.expected?'\n预期 · '+item.expected:'')+(item.steps?'\n自动验证 · '+item.steps.length+' 步':'\n人工确认')+(item.notes?'\n'+item.notes:'');
+        line.textContent=item.title+' · '+(item.package||ui('待填包名'))+(item.placeholders?ui(' · 待填参数'):'')+'\n'+item.uri+(item.expected?'\n预期 · '+item.expected:'')+(item.steps?'\n自动验证 · '+item.steps.length+ui(' 步'):'\n人工确认')+(item.notes?'\n'+item.notes:'');
         if(item.steps){
           const details=document.createElement('details'),heading=document.createElement('summary'),pre=document.createElement('pre');
-          heading.textContent='检查断言';pre.textContent=JSON.stringify(item.steps,null,2);
+          heading.textContent=ui('检查断言');pre.textContent=JSON.stringify(item.steps,null,2);
           details.append(heading,pre);line.append(details);
         };
         fragment.append(line);
@@ -231,7 +231,7 @@
       sample.append(fragment);
       if(count<pending.length){
         const next=document.createElement('button');
-        next.textContent='再看 '+Math.min(20,pending.length-count)+' 条';
+        next.textContent=ui('再看 ')+Math.min(20,pending.length-count)+ui(' 条');
         next.onclick=()=>{next.remove();more();};
         sample.append(next);
       }
@@ -239,16 +239,16 @@
     more();
 
     $('link-default').parentElement.querySelector('label').hidden=$('link-default').hidden=pending.every(c=>c.package);
-    apply.textContent='确认导入 '+pending.length+' 条有效案例';
+    apply.textContent=ui('确认导入 ')+pending.length+ui(' 条有效案例');
     $('link-confirm').hidden=false;
   }
   async function inspect(blob,type,name){
     clearPreview();
     const job=revision;
     text('filename',name);
-    if(!blob.size||blob.size>1024*1024)return issue('内容为空或超过 1 MB，请检查文件或拆分后再导入。');
-    if(!['txt','md','xlsx','json','csv','tsv'].includes(type))return issue('不支持该文件类型。旧版 Excel 请另存为 XLSX 或 CSV。');
-    report.classList.remove('error');report.textContent='正在本机解析…';
+    if(!blob.size||blob.size>1024*1024)return issue(ui('内容为空或超过 1 MB，请检查文件或拆分后再导入。'));
+    if(!['txt','md','xlsx','json','csv','tsv'].includes(type))return issue(ui('不支持该文件类型。旧版 Excel 请另存为 XLSX 或 CSV。'));
+    report.classList.remove('error');report.textContent=ui('正在本机解析…');
     try{
       const response=await fetch('/links/import',{method:'POST',headers:{'X-Mirror-Token':token,'X-Mirror-Window':windowId,'X-Case-Type':type},body:blob});
       const data=await response.json();
@@ -258,15 +258,15 @@
       const existing=new Set(custom.map(identity));
       pending=data.cases.filter(c=>{
         if(!existing.has(identity(c)))return true;
-        errors.push(c.source+' · 我的案例中已有相同条目');return false;
+        errors.push(c.source+ui(' · 我的案例中已有相同条目'));return false;
       });
-      report.textContent=pending.length+' 条可导入 · '+errors.length+' 条需修改';
+      report.textContent=pending.length+ui(' 条可导入 · ')+errors.length+ui(' 条需修改');
       text('errors',errors.join('\n'));
       $('link-repair').hidden=!errors.length;
       if(!pending.length)return;
-      if(pending.length+custom.length>500)return issue('当前标签页最多保留 500 条，请先导出并清空旧案例。');
+      if(pending.length+custom.length>500)return issue(ui('当前标签页最多保留 500 条，请先导出并清空旧案例。'));
       previewPending();
-    }catch(e){if(job===revision)issue('无法导入 · '+e.message);}
+    }catch(e){if(job===revision)issue(ui('无法导入 · ')+e.message);}
   }
   function openImporter(){
     clearPreview();paste.value='';$('link-default').value='';dialog.showModal();dialog.scrollTop=0;
@@ -292,26 +292,26 @@
   materials.onchange=async()=>{
     const files=Array.from(materials.files),job=++generation;
     materials.value='';
-    if(files.length>12)return text('read','每次最多选 12 份资料。');
+    if(files.length>12)return text('read',ui('每次最多选 12 份资料。'));
     $('link-pick').disabled=$('link-prompt').disabled=true;
     const errors=[];
     for(const f of files){
       if(job!==generation)return;
-      text('read','本机读取中 · '+f.name);
+      text('read',ui('本机读取中 · ')+f.name);
       try{
-        if(!f.size||f.size>1048576)throw Error('文件为空或超过 1 MB');
+        if(!f.size||f.size>1048576)throw Error(ui('文件为空或超过 1 MB'));
         const response=await fetch('/links/material',{method:'POST',headers:{'X-Mirror-Token':token,'X-Mirror-Window':windowId,'X-Case-Type':f.name.split('.').pop().toLowerCase()},body:f});
         const data=await response.json();
         if(job!==generation)return;
         if(!response.ok)throw Error(data.error);
         const next=(draft.value+'\n【'+f.name+'】\n'+data.text).trim();
-        if(next.length>60000)throw Error('资料总计超过 6 万字，请精简后粘贴');
+        if(next.length>60000)throw Error(ui('资料总计超过 6 万字，请精简后粘贴'));
         draft.value=next;
       }catch(e){errors.push(f.name+' · '+e.message);}
     }
     if(job!==generation)return;
     $('link-pick').disabled=$('link-prompt').disabled=false;
-    text('read',errors.join('\n')||'已读取，请核对并删除敏感信息。');
+    text('read',errors.join('\n')||ui('已读取，请核对并删除敏感信息。'));
   };
   async function copyInstruction(value,repair){
     value=maskCredentials(value);
@@ -320,8 +320,8 @@
     try{
       await navigator.clipboard.writeText(value);
       if(job!==generation)return;
-      if(repair)text('repair','已复制，粘贴到原模型对话中修正');
-      else text('copied','已复制，请粘贴到模型对话中。');
+      if(repair)text('repair',ui('已复制，粘贴到原模型对话中修正'));
+      else text('copied',ui('已复制，请粘贴到模型对话中。'));
     }catch(_){
       if(job!==generation)return;
       manual.value=value;manual.hidden=false;manual.focus();manual.select();
@@ -336,18 +336,18 @@
     inspect(f,f.name.split('.').pop().toLowerCase(),f.name);
   };
   paste.oninput=clearPreview;
-  $('link-check').onclick=()=>inspect(new Blob([paste.value]),'txt','粘贴内容');
+  $('link-check').onclick=()=>inspect(new Blob([paste.value]),'txt',ui('粘贴内容'));
   apply.onclick=()=>{
     if(!pending?.length)return;
     const fallback=$('link-default').hidden?'':$('link-default').value.trim();
-    if(fallback&&(!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(fallback)||fallback.length>255))return issue('统一包名无效，例如 com.example.app');
+    if(fallback&&(!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(fallback)||fallback.length>255))return issue(ui('统一包名无效，例如 com.example.app'));
     const next=pending.map(item=>({...item,package:item.package||fallback}));
     const merged=custom.concat(next);
-    if(new Set(merged.map(identity)).size!==merged.length)return issue('填写包名后案例重复，请检查目标包名或标题。');
-    if(new Blob([exportJSON(merged)]).size>1048576)return issue('合并后的 JSON 超过 1 MB，无法完整重新导入。请先导出已有案例，再分批导入。');
+    if(new Set(merged.map(identity)).size!==merged.length)return issue(ui('填写包名后案例重复，请检查目标包名或标题。'));
+    if(new Blob([exportJSON(merged)]).size>1048576)return issue(ui('合并后的 JSON 超过 1 MB，无法完整重新导入。请先导出已有案例，再分批导入。'));
     const index=custom.length;
     custom.push(...next);
     updateCount();switchTo('custom',index);dialog.close();
-    statusLine('已导入 '+(custom.length-index)+' 条，尚未发送。关闭设备页前可导出保存。');
+    statusLine(ui('已导入 ')+(custom.length-index)+ui(' 条，尚未发送。关闭设备页前可导出保存。'));
   };
 })();

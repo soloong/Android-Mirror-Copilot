@@ -3,27 +3,27 @@ class ViewHealth {
   static connection(stream,clientId,serial,session,aborter){
     if(session)return;
     const other=stream?.client_id && stream.client_id!==clientId;
-    if(other && stream.connected)return '另一窗口正在投屏 · '+stream.serial;
+    if(other && stream.connected)return ui('另一窗口正在投屏 · ')+stream.serial;
     if(aborter && !aborter.signal.aborted && !other)
-      return '正在连接设备 · '+(stream?.serial===serial && !stream.error ? stream.phase || '等待首帧' : '检查设备');
-    if(stream?.connected)return '正在同步投屏状态';
+      return ui('正在连接设备 · ')+(stream?.serial===serial && !stream.error ? (stream.phase ? ui(stream.phase) : ui('等待首帧')) : ui('检查设备'));
+    if(stream?.connected)return ui('正在同步投屏状态');
   }
   static classify(now,lastPoll,receiving,displayed,stream) {
-    if(lastPoll && now-lastPoll>8000)return '本机诊断服务暂未响应';
-    if(!stream || !stream.connected)return stream?.error?'投屏已断开：'+stream.error:'投屏未连接 / 已停止';
-    if(!receiving)return '连接存活，等待当前窗口首帧';
-    if(now-receiving>3000)return '连接存活 · 暂无新帧（静止画面也可能如此）';
-    if(!displayed || now-displayed>3000)return '仍在收帧，但当前窗口未显示新帧';
-    return '正在接收并显示画面';
+    if(lastPoll && now-lastPoll>8000)return ui('本机诊断服务暂未响应');
+    if(!stream || !stream.connected)return stream?.error?ui('投屏已断开：')+stream.error:ui('投屏未连接 / 已停止');
+    if(!receiving)return ui('连接存活，等待当前窗口首帧');
+    if(now-receiving>3000)return ui('连接存活 · 暂无新帧（静止画面也可能如此）');
+    if(!displayed || now-displayed>3000)return ui('仍在收帧，但当前窗口未显示新帧');
+    return ui('正在接收并显示画面');
   }
 }
 
 if(typeof document!=='undefined') (()=>{
   const state={owner:null,lastPoll:0,offset:null,rtt:null,bestRtt:Infinity,lastReceive:0,lastDisplay:0,pts:null,
     bridge:null,received:null,display:null,delay:null,records:new Map(),snapshot:null,info:null,polling:false,logSignature:null};
-  const time=value=>value===null||value===undefined?'未知':new Date(value).toLocaleTimeString('zh-CN',{hour12:false})+'.'+String(Math.floor(value)%1000).padStart(3,'0');
+  const time=value=>value===null||value===undefined?ui('未知'):new Date(value).toLocaleTimeString(document.documentElement.lang,{hour12:false})+'.'+String(Math.floor(value)%1000).padStart(3,'0');
   const text=(id,value)=>{$(id).textContent=value;};
-  const role=mode=>({user:'手动操作中',test:'自动测试中',readonly:'观看中'}[mode]||'尚未分配');
+  const role=mode=>({user:ui('手动操作中'),test:ui('自动测试中'),readonly:ui('观看中')}[mode]||ui('尚未分配'));
   const target=()=>activeSerial||$('devices').value;
   let grantBusy=false;
   const switches=[...document.querySelectorAll('[data-grant]')];
@@ -34,7 +34,7 @@ if(typeof document!=='undefined') (()=>{
     try{
       const result=await api('/permissions',{session:session||null,serial:target(),capability,enabled});
       state.snapshot.grants=result.grants;
-      text('permission-message',enabled?'已授权，可随时取消勾选撤销':'已撤销');
+      text('permission-message',enabled?ui('已授权，可随时取消勾选撤销'):ui('已撤销'));
     }catch(e){text('permission-message',e.message);}
     finally{grantBusy=false;render();}
   };
@@ -48,7 +48,7 @@ if(typeof document!=='undefined') (()=>{
     window.studio?.operation(record);state.records.set(record.id,record);while(state.records.size>200)state.records.delete(state.records.keys().next().value);}
   function displayOwnership(){
     const owner=state.owner,mine=owner?.client_id===clientId;
-    text('control-state',role(owner?.mode)+(owner?.client_id&&!mine?' · 另一窗口控制，当前窗口仅可观看':''));
+    text('control-state',role(owner?.mode)+(owner?.client_id&&!mine?ui(' · 另一窗口控制，当前窗口仅可观看'):''));
     for(const button of document.querySelectorAll('[data-owner]'))button.setAttribute('aria-pressed',String(mine&&owner?.mode===button.dataset.owner));
     $('control-state').className=canControl()?'owned-'+owner.mode:'owned-readonly';
     for(const button of document.querySelectorAll('[data-key]'))button.disabled=!canControl();
@@ -78,12 +78,12 @@ if(typeof document!=='undefined') (()=>{
     const recording=stream?.recording;
     $('record').disabled=recordBusy || !session || !canControl() || !stream?.connected;
     $('record').classList.toggle('active',!!recording?.active);
-    $('record').textContent=recording?.active?'停止录屏':grants.record?'开始录屏':'授权录屏';
-    const info=recording?.active ? (recording.frames?'录制中 · '+recording.frames+' 帧':'等待关键帧…')
-      : recording?.error || (recording?.path?'已保存 · '+recording.path:'');
+    $('record').textContent=recording?.active?ui('停止录屏'):grants.record?ui('开始录屏'):ui('授权录屏');
+    const info=recording?.active ? (recording.frames?ui('录制中 · ')+recording.frames+ui(' 帧'):ui('等待关键帧…'))
+      : recording?.error || (recording?.path?ui('已保存 · ')+recording.path:'');
     text('record-state',recordError || info);
     $('record-state').hidden=!(recordError || info);
-    text('adb-shell-target',target() || '未选择');
+    text('adb-shell-target',target() || ui('未选择'));
     $('adb-shell-send').disabled=!grants.shell||picking||shellBusy || !canControl() || !target() || Boolean(aborter && !session);
     const testAvailable=Boolean(session && state.owner?.client_id===clientId && !testBusy);
     $('test-send-keys').disabled=$('test-mark').disabled=!(testAvailable && state.owner.mode==='test');
@@ -97,13 +97,13 @@ if(typeof document!=='undefined') (()=>{
     }
     $('python-script-run').disabled=!grants.python||pythonBusy || !pythonScript || !canControl()
       || state.owner.mode!=='test' || !target() || Boolean(aborter && !session);
-    const age=value=>value?((now-value)/1000).toFixed(1)+' 秒前':'未知';
+    const age=value=>value?((now-value)/1000).toFixed(1)+ui(' 秒前'):ui('未知');
     const queues=state.snapshot?.queues;
-    const rows=[['ocr','OCR'],['screenshots','截图'],['pixels','像素'],['secondary','副屏'],['observations','观察'],['timeline','回看']];
-    text('diag-queues','窗口 '+windowId+(queues?.ocr?'\n待处理  '+rows.map(([id,label])=>label+' '+(queues[id]?.pending??0)).join(' · ')+
-      '\n同帧合并  '+(queues.ocr.merged+queues.screenshots.merged)+' 次':''));
-    text('diag-frame',`窗口最近收帧：${time(state.lastReceive||null)}（${age(state.lastReceive)}）\n窗口最近显示：${time(state.lastDisplay||null)}（${age(state.lastDisplay)}）\n桥接最近收帧：${time(stream?.last_frame_ms)}\n桥接视频帧数：${stream?.frame_count??0}\n编码 PTS：${state.pts??stream?.pts_us??'未知'} μs\n真实采集墙钟时间：协议未提供`);
-    text('diag-delay',`本机 API 往返：${state.rtt===null?'未知':state.rtt.toFixed(1)+' ms'}\n桥接收帧 → 当前窗口显示：${state.delay===null?'未知':state.delay.toFixed(1)+' ms（估算）'}\n估算仅包含桥接传输、界面排队与解码；不包含设备采集和编码，不是完整投屏延迟。`);
+    const rows=[['ocr','OCR'],['screenshots',ui('截图')],['pixels',ui('像素')],['secondary',ui('副屏')],['observations',ui('观察')],['timeline',ui('回看')]];
+    text('diag-queues',ui('窗口 ')+windowId+(queues?.ocr?'\n'+ui('待处理')+'  '+rows.map(([id,label])=>label+' '+(queues[id]?.pending??0)).join(' · ')+
+      '\n'+ui('同帧合并')+'  '+(queues.ocr.merged+queues.screenshots.merged)+ui(' 次'):''));
+    text('diag-frame',`${ui("窗口最近收帧")}：${time(state.lastReceive||null)}（${age(state.lastReceive)}）\n${ui("窗口最近显示")}：${time(state.lastDisplay||null)}（${age(state.lastDisplay)}）\n${ui("桥接最近收帧")}：${time(stream?.last_frame_ms)}\n${ui("桥接视频帧数")}：${stream?.frame_count??0}\n${ui("编码 PTS")}：${state.pts??stream?.pts_us??ui('未知')} μs\n${ui("真实采集墙钟时间：协议未提供")}`);
+    text('diag-delay',`${ui("本机 API 往返")}：${state.rtt===null?ui('未知'):state.rtt.toFixed(1)+' ms'}\n${ui("桥接收帧 → 当前窗口显示")}：${state.delay===null?ui('未知'):state.delay.toFixed(1)+ui(' ms（估算）')}\n${ui("估算仅包含桥接传输、界面排队与解码；不包含设备采集和编码，不是完整投屏延迟。")}`);
     if(state.dirty){
       state.dirty=false;
       const records=[...state.records.values()].sort((a,b)=>a.sequence-b.sequence).slice(-100);
@@ -133,32 +133,32 @@ if(typeof document!=='undefined') (()=>{
       state.rtt=rtt;state.lastPoll=end;state.snapshot=result;
       const previous=state.owner;state.owner=result.owner;
       if(previous && (previous.revision!==result.owner.revision || previous.client_id!==result.owner.client_id)){
-        window.keyActions?.disconnected('控制权已切换，按键已松开');
+        window.keyActions?.disconnected(ui('控制权已切换，按键已松开'));
         gestureGeneration++;pointer=null;activeTouch=null;
-        text('control-notice','控制权已切换，旧连发已取消；旧请求会被服务端拒绝。');
+        text('control-notice',ui('控制权已切换，旧连发已取消；旧请求会被服务端拒绝。'));
       }
       updateOccupied(result.occupied||[]);result.operations.forEach(operation);render();
-    }catch(error){state.pollError='本机诊断请求未响应：'+error.message;text('live-health',state.pollError);}finally{clearTimeout(deadline);state.polling=false;}
+    }catch(error){state.pollError=ui('本机诊断请求未响应：')+error.message;text('live-health',state.pollError);}finally{clearTimeout(deadline);state.polling=false;}
   }
   async function take(mode,takeover=true){
     try{
       if(canControl())await releaseAllInputs();
       const result=await api('/ownership',{...context(),mode,takeover});
-      state.owner=result.owner;window.keyActions?.disconnected('控制权已切换，按键已松开');
-      text('control-notice','已切换为'+role(mode)+'；连发和保持按键已释放。'+(result.owner.stream_stopped?'跨窗口接管已结束原投屏，请在当前窗口点击启动投屏。':'实体触屏和遥控器不受此限制。'));
+      state.owner=result.owner;window.keyActions?.disconnected(ui('控制权已切换，按键已松开'));
+      text('control-notice',ui('已切换为')+role(mode)+ui('；连发和保持按键已释放。')+(result.owner.stream_stopped?ui('跨窗口接管已结束原投屏，请在当前窗口点击启动投屏。'):ui('实体触屏和遥控器不受此限制。')));
       render();await refresh();
     }catch(error){text('control-notice',error.message);await refresh();}
   }
   async function inspect(deep){
-    text('diag-info-status',deep?'正在拉取已安装 APK 到电脑解析；可能占用传输带宽，可继续查看画面…':'按需读取设备和版本信息…');
+    text('diag-info-status',deep?ui('正在拉取已安装 APK 到电脑解析；可能占用传输带宽，可继续查看画面…'):ui('按需读取设备和版本信息…'));
     $('diag-info').disabled=$('diag-apk').disabled=true;
     try{
       const result=await api(deep?'/diagnostics/apk':'/diagnostics/info',{serial:target(),package:$('diag-package').value.trim(),refresh:true});
       state.info=result;
-      const labels={serial:'设备',model:'型号',manufacturer:'厂商',android:'Android',sdk:'API',package:'包名',installed:'已安装',version_name:'版本',version_code:'版本号',last_update:'设备安装更新时间',build_time:'APK 构建时间',channel:'渠道',commit:'构建 commit',apk_sha256:'APK SHA-256'};
+      const labels={serial:ui('设备'),model:ui('型号'),manufacturer:ui('厂商'),android:'Android',sdk:'API',package:ui('包名'),installed:ui('已安装'),version_name:ui('版本'),version_code:ui('版本号'),last_update:ui('设备安装更新时间'),build_time:ui('APK 构建时间'),channel:ui('渠道'),commit:ui('构建 commit'),apk_sha256:'APK SHA-256'};
       const candidate=result.build_time_candidate ? '\n构建时间候选（字段已裁剪，取自 APK 中唯一符合格式的字符串）：'+result.build_time_candidate : '';
-      text('diag-info-result',Object.entries(labels).map(([key,label])=>`${label}：${result[key]??'未知'}`).join('\n')+candidate+'\n信息采样：'+time(result.sampled_ms)+'\n来源：'+result.build_source);
-      text('diag-info-status','读取完成；未公开或被裁剪的字段显示未知。');
+      text('diag-info-result',Object.entries(labels).map(([key,label])=>`${label}：${result[key]??ui('未知')}`).join('\n')+candidate+'\n信息采样：'+time(result.sampled_ms)+'\n来源：'+result.build_source);
+      text('diag-info-status',ui('读取完成；未公开或被裁剪的字段显示未知。'));
     }catch(error){text('diag-info-status',error.message);}finally{$('diag-info').disabled=$('diag-apk').disabled=false;}
   }
   let recordBusy=false,recordError='';
@@ -189,7 +189,7 @@ if(typeof document!=='undefined') (()=>{
   async function requestTest(tool,args) {
     const current=session;
     const reply=await api('/test-action',{session:current,tool,arguments:args});
-    if(current!==session)throw Error('投屏已切换');
+    if(current!==session)throw Error(ui('投屏已切换'));
     if(reply.error)throw new Error(reply.error.message);
     const result=JSON.parse(reply.result.content[0].text);
     if(reply.result.isError) {
@@ -201,14 +201,14 @@ if(typeof document!=='undefined') (()=>{
   async function testAction(tool, args, format) {
     if(testBusy || !session || state.owner?.client_id!==clientId)return;
     testBusy=true;
-    text('test-status','正在执行…');
+    text('test-status',ui('正在执行…'));
     $('test-result').hidden=true;
     render();
     try {
       const result=await requestTest(tool,args);
       text('test-result',format(result));
       $('test-result').hidden=false;
-      text('test-status','操作完成');
+      text('test-status',ui('操作完成'));
       void refresh();
     }catch(error){text('test-status',error.message);}
     finally{testBusy=false;render();}
@@ -217,7 +217,7 @@ if(typeof document!=='undefined') (()=>{
     event.preventDefault();
     const raw=$('test-keys').value.trim();
     if(!/^\d+(?:[\s,，]+\d+)*$/.test(raw)){
-      text('test-status','请输入数字 KeyCode，用空格或逗号分隔。');
+      text('test-status',ui('请输入数字 KeyCode，用空格或逗号分隔。'));
       return;
     }
     const keys=raw.split(/[\s,，]+/).map(Number);
@@ -229,16 +229,16 @@ if(typeof document!=='undefined') (()=>{
       .filter(Boolean).join(' · ');
   }
   function formatTestView(result) {
-    const focused=result.focused.map(describeView).join('\n')||'当前未读到焦点';
-    const nodes=result.nodes.map(describeView).join('\n')||'当前未读到匹配控件';
-    return `来源 ${result.source}\n\n焦点\n${focused}\n\n控件${result.truncated?'（显示前 60 项）':''}\n${nodes}`;
+    const focused=result.focused.map(describeView).join('\n')||ui('当前未读到焦点');
+    const nodes=result.nodes.map(describeView).join('\n')||ui('当前未读到匹配控件');
+    return `来源 ${result.source}\n\n焦点\n${focused}\n\n控件${result.truncated?ui('（显示前 60 项）'):''}\n${nodes}`;
   }
   function inspectTestView(source){
     void testAction('mirror_ui_state',{source,contains:$('test-view-filter').value.trim()},formatTestView);
   }
   $('test-focus').onclick=()=>inspectTestView('activity_views');
   $('test-tree').onclick=()=>inspectTestView('auto');
-  $('test-mark').onclick=()=>testAction('mirror_mark',{label:'交互测试'},result=>{
+  $('test-mark').onclick=()=>testAction('mirror_mark',{label:ui('交互测试')},result=>{
     $('test-marker').value=result.operation.id;
     return `${result.operation.id} · ${result.marker}`;
   });
@@ -248,10 +248,10 @@ if(typeof document!=='undefined') (()=>{
     const result=step.result;
     switch(step.name){
       case 'keys': return `已发送 ${result.sent} 键 · ${result.operations.join(' ')}`;
-      case 'wait': return result.interrupted?'等待已中断':`已等待 ${result.milliseconds} 毫秒`;
+      case 'wait': return result.interrupted?ui('等待已中断'):`已等待 ${result.milliseconds} 毫秒`;
       case 'focus': case 'tree': return formatTestView(result);
       case 'mark': return result.operation.id;
-      default: return (result.output||'没有输出')+(result.truncated?'\n输出已截断':'');
+      default: return (result.output||ui('没有输出'))+(result.truncated?'\n输出已截断':'');
     }
   }
   $('commands-form').onsubmit=async event=>{
@@ -262,7 +262,7 @@ if(typeof document!=='undefined') (()=>{
     testBusy=true;
     const output=$('commands-output');
     output.textContent='';output.hidden=false;
-    text('commands-status','正在提交指令…');
+    text('commands-status',ui('正在提交指令…'));
     render();
     try {
       const started=await api('/test-script/start',{...page,script:$('commands-input').value,
@@ -278,13 +278,13 @@ if(typeof document!=='undefined') (()=>{
         offset=result.next_step;
         if(result.marker_id)$('test-marker').value=result.marker_id;
         if(result.state!=='running'){
-          const status=result.state==='completed'?'执行完成':result.state==='cancelled'
-            ?'已停止后续指令':`第 ${result.line} 行：${result.error}`;
+          const status=result.state==='completed'?ui('执行完成'):result.state==='cancelled'
+            ?ui('已停止后续指令'):`第 ${result.line} 行：${result.error}`;
           text('commands-status',status);
           break;
         }
-        text('commands-status',commandRun.stopRequested?'正在等待当前指令结束'
-          :result.line?`正在执行第 ${result.line} 行`:'等待服务端开始执行');
+        text('commands-status',commandRun.stopRequested?ui('正在等待当前指令结束')
+          :result.line?`正在执行第 ${result.line} 行`:ui('等待服务端开始执行'));
         render();
         await new Promise(resolve=>setTimeout(resolve,350));
       }
@@ -295,7 +295,7 @@ if(typeof document!=='undefined') (()=>{
     const run=commandRun;
     if(!run?.id || run.stopRequested)return;
     run.stopRequested=true;
-    text('commands-status','正在等待当前指令结束');
+    text('commands-status',ui('正在等待当前指令结束'));
     render();
     try{await api('/test-script/stop',{...run.page,run_id:run.id});}
     catch(error){
@@ -306,13 +306,13 @@ if(typeof document!=='undefined') (()=>{
     if($('python-script-run').disabled)return;
     pythonBusy=true;
     $('python-script-output').hidden=true;
-    text('python-script-status','正在运行…');
+    text('python-script-status',ui('正在运行…'));
     render();
     try {
       const result=await api('/python-script',{serial:target(),session});
-      text('python-script-status',result.timed_out?'运行超过 60 秒，已停止。'
-        :`退出码 ${result.exit_code}${result.truncated?' · 输出已截断':''}`);
-      text('python-script-output',result.output||'没有输出');
+      text('python-script-status',result.timed_out?ui('运行超过 60 秒，已停止。')
+        :`退出码 ${result.exit_code}${result.truncated?ui(' · 输出已截断'):''}`);
+      text('python-script-output',result.output||ui('没有输出'));
       $('python-script-output').hidden=false;
       void refresh();
     }catch(error){text('python-script-status',error.message);}
@@ -324,21 +324,21 @@ if(typeof document!=='undefined') (()=>{
     if(shellBusy || !canControl() || !serial || !command || (aborter && !session))return;
     const output=$('adb-shell-output');
     output.hidden=true;
-    text('adb-shell-status','正在等待 '+serial+' 返回…');
+    text('adb-shell-status',ui('正在等待 ')+serial+ui(' 返回…'));
     shellBusy=true;
     render();
     try{
       const result=await api('/adb-shell',{...context(),serial,session,command});
-      const status=result.timed_out ? '等待输出超时。命令可能已在设备上执行。' : '退出码 '+result.exit_code;
-      text('adb-shell-status',serial+' · '+status+(result.truncated?' · 输出已截断':''));
-      text('adb-shell-output',result.output || '没有输出');
+      const status=result.timed_out ? ui('等待输出超时。命令可能已在设备上执行。') : ui('退出码 ')+result.exit_code;
+      text('adb-shell-status',serial+' · '+status+(result.truncated?ui(' · 输出已截断'):''));
+      text('adb-shell-output',result.output || ui('没有输出'));
       output.hidden=false;
     }catch(error){text('adb-shell-status',error.message);}
     finally{shellBusy=false;render();}
   };
   $('diag-info').onclick=()=>inspect(false);$('diag-apk').onclick=()=>inspect(true);
   $('diag-sync').onchange=async()=>{
-    try{await api('/diagnostics/config',{...context(),serial:target(),enabled:$('diag-sync').checked});text('diag-log-status','同步开关已更新；开启时仅按操作合并写标记。');}
+    try{await api('/diagnostics/config',{...context(),serial:target(),enabled:$('diag-sync').checked});text('diag-log-status',ui('同步开关已更新；开启时仅按操作合并写标记。'));}
     catch(error){text('diag-log-status',error.message);}
     await refresh();
   };
@@ -347,7 +347,7 @@ if(typeof document!=='undefined') (()=>{
     catch(error){text('diag-log-status',error.message);}
   };
   $('diag-read-log').onclick=async()=>{
-    try{text('diag-log-output',(await api('/diagnostics/logcat',{serial:target()})).output||'没有 操作标记日志');}
+    try{text('diag-log-output',(await api('/diagnostics/logcat',{serial:target()})).output||ui('没有 操作标记日志'));}
     catch(error){text('diag-log-output',error.message);}
   };
   $('diag-export').onclick=async()=>{
@@ -364,6 +364,7 @@ if(typeof document!=='undefined') (()=>{
     ready:(async()=>{await refresh();if(state.owner&&!state.owner.client_id)await take('user',false);})()
   };
   setInterval(()=>{if(!document.hidden||session)refresh();},2000);
+  addEventListener('languagechange-ui',render);
   setInterval(()=>{if(!document.hidden)render();},1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 })();

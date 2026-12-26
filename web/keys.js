@@ -44,7 +44,7 @@ class KeyActions {
       await this.key(key,held===null?'down':'up');
       if(epoch!==this.epoch)return;
       this.held=held===null?key:null;
-      this.notify(held===null?`已按住 KeyCode ${key}，再点按钮松开`:`KeyCode ${key} 已松开`);
+      this.notify(held===null?`已${ui("按住")} KeyCode ${key}，再点按钮松开`:`KeyCode ${key} 已松开`);
     } catch(error) {if(epoch===this.epoch){this.held=key;this.uncertain=true;throw error;}}
     finally {if(epoch===this.epoch){this.busy=false;this.changed();}}
   }
@@ -75,7 +75,7 @@ class KeyActions {
   }
 }
 if(typeof document!=='undefined') {
-  const notify=text=>{$('key-status').textContent=text;};
+  const notify=text=>{$('key-status').textContent=ui(text);};
   let actions;
   const render=()=>{
     if(!actions)return;
@@ -84,12 +84,13 @@ if(typeof document!=='undefined') {
     $('key-hold').disabled=actions.busy||actions.repeating||readonly;
     $('key-hold').setAttribute('aria-pressed',String(held!==null));
     $('key-hold').classList.toggle('held',held!==null);
-    $('key-hold').textContent=actions.busy?'正在确认…':held!==null?(actions.uncertain?`状态未确认 ${held} · 重试松开`:`已按住 ${held} · 点击松开`):`按住 KeyCode ${$('custom-key').value}`;
-    $('key-held-state').textContent=held!==null?(actions.uncertain?`⚠ KeyCode ${held} 状态未确认`:`● KeyCode ${held} 持续按下`):
-      actions.pressed.size?`设备已按下：${[...actions.pressed].join(', ')}`:'○ 未按下';
+    $('key-hold').textContent=actions.busy?ui('正在确认…'):held!==null?(actions.uncertain?`${ui("状态未确认")} ${held} · ${ui("重试松开")}`:`${ui("已按住")} ${held} · ${ui("点击松开")}`):`${ui("按住")} KeyCode ${$('custom-key').value}`;
+    $('key-held-state').textContent=held!==null?(actions.uncertain?`⚠ KeyCode ${held} ${ui("状态未确认")}`:`● KeyCode ${held} ${ui("持续按下")}`):
+      actions.pressed.size?`KeyCode ${[...actions.pressed].join(', ')}`:'○ '+ui('未按下');
     for(const id of ['key-tap','key-long','key-repeat'])$(id).disabled=locked||Boolean(actions.pressed.size);
   };
-  const send=async event=>{const result=await control(event);if(!result)throw new Error(lastControlError||'按键发送失败');return result;};
+  addEventListener("languagechange-ui",render);
+  const send=async event=>{const result=await control(event);if(!result)throw new Error(lastControlError||ui('按键发送失败'));return result;};
   actions=new KeyActions(send,()=>Boolean(session)&&(!window.diagnostics||window.diagnostics.canControl()),notify,undefined,render);window.keyActions=actions;
   const run=async action=>{try{await action();}catch(error){notify(error.message);}finally{render();}};
   const value=()=>$('custom-key').value;

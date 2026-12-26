@@ -1,14 +1,22 @@
 .github/workflows/ci.yml
+.github/workflows/release.yml
 .gitignore
 AGENT-GUIDE.md
 CONTRIBUTING.md
+GUIDE.zh-CN.md
 INSTALL.md
 LICENSE
 MCP-AUDIT.md
 Mirror Copilot for Android.command
 PRIVACY.md
+README.de.md
 README.en.md
+README.es.md
+README.fr.md
+README.ja.md
+README.ko.md
 README.md
+README.zh-CN.md
 SECURITY.md
 THIRD_PARTY.md
 access_policy.py
@@ -36,6 +44,7 @@ diagnostics.py
 frame_bus.py
 lan.py
 link_import.py
+localization.py
 macos/Environment.swift
 macos/IconGenerator.swift
 macos/Info.plist
@@ -93,6 +102,7 @@ tests/test_exclusivity.py
 tests/test_frame_bus.py
 tests/test_keys.cjs
 tests/test_lan.py
+tests/test_languages.py
 tests/test_link_import.py
 tests/test_measurement.py
 tests/test_observe.cjs
@@ -118,7 +128,9 @@ web/diagnostics.js
 web/index.html
 web/keys.js
 web/lan.js
+web/language.js
 web/links.js
+web/messages.json
 web/observe.js
 web/privacy.js
 web/realtime.js

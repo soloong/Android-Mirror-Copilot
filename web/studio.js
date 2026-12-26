@@ -75,7 +75,7 @@ else (()=>{
   }
   function watch(on){
     enabled=on;layer.hidden=!on;
-    $('watch-toggle').textContent=on?'停止并清空':'开始观察';
+    $('watch-toggle').textContent=on?ui('停止并清空'):ui('开始观察');
     $('watch-mark').disabled=$('watch-clear').disabled=!on;
     last=-Infinity;previous=null;version=geometryVersion;
     captures=[];history.length=1;show();clear();note.textContent='';
@@ -120,19 +120,19 @@ else (()=>{
       captures.unshift({meta,image:thumb});
       history.add(new Option(new Date(meta.displayed_ms).toLocaleTimeString()+' · #'+rendered+' · '+(diff.ratio*100).toFixed(1)+'%',meta.capture_id),1);
       if(history.length>25)history.remove(25);
-      note.textContent=captures.length+' 张 · 绿色为高亮候选，粉色为工具触控';
+      note.textContent=captures.length+ui(' 张 · 绿色为高亮候选，粉色为工具触控');
       show();
     }catch(e){watch(false);note.textContent=e.message;}
   }
   function read({limit=8,capture_id}={}){
     if(!enabled)return {timeline:{enabled:false,captures:[]}};
     const item=capture_id&&captures.find(c=>c.meta.capture_id===capture_id);
-    if(capture_id&&!item)throw Error('该画面已过期');
+    if(capture_id&&!item)throw Error(ui('该画面已过期'));
     return {timeline:{enabled,session,captures:(item?[item]:captures.slice(0,limit)).map(c=>c.meta),
       focus_candidates:route,touches:points,annotations:marks},data:item?.image.toDataURL('image/jpeg',.82).split(',')[1]};
   }
   $('watch-toggle').onclick=()=>{
-    if(!session||!rendered){note.textContent='请先启动投屏';return;}
+    if(!session||!rendered){note.textContent=ui('请先启动投屏');return;}
     watch(!enabled);
   };
   $('watch-clear').onclick=clear;
@@ -166,8 +166,8 @@ else (()=>{
     input.oninput();
     try{
       const steps=navigationPlan(input.value);
-      const labels={19:'上',20:'下',21:'左',22:'右',23:'确定',4:'返回',82:'菜单'};
-      output.textContent=steps.map(s=>labels[s.key]+(s.text?' · 等待「'+s.text+'」':'')).join(' → ');
+      const labels={19:ui('上'),20:ui('下'),21:ui('左'),22:ui('右'),23:ui('确定'),4:ui('返回'),82:ui('菜单')};
+      output.textContent=steps.map(s=>labels[s.key]+(s.text?ui(' · 等待「')+s.text+'」':'')).join(' → ');
       if(!session){output.textContent+='\n连接后请重新预览';return;}
       plan={steps,session,revision:window.diagnostics.revision,version:geometryVersion};run.disabled=busy;
     }catch(e){output.textContent=e.message;}
@@ -176,33 +176,33 @@ else (()=>{
     if(!plan||busy)return;
     const p=plan;plan=null;run.disabled=true;
     if(session!==p.session||p.revision!==window.diagnostics.revision||geometryVersion!==p.version){
-      output.textContent='窗口、控制权或尺寸已变化，请重新预览';return;
+      output.textContent=ui('窗口、控制权或尺寸已变化，请重新预览');return;
     }
-    busy=true;output.textContent='执行中，切换到「仅观看」可终止后续步骤';
+    busy=true;output.textContent=ui('执行中，切换到「仅观看」可终止后续步骤');
     try{
       const result=await window.diagnostics.requestTest('mirror_sequence',{steps:p.steps});
-      output.textContent=result.completed?'全部验证通过':'第 '+result.stopped_at+' 步停止 · '+(result.error||'验证未通过');
+      output.textContent=result.completed?ui('全部验证通过'):ui('第 ')+result.stopped_at+ui(' 步停止 · ')+(result.error||ui('验证未通过'));
     }catch(e){output.textContent=e.message;}
     finally{busy=false;plan=null;run.disabled=true;}
   };
   const native=window.webkit?.messageHandlers?.environment;
   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
   const speech=$('speech-note');
-  speech.textContent=native?'使用系统离线普通话识别，最长 10 秒':Speech?'浏览器语音服务可能联网，点击后开始识别':'此浏览器不支持语音识别，可使用系统听写';
+  speech.textContent=native?ui('使用系统离线普通话识别，最长 10 秒'):Speech?ui('浏览器语音服务可能联网，点击后开始识别'):ui('此浏览器不支持语音识别，可使用系统听写');
   listen.disabled=!native&&!Speech;
   function transcript(text,error){
     listen.disabled=false;
     if(error){speech.textContent=error;return;}
-    input.value=text;input.oninput();speech.textContent='已填入，请核对后预览';
+    input.value=text;input.oninput();speech.textContent=ui('已填入，请核对后预览');
   }
   listen.onclick=()=>{
-    input.oninput();listen.disabled=true;speech.textContent='正在听取普通话指令…';
+    input.oninput();listen.disabled=true;speech.textContent=ui('正在听取普通话指令…');
     if(native){native.postMessage('voice');return;}
     try{
       recognition=new Speech();recognition.lang='zh-CN';recognition.continuous=false;
       recognition.onresult=e=>transcript(e.results[0][0].transcript);
       recognition.onerror=e=>transcript('',e.error);
-      recognition.onend=()=>{if(listen.disabled)transcript('','没有识别到指令');};
+      recognition.onend=()=>{if(listen.disabled)transcript('',ui('没有识别到指令'));};
       recognition.start();
     }catch(e){transcript('',e.message);}
   };
