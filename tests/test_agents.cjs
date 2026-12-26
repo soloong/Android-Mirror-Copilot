@@ -14,3 +14,18 @@ test('client presets keep full, lite and standalone OCR paths distinct',()=>{
   }
   assert.equal(app.args.length,2);
 });
+
+test('each localized README includes the generated read-only agent presets',()=>{
+  const fs=require('node:fs');
+  const path=require('node:path');
+  const setup={command:'/usr/bin/python3',args:['-B','/path/to/Android-Mirror-Copilot/copilot_mcp.py']};
+  for(const suffix of ['', '.en', '.zh-CN', '.ja', '.ko', '.de', '.fr', '.es']){
+    const doc=fs.readFileSync(path.join(__dirname,'..','README'+suffix+'.md'),'utf8');
+    const anchor=doc.match(/\[Agent · MCP\]\(#([^)]+)\)/);
+    assert.ok(anchor && doc.split('\n').some(line=>line.startsWith('## ') &&
+      line.slice(3).toLowerCase().replaceAll(' ','-')===anchor[1]),suffix);
+    for(const client of ['codex','claude','cursor','gemini','vscode','json']){
+      assert.ok(doc.includes(agentConfig(client,'lite',setup).trim()),suffix+' '+client);
+    }
+  }
+});
