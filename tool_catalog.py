@@ -1,7 +1,7 @@
 """Public tool schemas and permission classification."""
 import vision
 
-VERSION = '2.6.0'
+VERSION = '2.7.0'
 PROTOCOL_VERSIONS = ('2025-11-25', '2025-06-18', '2025-03-26')
 PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
 
@@ -65,6 +65,26 @@ TOOLS = [
         'limit': {'type': 'integer', 'minimum': 1, 'maximum': 1500, 'default': 30}}),
     tool('mirror_device_info', '查询投屏设备型号和系统，提供包名可查询应用版本，默认复用缓存。', {
         **PACKAGE, 'refresh': {'type': 'boolean', 'default': False}}),
+    tool('mirror_list_apps', '只读列出当前 Android 用户的应用包名，默认第三方，可按包名片段过滤。', {
+        'contains': {'type':'string','maxLength':255}, 'include_system': {'type':'boolean'},
+        'limit': {'type':'integer','minimum':1,'maximum':500,'default':100}}),
+    tool('mirror_push_file', '自动测试 + Shell + 本机文件传输授权。仅传用户明确指定的单个文件，须 confirm=true。默认 /sdcard/Download/，目录以 / 结尾，覆盖需 overwrite=true。', {
+        'path': {'type':'string','maxLength':4096,'description':'电脑端绝对路径'},
+        'destination': {'type':'string','maxLength':1024}, 'overwrite': {'type':'boolean'},
+        'confirm': {'type':'boolean'}}, ('path','confirm')),
+    tool('mirror_install_apk', '自动测试 + Shell + 本机文件传输授权。仅安装用户确认的本机单个 APK，须 confirm=true。覆盖升级另需 replace=true。', {
+        'path': {'type':'string','maxLength':4096}, 'replace': {'type':'boolean'},
+        'confirm': {'type':'boolean'}}, ('path','confirm')),
+    tool('mirror_uninstall_apk', '自动测试 + Shell 授权。卸载当前用户应用并删除数据，须用户明确确认后传 confirm=true。',
+         {**PACKAGE, 'confirm': {'type':'boolean'}}, ('package','confirm')),
+    tool('mirror_clear_app_data', '自动测试 + Shell 授权。清除当前用户全部应用数据和登录状态，保留安装。须用户明确确认后传 confirm=true。',
+         {**PACKAGE, 'confirm': {'type':'boolean'}}, ('package','confirm')),
+    tool('mirror_start_app', '自动测试 + Shell 授权。按包名启动应用，可指定 tv=true 使用电视入口。',
+         {**PACKAGE, 'tv': {'type':'boolean'}}, ('package',)),
+    tool('mirror_stop_app', '自动测试 + Shell 授权。按包名强制停止当前用户应用。', PACKAGE, ('package',)),
+    tool('mirror_send_text', '自动测试。向已聚焦的输入框发送文字，不按回车。默认直接输入可打印 ASCII，中文等会覆盖设备剪贴板并粘贴。禁止发送秘密，发送后核对画面。', {
+        'text': {'type':'string','minLength':1,'maxLength':4096},
+        'method': {'type':'string','enum':['auto','direct','paste']}}, ('text',)),
     tool('mirror_apk_info', '读取 APK 渠道、构建时间、提交和哈希。同一投屏内检查版本与更新时间后复用结果，refresh 强制拉取。', {
         **PACKAGE, 'refresh': {'type': 'boolean', 'default': False}}, ('package',)),
     tool('mirror_log_marks', '读取当前设备最近的 Logcat 操作标记。'),
@@ -133,7 +153,7 @@ TOOLS = [
 
 for definition in TOOLS:
     if definition['name'] in ('mirror_timeline',*vision.NAMES,vision.WAIT,vision.CASE,vision.LATENCY,vision.FOCUS,vision.PAIR,'mirror_windows','mirror_inspect','mirror_preheat','mirror_observe','mirror_diagnose','mirror_devices', 'mirror_status', 'mirror_stream_health',
-            'mirror_operation_history', 'mirror_device_info', 'mirror_apk_info',
+            'mirror_list_apps', 'mirror_operation_history', 'mirror_device_info', 'mirror_apk_info',
             'mirror_log_marks', 'mirror_display_screenshot', 'mirror_map_point', 'mirror_screenshot', 'mirror_ui_state', 'mirror_read_log', 'mirror_script_status'):
         definition['annotations'] = {'readOnlyHint': True}
 

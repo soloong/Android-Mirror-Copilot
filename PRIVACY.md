@@ -7,3 +7,7 @@
 - macOS 偏好保存在 org.mirrorcopilot.desktop。录屏默认位于 ~/Movies/Mirror Copilot for Android/。导出的文件、浏览器下载、剪贴板和客户端聊天记录需分别清理。关闭本地 HTTP、撤销系统权限或移除客户端配置可减少后续访问。
 
 Mirroring and OCR run locally by default. Authorized external clients can receive sensitive content. Review all exports before sharing. Raw links, saved test plans, images, CLI output and client replies can contain personal data. Quit all instances before removing local data. Contact the distributor for privacy questions.
+
+本机文件传输授权允许完整客户端在有效期内读取本机普通文件并传至设备。仅对可信客户端开启，用后撤销。输入文字可能替换设备剪贴板。操作记录不保存输入内容和本机源路径，客户端历史或终端命令仍可能保留这些信息。
+
+The Local files grant allows full clients to read regular files on this computer and transfer them to the device. Revoke it after use. Text input may replace the device clipboard. Shell history and external clients may retain paths and input text.

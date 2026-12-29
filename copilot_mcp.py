@@ -19,6 +19,7 @@ GUIDE = ('Android 实机调试先用 mirror_capabilities 确认设备、控制�
          '按键或触控后截图用 after_operation。截图坐标传 screenshot_id 自动换算。精测用 mode=png。'
          '测量彩色高亮框用 mirror_visual_focus，等待视觉条件用 mirror_wait_visual，输入后耗时用 mirror_response，主副屏对比用 mirror_sync_displays，OCR、控件树和像素可组合为 mirror_run_case 只读断言。像素比较和存帧用 mirror_compare，查颜色用 mirror_find_color，原尺寸找图用 mirror_find_image。综合页面检查用 mirror_inspect。自动测试精确点击唯一文字用 mirror_click_text。连续查看副屏前可用 mirror_preheat。副屏截屏用 mirror_display_screenshot，不带参数先列屏。'
          '用户已开启变化回看时，短暂弹窗和轨迹用 mirror_timeline。明确授权的多步导航验证用 mirror_sequence，失败停止，先检查 results。卡顿先查 mirror_diagnose。等画面变化用 mirror_observe，授权的按键或点击与验证合并用 mirror_act_and_verify。'
+         '上传用 mirror_push_file，上传和安装另需本机文件传输授权，仅使用用户指定的文件。应用管理先用 mirror_list_apps 确认包名。安装、卸载、清数据需明确确认，启动和强停也需 Shell 授权。输入用 mirror_send_text，中文粘贴会覆盖设备剪贴板。'
          '操作设备、写日志和录屏需用户授权并切到自动测试。')
 GROUPS = {'control': core.TOOLS, 'ocr': desktop.TOOLS,
           'actions': desktop.ACTION_TOOLS, 'record': desktop.RECORD_TOOLS}

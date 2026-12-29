@@ -6,20 +6,20 @@ Duplica la pantalla de un teléfono, una tableta o un televisor Android en tu or
 
 [Agent · MCP](#conectar-un-agente-de-ia-mediante-mcp)
 
-## Descargas · [v2.6.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.6.0)
+## Descargas · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
 
 | Paquete | Inicio |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.6.0/Mirror-Copilot-for-Android-2.6.0-macOS-universal.dmg) | Copiar en Aplicaciones |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.6.0/Mirror-Copilot-for-Android-2.6.0-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.6.0/Mirror-Copilot-for-Android-2.6.0-linux-x64.zip) | `sh Start.sh` |
-| [ZIP universal · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.6.0/Mirror-Copilot-for-Android-2.6.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-macOS-universal.dmg) | Copiar en Aplicaciones |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-linux-x64.zip) | `sh Start.sh` |
+| [ZIP universal · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.6.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.6.0/mirror-copilot-2.6.0.mcpb) · [io.github.soloong/mirror-copilot](server.json)
+[**MCPB · 2.7.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/mirror-copilot-2.7.0.mcpb) · [io.github.soloong/mirror-copilot](server.json)
 
 Inicia la duplicación e importa el paquete en un cliente MCPB con Node.js 18+. Prueba mirror_windows y luego mirror_ocr. Hay ocho herramientas de solo lectura. No hace falta activar HTTP. Los perfiles stdio existentes siguen funcionando.
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.6.0/SHA256SUMS-2.6.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.6.0/SBOM-2.6.0.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/SHA256SUMS-2.7.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/SBOM-2.7.0.cdx.json)
 
 La versión de macOS tiene firma ad hoc y no está notarizada por Apple. Las versiones para Windows y Linux son experimentales. Descomprime el ZIP completo. El paquete universal requiere Python 3.9 o posterior. Las versiones portátiles usan Chrome o Edge con WebCodecs H.264.
 
@@ -114,6 +114,8 @@ android-copilot run-case case.json -o report.json
 Cada prueba admite de 1 a 10 pasos y de 1 a 8 condiciones por paso. El plazo por paso es de 100 a 15 000 ms, con un máximo total de 30 segundos. Guarda la prueba para repetirla y exporta las mediciones en un informe. Códigos de salida: 0 éxito, 2 condición incumplida y 1 error.
 
 ## CLI y comparación de imágenes
+
+[Gestión de aplicaciones, carga de archivos y entrada de texto · MCP / CLI (2.7.0)](AGENT-GUIDE.md#apps-and-files)
 
 Mantén la aplicación abierta. Usa android-copilot tras instalarlo o ./android-copilot en la carpeta de código. Anteponle --window al subcomando para elegir una pestaña. La predeterminada es main. Usa nombres de archivo nuevos.
 

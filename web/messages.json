@@ -1,5 +1,6 @@
 {
  "en": {
+  "本机文件传输 · 允许读取电脑文件并上传到设备或安装 APK": "Local files · Read computer files to upload to the device or install APKs",
   "选择设备": "Select device",
   "刷新设备": "Refresh",
   "发现设备": "Find devices",
@@ -1150,6 +1151,7 @@
   "离线": "Offline"
  },
  "ja": {
+  "本机文件传输 · 允许读取电脑文件并上传到设备或安装 APK": "ローカルファイル · PC のファイルを読み取り、端末への転送や APK のインストールを許可",
   "选择设备": "デバイスを選択",
   "刷新设备": "更新",
   "发现设备": "デバイスを検索",
@@ -2300,6 +2302,7 @@
   "离线": "オフライン"
  },
  "ko": {
+  "本机文件传输 · 允许读取电脑文件并上传到设备或安装 APK": "로컬 파일 · 컴퓨터 파일을 읽어 기기에 업로드하거나 APK 설치",
   "选择设备": "기기 선택",
   "刷新设备": "새로고침",
   "发现设备": "기기 찾기",
@@ -3450,6 +3453,7 @@
   "离线": "Offline"
  },
  "de": {
+  "本机文件传输 · 允许读取电脑文件并上传到设备或安装 APK": "Lokale Dateien · Computerdateien lesen und auf das Gerät übertragen oder APKs installieren",
   "选择设备": "Gerät wählen",
   "刷新设备": "Aktualisieren",
   "发现设备": "Geräte suchen",
@@ -4600,6 +4604,7 @@
   "离线": "Offline"
  },
  "fr": {
+  "本机文件传输 · 允许读取电脑文件并上传到设备或安装 APK": "Fichiers locaux · Lire des fichiers sur cet ordinateur pour les transférer ou installer des APK",
   "选择设备": "Choisir un appareil",
   "刷新设备": "Actualiser",
   "发现设备": "Rechercher",
@@ -5750,6 +5755,7 @@
   "离线": "Hors ligne"
  },
  "es": {
+  "本机文件传输 · 允许读取电脑文件并上传到设备或安装 APK": "Archivos locales · Leer archivos del equipo para transferirlos al dispositivo o instalar APK",
   "选择设备": "Elegir dispositivo",
   "刷新设备": "Actualizar",
   "发现设备": "Buscar dispositivos",

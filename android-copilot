@@ -51,6 +51,28 @@ def main():
         opt=sub.add_parser(name)
         opt.add_argument('text')
         if name=='click-text':opt.add_argument('--verify-text')
+    apps=sub.add_parser('list-apps',help='列出当前用户的包名')
+    apps.add_argument('--contains')
+    apps.add_argument('--include-system',action='store_true')
+    apps.add_argument('--limit',type=int)
+    push=sub.add_parser('push-file',aliases=['upload-file'],help='上传单个文件，目标目录以 / 结尾，默认 /sdcard/Download/')
+    push.add_argument('path')
+    push.add_argument('destination',nargs='?')
+    push.add_argument('--overwrite',action='store_true')
+    push.add_argument('--confirm',action='store_true',required=True)
+    install=sub.add_parser('install-apk',help='安装本机 APK，覆盖升级需 --replace')
+    install.add_argument('path')
+    install.add_argument('--replace',action='store_true')
+    install.add_argument('--confirm',action='store_true',required=True)
+    for cmd in ('start-app','stop-app','uninstall-apk','clear-app-data'):
+        opt=sub.add_parser(cmd,aliases=['clean-apk'] if cmd=='clear-app-data' else [],
+                           help={'clear-app-data':'删除应用全部数据，保留安装','uninstall-apk':'卸载并删除数据'}.get(cmd,cmd))
+        opt.add_argument('package')
+        if cmd=='start-app':opt.add_argument('--tv',action='store_true')
+        if cmd in ('uninstall-apk','clear-app-data'):opt.add_argument('--confirm',action='store_true',required=True)
+    send=sub.add_parser('send-text',help='发送到已聚焦输入框，非 ASCII 默认覆盖设备剪贴板')
+    send.add_argument('text')
+    send.add_argument('--method',choices=['auto','direct','paste'])
     sub.add_parser('record').add_argument('operation',choices=['start','stop','status'])
     shot=sub.add_parser('screenshot')
     shot.add_argument('--mode',choices=['preview','detail','png'],default='png')
@@ -87,7 +109,7 @@ def main():
     raw.add_argument('tool',choices=sorted(set(cp.ROUTES)|{'mirror_capabilities'}))
     raw.add_argument('arguments',default='{}',nargs='?')
     raw.add_argument('-o','--output',type=Path)
-    for command in sub.choices.values():
+    for command in dict.fromkeys(sub.choices.values()):
         command.add_argument('--json',action='store_true',default=argparse.SUPPRESS,help='紧凑 JSON')
     ns=parser.parse_args()
     if ns.cmd=='tools':
@@ -97,6 +119,9 @@ def main():
     args={k:v for k,v in vars(ns).items() if k not in ('cmd','window','device','output','json') and v is not None}
     output=getattr(ns,'output',None)
     name='mirror_'+ns.cmd.replace('-','_')
+    if ns.cmd=='clean-apk':name='mirror_clear_app_data'
+    if ns.cmd=='upload-file':name='mirror_push_file'
+    if ns.cmd in ('install-apk','push-file','upload-file'):args['path']=str(Path(ns.path).expanduser().absolute())
     if 'plan' in args:
         args=json.loads(ns.plan.read_text(encoding='utf-8-sig'))
         if not isinstance(args,dict) or 'window_id' in args:

@@ -364,6 +364,118 @@ class McpHttpTest(HttpTest):
         return session, dict(client_id=owner['client_id'], owner_revision=owner['revision'],
                              session=session.id, serial=session.serial)
 
+    def test_cli_to_control_bridge(self):
+        import os
+        session, ctx = self.setup_script_session()
+        app = self.server.app
+        app.grants.update(dict(ctx,capability='shell',enabled=True))
+        session.android_user=Mock(return_value='10')
+        session.adb=Mock(return_value=SimpleNamespace(stdout=b'package:org.demo\n'))
+        cli=Path(__file__).resolve().parents[1]/'android-copilot'
+        with tempfile.TemporaryDirectory() as folder:
+            config=Path(folder)/'.android-mirror-ocr'
+            config.mkdir()
+            (config/'control.json').write_text(json.dumps(dict(port=self.server.server_port,token=app.token)))
+            def run(*argv):
+                return subprocess.run([sys.executable,str(cli),'--window','main',*argv],
+                    env=dict(os.environ,HOME=folder,USERPROFILE=folder,ANDROID_MIRROR_SMOKE='0'),
+                    capture_output=True,text=True,timeout=10)
+            self.assertEqual(json.loads(run('list-apps','--json').stdout)['packages'],['org.demo'])
+            self.assertEqual(json.loads(run('send-text','Hello').stdout)['method'],'direct')
+            self.assertEqual(run('uninstall-apk','org.demo').returncode,2)
+            with patch.object(app,'manage_app',return_value=dict(ok=True)) as manage:
+                for cmd,tool in [('install-apk','install_apk'),('upload-file','push_file'),
+                                 ('clean-apk','clear_app_data'),('start-app','start_app'),
+                                 ('stop-app','stop_app'),('uninstall-apk','uninstall_apk')]:
+                    options=[] if cmd in ('start-app','stop-app') else ['--confirm']
+                    result=run(cmd,'org.demo',*options)
+                    self.assertEqual(result.returncode,0,result.stderr)
+                    self.assertEqual(manage.call_args.args[0],'mirror_'+tool)
+                    self.assertEqual(manage.call_args.args[1]['session'],session.id)
+
+    def test_app_permissions_and_text(self):
+        session, ctx = self.setup_script_session()
+        app = self.server.app
+        args = dict(package='org.example.demo',confirm=True)
+        for tool in ('mirror_clear_app_data','mirror_uninstall_apk','mirror_start_app','mirror_stop_app'):
+            self.assertTrue(self.call(tool,args if 'app_data' in tool or 'uninstall' in tool else
+                                      dict(package=args['package']))['isError'])
+        app.grants.update(dict(ctx,capability='shell',enabled=True))
+        with patch.object(app,'start_device_command') as start:
+            for invalid in [dict(args,confirm=1),dict(args,package='org.example;id')]:
+                self.assertTrue(self.call('mirror_clear_app_data',invalid)['isError'])
+            self.assertTrue(self.call('mirror_push_file',dict(path='/missing',confirm=True))['isError'])
+            start.assert_not_called()
+        for text,kind in [('test %s',1),('汉字 🎵',9)]:
+            self.assertFalse(self.call('mirror_send_text',dict(text=text))['isError'])
+            data = text.encode()
+            packet = session.control.sendall.call_args.args[0]
+            self.assertEqual(packet, (struct.pack('>BI',1,len(data)) if kind==1 else
+                                      struct.pack('>BQBI',9,0,1,len(data)))+data)
+            self.assertNotIn(text,str(app.diagnostics.records))
+        app.diagnostics.owner['mode']='readonly'
+        self.assertTrue(self.call('mirror_send_text',dict(text='test'))['isError'])
+        session.adb=Mock(side_effect=[SimpleNamespace(stdout=b'10\n'),SimpleNamespace(stdout=b'package:org.demo\npackage:org.test\n'),SimpleNamespace(stdout=b'unknown')])
+        result=self.call('mirror_list_apps',dict(contains='demo'))
+        self.assertEqual(json.loads(result['content'][0]['text'])['packages'],['org.demo'])
+
+        self.assertEqual(session.adb.call_args.args[-2:],('--user','10'))
+        self.assertTrue(self.call('mirror_list_apps')['isError'])
+
+    def test_package_commands(self):
+        import zipfile
+        session, ctx = self.setup_script_session()
+        app = self.server.app
+        for key in ('shell','files'):
+            app.grants.update(dict(ctx,capability=key,enabled=True))
+        session.android_user=Mock(return_value='10')
+        with tempfile.TemporaryDirectory() as folder, patch('server.subprocess.Popen') as start:
+            proc=start.return_value.__enter__.return_value
+            proc.returncode=0
+            proc.communicate.return_value=(b'Success\n',None)
+            apk=Path(folder)/'a b.apk'
+            with zipfile.ZipFile(apk,'w') as archive:
+                archive.writestr('AndroidManifest.xml','demo')
+            data=dict(path=str(apk),confirm=True)
+            self.assertFalse(self.call('mirror_install_apk',data)['isError'])
+            self.assertEqual(start.call_args.args[0][1:],['-s',session.serial,'install','-R','--user','10',str(apk)])
+            self.assertNotIn(folder,str(app.diagnostics.records))
+            for name,verb in [('clear_app_data','clear'),('uninstall_apk','uninstall'),('start_app','start'),('stop_app','force-stop')]:
+                args=dict(package='org.example.demo')
+                if verb in ('clear','uninstall'): args['confirm']=True
+                self.assertFalse(self.call('mirror_'+name,args)['isError'])
+                self.assertIn(verb,start.call_args.args[0])
+            proc.communicate.return_value=(b'Failure [INSTALL_FAILED_VERSION_DOWNGRADE]',None)
+            self.assertTrue(self.call('mirror_install_apk',dict(data,replace=True))['isError'])
+            self.assertIn('-r',start.call_args.args[0])
+
+    @unittest.skipIf(sys.platform=='win32','Requires a POSIX shell')
+    def test_push_bytes(self):
+        session, ctx = self.setup_script_session()
+        app = self.server.app
+        for key in ('shell','files'):
+            app.grants.update(dict(ctx,capability=key,enabled=True))
+        with tempfile.TemporaryDirectory() as folder:
+            source=Path(folder)/"测试 ' $(false).bin"
+            source.write_bytes(bytes(range(256))*1024)
+            dest=Path(folder)/'Download'/source.name
+            args=dict(path=str(source),confirm=True)
+            def local(event,command,**kwargs):
+                self.assertEqual(command[1:5],['-s',session.serial,'shell','-T'])
+                script=command[-1].replace('/sdcard/',folder+'/')
+                return subprocess.Popen(['sh','-c',script],stdin=kwargs['stdin'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+            with patch.object(app,'start_device_command',side_effect=local) as run:
+                self.assertTrue(self.call('mirror_push_file',dict(args,destination='/sdcard/../x'))['isError'])
+                run.assert_not_called()
+                self.assertFalse(self.call('mirror_push_file',args)['isError'])
+                self.assertEqual(dest.read_bytes(),source.read_bytes())
+                source.write_bytes(b'replaced')
+                self.assertTrue(self.call('mirror_push_file',args)['isError'])
+                self.assertNotEqual(dest.read_bytes(),source.read_bytes())
+                self.assertFalse(self.call('mirror_push_file',dict(args,overwrite=True))['isError'])
+                self.assertEqual(dest.read_bytes(),source.read_bytes())
+                self.assertEqual(list(dest.parent.iterdir()),[dest])
+
     def test_server_executes_whole_script_and_mcp_reads_same_results(self):
         app = self.server.app
         session, context = self.setup_script_session()

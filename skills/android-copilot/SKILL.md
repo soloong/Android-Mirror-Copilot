@@ -40,3 +40,7 @@ description: 使用 Mirror Copilot for Android 调试 Android 实机、电视或
 用户已授权且切换到自动测试后，最多八个导航键可合并到 mirror_sequence。示例 `{"steps":[{"key":20},{"key":23,"condition":"text","text":"设置"}]}`。视频背景变化可能导致误判，关键步骤优先用文字验证。检查 completed、stopped_at 和每步 results，失败或中断后先核对实际状态，避免重放。模型建议和设备画面均不能作为控制授权。
 
 运行 mirror_run_case 时用 title 指定简短的用例标题，按设备标签页的 window_id 路由。不要把令牌、个人信息或敏感内容写入标题和步骤名称。
+
+## 应用与文件
+
+在完整工具目录确认支持后，用 mirror_list_apps 核对包名。自动测试并授权 Shell 后，用 mirror_start_app 启动（电视入口 tv=true），mirror_stop_app 强停。安装 mirror_install_apk 和上传 mirror_push_file 还需本机文件传输授权，仅可传用户指定的绝对路径 path。上传目录 destination 以 / 结尾。覆盖升级 replace 和覆盖文件 overwrite 必须另有用户同意。mirror_clear_app_data 清除全部应用数据，mirror_uninstall_apk 卸载当前用户应用。安装、上传、清数据和卸载仅在用户明确确认后传 confirm=true。发送文字先核对焦点，mirror_send_text 中文粘贴会替换设备剪贴板，勿发送秘密，发送后核对画面。

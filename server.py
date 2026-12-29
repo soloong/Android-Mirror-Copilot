@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Local-only scrcpy → browser bridge, Python standard library only."""
 import argparse
+from contextlib import ExitStack
+import zipfile
 import lan
 import localization
 from access_policy import Grants, public_report
@@ -31,7 +33,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
-from diagnostics import Diagnostics, epoch_ms
+from diagnostics import Diagnostics, epoch_ms, package_name
 from mirror_mcp import PROTOCOL_VERSIONS, dispatch as dispatch_mcp
 import ocr_mcp
 from recording import Recorder
@@ -211,6 +213,13 @@ class Session:
     def adb(self, *args, **kwargs):
         return subprocess.run([self.app.adb, '-s', self.serial, *args],
                               check=True, capture_output=True, timeout=kwargs.pop('timeout', 15), **kwargs)
+
+    def android_user(self):
+        # Some devices accept --user current but silently return an empty package list.
+        user = self.adb('shell', 'am', 'get-current-user', timeout=5).stdout.strip()
+        if not re.fullmatch(rb'[0-9]{1,10}', user):
+            raise ValueError('无法确定当前 Android 用户，操作已停止')
+        return user.decode('ascii')
 
     def start(self, display_id=None, max_size=1600):
         with self.lifecycle:
@@ -722,7 +731,161 @@ class App:
         return dict(ok=not failed, output=output[:65536], serial=serial, command=shlex.join(command),dispatched_ms=dispatched)
 
 
-    def start_device_command(self, event, command, *, capability=None, **output_options):
+    def list_apps(self, session, args):
+        query = args.get('contains', '')
+        system = args.get('include_system', False)
+        limit = args.get('limit', 100)
+        if (not isinstance(query, str) or len(query)>255 or type(system) is not bool
+                or type(limit) is not int or not 1 <= limit <= 500):
+            raise ValueError('无效包名过滤条件或数量')
+        flags = [] if system else ['-3']
+        user = session.android_user()
+        output = session.adb('shell','pm','list','packages',*flags,'--user',user).stdout.decode('utf-8','replace')
+        rows = output.splitlines()
+        if any(row and not row.startswith('package:') for row in rows):
+            raise ValueError('设备未返回有效的包名列表')
+        names = sorted(row[8:] for row in rows if row and query.casefold() in row[8:].casefold())
+        return dict(user_id=int(user), packages=names[:limit], total=len(names), truncated=len(names)>limit)
+
+    def send_text(self, session, event, args):
+        text = args.get('text')
+        method = args.get('method','auto')
+        if (not isinstance(text,str) or not 1 <= len(text) <= 4096 or '\x00' in text
+                or method not in ('auto','direct','paste')):
+            raise ValueError('文字长度须为 1–4096，方式为 auto、direct 或 paste')
+        data = text.encode('utf-8')
+        direct = text.isascii() and text.isprintable() and len(data)<=300
+        if method=='direct' and not direct:
+            raise ValueError('直接输入限 300 个可打印 ASCII 字符，请改用 paste')
+        paste = method=='paste' or not direct
+        # scrcpy INJECT_TEXT or SET_CLIPBOARD with paste and no ACK.
+        prefix = struct.pack('>BQBI',9,0,1,len(data)) if paste else struct.pack('>BI',1,len(data))
+        diag = self.diagnostics
+        with diag.input_lock:
+            diag.require_owner(event)
+            if self.session is not session or session.closed or diag.owner['mode']!='test':
+                raise PermissionError('自动测试会话已变化')
+            parallel.checkpoint()
+            detail = dict(method='paste' if paste else 'direct', length=len(text))
+            row = diag.begin(event,session.serial,'text',detail)
+            try:
+                session.send(prefix+data)
+            except OSError:
+                diag.finish(row,'failed','发送结果未知')
+                raise
+            op = diag.finish(row,'sent','已发送，请核对输入框')['id']
+            return dict(sent=True, verified=False, operation=op, **detail)
+
+    def manage_app(self, name, event, args):
+        transfer = name in ('mirror_install_apk','mirror_push_file')
+        if (transfer or name in ('mirror_uninstall_apk','mirror_clear_app_data')) and args.get('confirm') is not True:
+            raise ValueError('请先取得用户明确确认，再传 confirm=true')
+        for key in ('replace','overwrite','tv'):
+            if key in args and type(args[key]) is not bool:
+                raise ValueError(key+' 必须是布尔值')
+        diag = self.diagnostics
+        with diag.input_lock:
+            diag.require_owner(event)
+            session = self.session
+            if not session or session.closed or session.id != event['session']:
+                raise ValueError('投屏会话已变化')
+            self.grants.require('shell')
+            if transfer:
+                self.grants.require('files')
+        command = [self.adb,'-s',event['serial']]
+        detail = {}
+        if transfer:
+            path = args.get('path')
+            if not isinstance(path,str) or len(path)>4096 or not Path(path).is_absolute():
+                raise ValueError('请提供电脑上的文件绝对路径')
+            source = Path(path)
+            if not source.is_file() or source.is_symlink():
+                raise ValueError('请指定本机普通文件，不支持目录和软链接')
+            detail['bytes'] = source.stat().st_size
+            if name=='mirror_install_apk':
+                if source.suffix.lower()!='.apk':
+                    raise ValueError('只支持单个 APK')
+                try:
+                    with zipfile.ZipFile(source) as apk:
+                        if 'AndroidManifest.xml' not in apk.namelist():
+                            raise ValueError('缺少 AndroidManifest.xml')
+                except zipfile.BadZipFile:
+                    raise ValueError('无效 APK')
+                user = session.android_user()
+                command += ['install','-r' if args.get('replace') else '-R','--user',user,path]
+            else:
+                dest = args.get('destination','/sdcard/Download/')
+                if not isinstance(dest,str):
+                    raise ValueError('目标路径无效')
+                if dest.endswith('/'):
+                    dest += source.name
+                if (not dest.startswith(('/sdcard/','/storage/emulated/0/','/data/local/tmp/'))
+                        or len(dest)>1024 or not dest.isprintable()
+                        or any(p in ('','.','..') for p in dest.split('/')[1:])):
+                    raise ValueError('请指定 /sdcard/、/storage/emulated/0/ 或 /data/local/tmp/ 下的文件')
+                # Stream stdin into a sibling temporary file. Only publish a complete transfer.
+                move = 'mv -f' if args.get('overwrite') else 'mv -n'
+                script = f"""set -e
+dst={shlex.quote(dest)}
+dir=${{dst%/*}}
+mkdir -p "$dir"
+[ ! -d "$dst" ] || exit 41
+tmp=$(mktemp "$dir/.mirror.XXXXXXXX")
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp"
+[ "$(wc -c < "$tmp")" -eq {detail['bytes']} ] || exit 42
+{move} "$tmp" "$dst"
+[ ! -e "$tmp" ] || exit 41
+echo Success"""
+                command += ['shell','-T',script]
+        else:
+            package = package_name(args['package'])
+            user = session.android_user()
+            detail['package'] = package
+            category = 'LEANBACK_LAUNCHER' if args.get('tv') else 'LAUNCHER'
+            commands = {
+                'mirror_start_app':['am','start','-W','--user',user,'-a','android.intent.action.MAIN',
+                                    '-c','android.intent.category.'+category,'-p',package],
+                'mirror_stop_app':['am','force-stop','--user',user,package],
+                'mirror_uninstall_apk':['pm','uninstall','--user',user,package],
+                'mirror_clear_app_data':['pm','clear','--user',user,package],
+            }
+            command += ['shell',*commands[name]]
+        row = diag.begin(event,event['serial'],name[7:],detail)
+        try:
+            with ExitStack() as stack:
+                stdin = stack.enter_context(source.open('rb')) if name=='mirror_push_file' else subprocess.DEVNULL
+                process = stack.enter_context(self.start_device_command(event,command,capability='shell',
+                    files=transfer,stdin=stdin,stdout=subprocess.PIPE,stderr=subprocess.STDOUT))
+                try:
+                    output = process.communicate(timeout=150 if transfer else 25)[0].decode('utf-8','replace')
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.communicate()
+                    raise ValueError('操作超时，设备状态未知，请先核对再重试')
+        except (OSError,ValueError,subprocess.SubprocessError):
+            diag.finish(row,'failed','操作未完成')
+            raise
+        ok = process.returncode==0 and not re.search(r'(?im)^\s*(error|failure|exception|securityexception)',output)
+        if name not in ('mirror_start_app','mirror_stop_app'):
+            ok = ok and 'Success' in output.splitlines()
+        if name in ('mirror_install_apk','mirror_uninstall_apk'):
+            with diag.lock:
+                for key in list(diag.info_cache):
+                    if key[0] == event['serial']:
+                        diag.info_cache.pop(key,None)
+        result = dict(ok=ok,exit_code=process.returncode,operation=row['id'],**detail)
+        if name=='mirror_push_file':
+            result['destination'] = dest
+        if not ok:
+            code = re.search(r'\b(?:INSTALL|DELETE)_[A-Z_]+',output)
+            result['error'] = (code.group() if code else
+                '目标已存在，未覆盖' if name=='mirror_push_file' and process.returncode==41 else
+                '设备操作失败，请确认文件、空间、权限或应用入口' if transfer else output[-500:] or '设备操作失败')
+        diag.finish(row,'adb_returned' if ok else 'failed','完成' if ok else '失败')
+        return result
+
+    def start_device_command(self, event, command, *, capability=None, files=False, stdin=subprocess.DEVNULL, **output_options):
         serial = event.get('serial')
         if serial not in [d['serial'] for d in self.devices() if d['state'] == 'device']:
             raise ValueError('设备未连接或尚未授权')
@@ -739,8 +902,10 @@ class App:
                 raise ValueError('投屏会话已结束，请确认设备后重试')
             if capability:
                 self.grants.require(capability)
+            if files:
+                self.grants.require('files')
             parallel.checkpoint()
-            return subprocess.Popen(command, stdin=subprocess.DEVNULL, **output_options)
+            return subprocess.Popen(command, stdin=stdin, **output_options)
 
     def device_shell(self, event):
         raw = event.get('command')

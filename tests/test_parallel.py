@@ -195,8 +195,8 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(lane.read.call_count,1)
 
     def test_catalog_complete(self):
-        self.assertEqual(len(cp.TOOLS),49)
-        self.assertEqual(len(set(t['name'] for t in cp.TOOLS)),49)
+        self.assertEqual(len(cp.TOOLS),57)
+        self.assertEqual(len(set(t['name'] for t in cp.TOOLS)),57)
         for t in cp.TOOLS:
             name=t['name']
             if name not in ('mirror_tasks','mirror_cancel','mirror_windows','mirror_capabilities'):
@@ -208,6 +208,11 @@ class WindowTests(unittest.TestCase):
     def test_all_control_tools_denied_in_readonly(self):
         self.child.diagnostics.ownership(dict(mode='readonly',client_id='test_B_client',owner_revision=1))
         inputs=dict(sequence=dict(steps=[dict(key=20)]),click_text=dict(text='确定'),act_and_verify=dict(action='key',key=19),
+                    install_apk=dict(path='/demo.apk',confirm=True),push_file=dict(path='/demo.bin',confirm=True),
+                    uninstall_apk=dict(package='org.example.demo',confirm=True),
+                    clear_app_data=dict(package='org.example.demo',confirm=True),
+                    start_app=dict(package='org.example.demo'),stop_app=dict(package='org.example.demo'),
+                    send_text=dict(text='demo'),
                     log_sync=dict(enabled=True),adb_shell=dict(command='adb shell date'),
                     tap=dict(x=1,y=1,width=3,height=3),swipe=dict(x=0,y=0,end_x=1,end_y=1,width=3,height=3),
                     press_keys=dict(keys=[19]),launch_link=dict(uri='demo://page',package='com.example.app'),

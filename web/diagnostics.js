@@ -73,7 +73,7 @@ if(typeof document!=='undefined') (()=>{
       if(key==='python')box.parentElement.hidden=!pythonScript;
       box.checked=!!grants[key];
       box.disabled=grantBusy||!canControl()||!target()||picking||!state.snapshot||
-        (key==='record'&&!session)||(key==='python'&&owner?.mode!=='test');
+        (key==='files'&&(!session||state.owner?.mode!=='test'))||(key==='record'&&!session)||(key==='python'&&state.owner?.mode!=='test');
     }
     const recording=stream?.recording;
     $('record').disabled=recordBusy || !session || !canControl() || !stream?.connected;

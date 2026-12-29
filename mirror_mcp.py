@@ -101,6 +101,11 @@ def call_tool(app, name, args, browser_event=None):
 
     readers = {'mirror_device_info': diagnostics.inspect, 'mirror_apk_info': diagnostics.inspect_apk,
                'mirror_log_marks': diagnostics.read_marks}
+    if name == 'mirror_list_apps':
+        result = app.list_apps(session, args)
+        if app.session is not session or session.closed:
+            raise ValueError('投屏会话已变化')
+        return text_result(result)
     if name in readers:
         if type(args.get('refresh', False)) is not bool:
             raise ValueError('refresh 必须是布尔值')
@@ -170,6 +175,11 @@ def call_tool(app, name, args, browser_event=None):
         return text_result(app.test_scripts.start(event, args))
     if name == 'mirror_stop_script':
         return text_result(app.test_scripts.stop(event, args))
+    if name == 'mirror_send_text':
+        return text_result(app.send_text(session, event, args))
+    if name in ('mirror_push_file','mirror_install_apk','mirror_uninstall_apk','mirror_clear_app_data','mirror_start_app','mirror_stop_app'):
+        result = app.manage_app(name, event, args)
+        return text_result(result, error=not result['ok'])
     if name == 'mirror_mark':
         return text_result(diagnostics.marker({**event, 'label': args['label']}))
     if name == 'mirror_launch_link':
