@@ -6,6 +6,10 @@
 
 [Agent · MCP](#通过-mcp-接入-ai-agent)
 
+![操作示意 · 设备投屏、本地文字识别与可视化断言设置。](docs/previews/demo.gif)
+
+*操作示意 · 设备投屏、本地文字识别与可视化断言设置。*
+
 ## 下载安装包 · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
 
 | 安装包 | 启动方式 |

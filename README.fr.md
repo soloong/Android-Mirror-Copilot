@@ -6,6 +6,10 @@ Affichez l’écran de votre téléphone, tablette ou téléviseur Android sur v
 
 [Agent · MCP](#connecter-un-agent-ia-via-mcp)
 
+![Aperçu animé · Afficher l’écran, lire le texte en local et configurer une assertion visuelle.](docs/previews/demo.gif)
+
+*Aperçu animé · Afficher l’écran, lire le texte en local et configurer une assertion visuelle.*
+
 ## Téléchargements · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
 
 | Paquet | Lancement |

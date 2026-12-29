@@ -6,6 +6,10 @@ Spiegle Android-Smartphones, Tablets und Fernseher auf dem Computer. Lies Texte 
 
 [Agent · MCP](#ki-agenten-über-mcp-verbinden)
 
+![Animierte Vorschau · Bildschirm spiegeln, Text lokal erkennen und eine visuelle Prüfung einrichten.](docs/previews/demo.gif)
+
+*Animierte Vorschau · Bildschirm spiegeln, Text lokal erkennen und eine visuelle Prüfung einrichten.*
+
 ## Downloads · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
 
 | Paket | Start |

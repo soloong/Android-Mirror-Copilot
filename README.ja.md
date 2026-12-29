@@ -6,6 +6,10 @@ Android スマートフォン、タブレット、テレビの画面をパソコ
 
 [Agent · MCP](#mcp-で-ai-エージェントを接続する)
 
+![操作イメージ · 画面ミラーリング、ローカル OCR、ビジュアルアサーションの設定。](docs/previews/demo.gif)
+
+*操作イメージ · 画面ミラーリング、ローカル OCR、ビジュアルアサーションの設定。*
+
 ## ダウンロード · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
 
 | パッケージ | 起動方法 |

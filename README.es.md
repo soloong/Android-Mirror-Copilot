@@ -6,6 +6,10 @@ Duplica la pantalla de un teléfono, una tableta o un televisor Android en tu or
 
 [Agent · MCP](#conectar-un-agente-de-ia-mediante-mcp)
 
+![Demostración animada · Duplicar la pantalla, leer texto localmente y configurar una comprobación visual.](docs/previews/demo.gif)
+
+*Demostración animada · Duplicar la pantalla, leer texto localmente y configurar una comprobación visual.*
+
 ## Descargas · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
 
 | Paquete | Inicio |

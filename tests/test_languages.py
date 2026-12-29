@@ -51,7 +51,7 @@ class Languages(unittest.TestCase):
             content=(root/name).read_text(encoding='utf-8')
             first=content.split('\n## ')[1]
             self.assertEqual(len(re.findall(r'/releases/download/v2\.7\.0/[^)]+\.(?:dmg|zip)\)',first)),4)
-            previews=['docs/previews/'+key+'.webp' for key in ('mirror','assertions','ocr')]
+            previews=['docs/previews/demo.gif']+['docs/previews/'+key+'.webp' for key in ('mirror','assertions','ocr')]
             self.assertEqual(re.findall(r'!\[.*?\]\((docs/previews/[^)]+)\)',content),previews)
             self.assertIn('android-copilot run-case',content)
             self.assertIn('mirror_press_and_read',content)

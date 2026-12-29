@@ -16,6 +16,7 @@ ASSETS={line.split()[1]:line.split()[0] for line in checked('portable/assets.sha
 
 
 PREVIEWS={
+    'docs/previews/demo.gif':'7ea51ca617e2a921c7cdfc59a365b5507157ce1b11e043f69f75d44e44ea5f01',
     'docs/previews/assertions.webp':'c4c0cdea60a4f24f49aab740b95c94305599a20de1abe21bd7f2448229b1ad20',
     'docs/previews/mirror.webp':'602162f4759aa4df1d7a64dc8a063dc63cedea2005dc38ed3a2d9fd9bd4de5a2',
     'docs/previews/ocr.webp':'5f13720bb36ceb7d0052032ea7323743d08143249f07f38e77a43eda4391da87',

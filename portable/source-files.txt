@@ -42,6 +42,7 @@ desktop.py
 device_lease.py
 diagnostics.py
 docs/previews/assertions.webp
+docs/previews/demo.gif
 docs/previews/mirror.webp
 docs/previews/ocr.webp
 frame_bus.py

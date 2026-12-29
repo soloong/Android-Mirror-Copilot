@@ -6,6 +6,10 @@ Mirror your Android phone, tablet or TV on your computer. Read on-screen text lo
 
 [Agent · MCP](#connect-an-ai-agent-via-mcp)
 
+![Animated walkthrough · Mirror a device, read text locally and set a visual assertion.](docs/previews/demo.gif)
+
+*Animated walkthrough · Mirror a device, read text locally and set a visual assertion.*
+
 ## Downloads · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
 
 | Package | Launch |

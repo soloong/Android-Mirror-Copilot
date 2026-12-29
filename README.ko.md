@@ -6,6 +6,10 @@
 
 [Agent · MCP](#mcp로-ai-에이전트-연결하기)
 
+![사용 예시 · 화면 미러링, 로컬 OCR, 시각적 검증 설정.](docs/previews/demo.gif)
+
+*사용 예시 · 화면 미러링, 로컬 OCR, 시각적 검증 설정.*
+
 ## 다운로드 · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
 
 | 패키지 | 실행 방법 |
