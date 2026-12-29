@@ -15,7 +15,7 @@ Mirror your Android phone, tablet or TV on your computer. Read on-screen text lo
 | [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-linux-x64.zip) | `sh Start.sh` |
 | [Universal ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/mirror-copilot-2.7.0.mcpb) · [io.github.soloong/mirror-copilot](server.json)
+[**MCPB · 2.7.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/mirror-copilot-2.7.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · Previous ID [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 Start mirroring in the desktop app. Import the bundle into an MCPB host with Node.js 18+ and try mirror_windows, then mirror_ocr. The eight tools are read-only. No HTTP setup is needed. Existing stdio profiles still work.
 

@@ -15,7 +15,7 @@ Spiegle Android-Smartphones, Tablets und Fernseher auf dem Computer. Lies Texte 
 | [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-linux-x64.zip) | `sh Start.sh` |
 | [Universelles ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/mirror-copilot-2.7.0.mcpb) · [io.github.soloong/mirror-copilot](server.json)
+[**MCPB · 2.7.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/mirror-copilot-2.7.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · Bisherige ID [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 Starten Sie die Spiegelung und importieren Sie das Paket in einen MCPB-Client mit Node.js 18+. Testen Sie mirror_windows und dann mirror_ocr. Acht Werkzeuge bieten nur Lesezugriff. HTTP muss nicht aktiviert werden. Bisherige stdio-Profile bleiben nutzbar.
 

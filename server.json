@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.soloong/mirror-copilot",
+  "name": "io.github.soloong/android-mirror-copilot",
   "title": "Mirror Copilot for Android",
   "description": "Read Android screens, OCR and focus using the local Mirror Copilot desktop app. Read-only.",
   "repository": {

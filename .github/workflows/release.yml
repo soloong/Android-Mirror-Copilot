@@ -1,12 +1,12 @@
 name: Publish verified packages
 on:
   push:
-    tags: ['v2.7.0']
+    tags: ['v2.7.0', 'registry-android-2.7.0']
 permissions:
   contents: read
 jobs:
   release:
-    if: github.repository == 'soloong/Android-Mirror-Copilot'
+    if: github.repository == 'soloong/Android-Mirror-Copilot' && github.ref == 'refs/tags/v2.7.0'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -32,6 +32,11 @@ jobs:
             mirror-copilot-2.7.0.mcpb SBOM-2.7.0.cdx.json SHA256SUMS-2.7.0.txt
   registry:
     needs: release
+    # Register the existing, verified MCPB under the new ID without recreating the release.
+    if: >-
+      !cancelled() && github.repository == 'soloong/Android-Mirror-Copilot' &&
+      (needs.release.result == 'success' ||
+       (github.ref == 'refs/tags/registry-android-2.7.0' && needs.release.result == 'skipped'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
