@@ -2,32 +2,47 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-컴퓨터에서 Android 휴대전화, 태블릿, TV 화면을 미러링하고 로컬 문자 인식, 포커스 확인 및 시각적 테스트를 실행할 수 있습니다. AI 계정 없이도 사용할 수 있으며 CLI와 MCP가 같은 세션을 공유합니다.
+컴퓨터에서 Android 휴대전화, 태블릿, TV 화면을 미러링하고 로컬 문자 인식, 포커스 확인 및 시각적 테스트를 실행할 수 있습니다. AI 계정 없이도 사용할 수 있으며 CLI와 MCP가 같은 세션을 공유합니다. Full 모드에서는 승인된 에이전트가 탭, 스와이프, 텍스트 입력 후 결과를 확인할 수 있습니다.
 
-[Agent · MCP](#mcp로-ai-에이전트-연결하기)
+[Agent · MCP](#mcp로-ai-에이전트-연결하기) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
 
-![사용 예시 · 화면 미러링, 로컬 OCR, 시각적 검증 설정.](docs/previews/demo.gif)
+![모의 기기에서 글자 읽기, 한 번 탭하기, 결과 확인](docs/previews/agent.gif)
 
-*사용 예시 · 화면 미러링, 로컬 OCR, 시각적 검증 설정.*
+*모의 기기에서 글자 읽기, 한 번 탭하기, 결과 확인 · [데스크톱 데모](docs/previews/demo.gif)*
 
-## 다운로드 · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
+## 다운로드 · [v2.7.1](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.1)
 
 | 패키지 | 실행 방법 |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-macOS-universal.dmg) | 응용 프로그램 폴더로 복사 |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-linux-x64.zip) | `sh Start.sh` |
-| [범용 ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-macOS-universal.dmg) | 응용 프로그램 폴더로 복사 |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-linux-x64.zip) | `sh Start.sh` |
+| [범용 ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/mirror-copilot-2.7.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 이전 등록 이름 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 2.7.1**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/mirror-copilot-2.7.1.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 이전 등록 이름 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
-데스크톱에서 미러링을 시작하고 Node.js 18+를 지원하는 MCPB 클라이언트에서 가져오세요. mirror_windows 다음 mirror_ocr를 호출하세요. 읽기 전용 도구 8개를 제공하며 HTTP 설정은 필요 없습니다. 기존 stdio 설정도 유지됩니다.
+MCPB는 읽기 전용입니다. 미러링을 시작한 후 Node.js 18+ 지원 클라이언트에서 가져오세요. 제어하려면 Full stdio를 사용하세요. HTTP는 필요 없습니다. `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/SHA256SUMS-2.7.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/SBOM-2.7.0.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SHA256SUMS-2.7.1.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SBOM-2.7.1.cdx.json)
 
 macOS 빌드는 임시 서명을 사용하며 Apple 공증을 받지 않았습니다. Windows 및 Linux 버전은 시험용입니다. ZIP 파일의 압축을 모두 푸세요. 범용 버전에는 Python 3.9 이상이 필요합니다. 휴대용 버전은 H.264 WebCodecs를 지원하는 Chrome 또는 Edge를 사용합니다.
 
+## 연결 프로필
+
+| MCP | 기능 | 첫 호출 |
+| --- | --- | --- |
+| Lite · `android_copilot_lite` · `--lite` | 읽기 전용. 텍스트, 화면, 포커스, 기기와 스트림 상태 확인 | `mirror_windows` → `mirror_status` |
+| Full · `android_copilot` | 화면 확인과 테스트. 입력은 사용자 승인 및 자동 테스트 모드에서만 가능 | `mirror_capabilities` → `current.mode`, `current.grants` |
+
+`window_id` · 선택한 창 ID를 매번 전달하고 다시 연결한 후 확인하세요. [도구 목록](docs/tools.md) · [명령줄](docs/cli.md) · [문제 해결](docs/troubleshooting.md)
+
 ## 빠른 시작
+
+| macOS 14.5+ | Windows x64 | Linux x64 |
+| --- | --- | --- |
+| DMG → Applications · 미공증 | 압축 해제 · 실험판 → `Start.cmd` | 압축 해제 · 실험판 → `sh Start.sh` |
+
+권장 · Platform-Tools 36.0.0 (ADB 1.0.41) · MCPB → Node.js 18+ · Portable → Python 3.9+
 
 1. Android SDK Platform-Tools를 설치하세요. 기존 SDK에서 ADB를 자동으로 찾을 수 있습니다. 운영 체제별 패키지에는 Python과 scrcpy 서버가 포함되어 있습니다.
 2. 기기에서 USB 디버깅을 켜고 컴퓨터에 연결하세요. 컴퓨터 지문을 확인한 후 연결을 허용하세요.
@@ -119,7 +134,7 @@ android-copilot run-case case.json -o report.json
 
 ## CLI 및 이미지 비교
 
-[앱 관리, 파일 업로드 및 텍스트 입력 · MCP / CLI (2.7.0)](AGENT-GUIDE.md#apps-and-files)
+[앱 관리, 파일 업로드 및 텍스트 입력 · MCP / CLI (2.7.1)](AGENT-GUIDE.md#apps-and-files)
 
 데스크톱 앱을 실행한 상태에서 설치된 android-copilot 또는 소스 폴더의 ./android-copilot을 사용하세요. 명령 앞에 --window로 탭을 선택하세요. 기본값은 main입니다. 출력 파일 이름은 매번 새로 지정합니다.
 
@@ -150,7 +165,7 @@ android-copilot find-image --template icon.png --limit 3
 
 ### 권한과 확인 방법
 
-- `android_copilot_lite` — 읽기 전용 도구 8개입니다. 아래 순서로 확인하고 main을 기기의 실제 window_id로 바꾸세요.
+- `android_copilot_lite` — 읽기 전용. 텍스트, 화면, 포커스, 기기와 스트림 상태 확인 · `mirror_windows` → `window_id`
 - `android_copilot_ocr` — 문자 전용입니다. “화면에 어떤 글자가 보여?”라고 물어보세요. 특정 문구는 mirror_wait_text로 기다립니다. 창 목록은 제공하지 않습니다.
 - `android_copilot` — 먼저 mirror_capabilities로 current.mode와 current.grants를 확인하세요. 입력하려면 명시적 승인과 ‘자동 테스트’ 모드가 필요합니다. 녹화, 셸, 지정한 Python 스크립트에는 각각 임시 권한이 필요합니다.
 
@@ -161,7 +176,88 @@ mirror_ocr           {"window_id":"main"}
 mirror_ui_state      {"window_id":"main"}
 ```
 
-### 설정 예시
+### Full · stdio
+
+진단의 MCP 패널에서 Full 설정을 복사하세요. 소스 사용자는 다음 중 하나를 고르고 절대 경로를 바꾸세요. Lite로 돌아가면 Full 항목을 제거하세요.
+
+**Codex**
+
+```toml
+[mcp_servers.android_copilot]
+command = "/usr/bin/python3"
+args = ["-B","/path/to/Android-Mirror-Copilot/copilot_mcp.py"]
+tool_timeout_sec = 200
+```
+
+**Claude Code**
+
+```json
+{
+  "mcpServers": {
+    "android_copilot": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py"
+      ],
+      "type": "stdio"
+    }
+  }
+}```
+
+**Cursor**
+
+```json
+{
+  "mcpServers": {
+    "android_copilot": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py"
+      ]
+    }
+  }
+}```
+
+
+Save를 한 번 탭하고 Saved를 기다립니다. 한 줄 전체가 유일하게 일치해야 합니다. 전송과 검증 결과를 따로 확인하세요.
+
+`mirror_click_text` · `{"text":"Save","verify_text":"Saved"}` → `sent`, `matched`
+
+### 제어 흐름
+
+```mermaid
+sequenceDiagram
+    participant A as Agent
+    participant M as MCP stdio
+    participant S as Desktop session
+    participant C as scrcpy control socket
+    participant D as Android
+    A->>M: mirror_ocr(window_id)
+    M->>S: Read live frame
+    S-->>A: Local OCR via MCP
+    A->>M: mirror_click_text
+    alt Lite
+        M-->>A: Tool unavailable
+    else Full
+        M->>S: Check session and Automation mode
+        alt Allowed and unique target
+            S->>C: Tap once
+            C->>D: Touch event
+            D-->>S: Video via scrcpy video stream
+            S-->>A: sent and matched via MCP
+        else Blocked
+            S-->>A: No tap
+        end
+    end
+```
+
+### 보안 및 개인정보
+
+신뢰하는 클라이언트에만 Full을 허용하세요. 녹화, Shell, 로컬 파일, Python은 각각 임시 권한이 필요합니다. 브리지는 127.0.0.1에서만 수신하며 선택적 HTTP는 Lite 전용입니다. OCR은 로컬에서 실행되지만 화면과 텍스트가 외부 모델로 전송될 수 있습니다.
+
+### 설정 예시 · Lite
 
 소스에서 실행하는 예시입니다. Python과 스크립트 경로를 실제 절대 경로로 바꾸세요. 설치판은 패널에서 생성한 값을 사용하세요. 클라이언트마다 한 가지 형식만 선택하세요.
 

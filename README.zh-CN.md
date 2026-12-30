@@ -2,32 +2,47 @@
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-在电脑上投屏 Android 手机、平板或电视，直接读取画面文字、检查焦点并运行视觉断言。桌面应用无需模型账号，CLI 和 MCP 可以复用同一个投屏会话。
+把 Android 手机、平板或电视投到电脑上，让 Agent 通过 MCP 读屏、检查焦点。授权后，Full 模式还支持点击、滑动、输入文字和验证结果。桌面端、CLI 和 MCP 共用一个投屏会话，单独使用桌面端无需模型账号。
 
-[Agent · MCP](#通过-mcp-接入-ai-agent)
+[Agent · MCP](#通过-mcp-接入-ai-agent) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
 
-![操作示意 · 设备投屏、本地文字识别与可视化断言设置。](docs/previews/demo.gif)
+![模拟设备演示 · 本地识别、单次点击与结果回读](docs/previews/agent.gif)
 
-*操作示意 · 设备投屏、本地文字识别与可视化断言设置。*
+*模拟设备演示 · 本地识别、单次点击与结果回读 · [桌面演示](docs/previews/demo.gif)*
 
-## 下载安装包 · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
+## 下载安装包 · [v2.7.1](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.1)
 
 | 安装包 | 启动方式 |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-macOS-universal.dmg) | 拖入「应用程序」 |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-linux-x64.zip) | `sh Start.sh` |
-| [通用便携版 · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-macOS-universal.dmg) | 拖入「应用程序」 |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-linux-x64.zip) | `sh Start.sh` |
+| [通用便携版 · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/mirror-copilot-2.7.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 原注册名 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 2.7.1**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/mirror-copilot-2.7.1.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 原注册名 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
-先用桌面端启动投屏，再将扩展导入支持 MCPB 且提供 Node.js 18+ 的客户端。先调用 mirror_windows，再调用 mirror_ocr。仅开放 8 个只读工具，无需开启 HTTP。原有 stdio 配置仍可使用。
+MCPB 仅提供只读能力。启动投屏后，用支持 Node.js 18+ 的客户端导入。控制设备请使用 Full stdio，无需开启 HTTP。 `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/SHA256SUMS-2.7.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/SBOM-2.7.0.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SHA256SUMS-2.7.1.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SBOM-2.7.1.cdx.json)
 
 macOS 版使用本地临时签名，未经 Apple 公证。Windows 和 Linux 版尚处于试用阶段。ZIP 需要完整解压。通用便携版另需 Python 3.9 或以上版本，便携版需使用支持 H.264 WebCodecs 的 Chrome 或 Edge。
 
+## 配置选择
+
+| MCP | 能力 | 首次调用 |
+| --- | --- | --- |
+| Lite · `android_copilot_lite` · `--lite` | 只读，查看文字、画面、焦点、设备和视频状态 | `mirror_windows` → `mirror_status` |
+| Full · `android_copilot` | 读屏与断言。用户授权并切到自动测试后可发送输入 | `mirror_capabilities` → `current.mode`, `current.grants` |
+
+`window_id` · 每次传入所选窗口的 ID，重连后重新核对。 [工具参数与返回值](docs/tools.md) · [命令行](docs/cli.md) · [故障排查](docs/troubleshooting.md)
+
 ## 快速开始
+
+| macOS 14.5+ | Windows x64 | Linux x64 |
+| --- | --- | --- |
+| DMG → Applications · 未公证 | 解压，试用版 → `Start.cmd` | 解压，试用版 → `sh Start.sh` |
+
+推荐 · Platform-Tools 36.0.0 (ADB 1.0.41) · MCPB → Node.js 18+ · Portable → Python 3.9+
 
 1. 安装 Android SDK Platform-Tools。已有 Android SDK 时通常可自动找到 ADB。各平台专用包内置 Python 和 scrcpy 服务端。
 2. 打开设备的 USB 调试，连接电脑，核对指纹后允许调试。
@@ -114,7 +129,7 @@ Mirror Copilot for Android 提供 Android 实时投屏、文字识别、录屏�
 
 ### 权限选择与验证
 
-- `android_copilot_lite` — 精简只读共八个工具，按下面的顺序验证。将 main 替换成目标设备实际返回的 window_id。
+- `android_copilot_lite` — 只读，查看文字、画面、焦点、设备和视频状态 · `mirror_windows` → `window_id`
 - `android_copilot_ocr` — 仅 OCR 可以直接问“当前画面有哪些文字？”。需要等待某个标签时用 mirror_wait_text。该配置不提供窗口枚举。
 - `android_copilot` — 完整模式先调用 mirror_capabilities，核对 current.mode 和 current.grants。发送输入需明确授权并切到「自动测试」。录屏、Shell 和指定 Python 脚本还要分别临时授权。
 
@@ -125,7 +140,88 @@ mirror_ocr           {"window_id":"main"}
 mirror_ui_state      {"window_id":"main"}
 ```
 
-### 配置示例
+### Full · stdio
+
+从「诊断与操作记录 → AI 客户端 · MCP」复制完整配置。源码用户任选以下一项并替换绝对路径。切回 Lite 时移除 Full 配置。
+
+**Codex**
+
+```toml
+[mcp_servers.android_copilot]
+command = "/usr/bin/python3"
+args = ["-B","/path/to/Android-Mirror-Copilot/copilot_mcp.py"]
+tool_timeout_sec = 200
+```
+
+**Claude Code**
+
+```json
+{
+  "mcpServers": {
+    "android_copilot": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py"
+      ],
+      "type": "stdio"
+    }
+  }
+}```
+
+**Cursor**
+
+```json
+{
+  "mcpServers": {
+    "android_copilot": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py"
+      ]
+    }
+  }
+}```
+
+
+示例：只点一次 Save 并等待 Saved。目标必须整行唯一且置信度足够，分别检查是否发出和是否命中。
+
+`mirror_click_text` · `{"text":"Save","verify_text":"Saved"}` → `sent`, `matched`
+
+### 控制流程
+
+```mermaid
+sequenceDiagram
+    participant A as Agent
+    participant M as MCP stdio
+    participant S as Desktop session
+    participant C as scrcpy control socket
+    participant D as Android
+    A->>M: mirror_ocr(window_id)
+    M->>S: Read live frame
+    S-->>A: Local OCR via MCP
+    A->>M: mirror_click_text
+    alt Lite
+        M-->>A: Tool unavailable
+    else Full
+        M->>S: Check session and Automation mode
+        alt Allowed and unique target
+            S->>C: Tap once
+            C->>D: Touch event
+            D-->>S: Video via scrcpy video stream
+            S-->>A: sent and matched via MCP
+        else Blocked
+            S-->>A: No tap
+        end
+    end
+```
+
+### 安全与隐私
+
+只向可信客户端开放 Full。录屏、Shell、本机文件和 Python 脚本分别临时授权。桌面桥接仅监听 127.0.0.1，可选的 Agent HTTP 仅支持 Lite。OCR 在本机运行，外部模型可能收到工具返回的画面和文字。
+
+### 配置示例 · Lite
 
 以下示例用于源码运行。请把 Python 和脚本路径替换为本机绝对路径。安装包用户直接使用面板生成的值。每个客户端选一种对应的格式即可。
 
@@ -303,7 +399,7 @@ OCR 资源未纳入 Git，首次克隆需运行 `python3 ocr-lab/prepare.py`。�
 
 ## 命令行和像素识别
 
-[应用管理、文件上传和文本输入 · MCP / CLI (2.7.0)](AGENT-GUIDE.md#apps-and-files)
+[应用管理、文件上传和文本输入 · MCP / CLI (2.7.1)](AGENT-GUIDE.md#apps-and-files)
 
 应用保持运行。DMG 中的「安装命令行.command」可选安装符号链接到 ~/.local/bin/android-copilot，已有同名文件时保留原文件。若该目录不在 PATH 中请使用完整路径。开发时可用项目根目录的 ./android-copilot。命令输出 JSON，错误写到标准错误，退出码非零。图片默认写入新文件，避免覆盖。
 

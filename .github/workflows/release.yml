@@ -1,42 +1,53 @@
 name: Publish verified packages
 on:
   push:
-    tags: ['v2.7.0', 'registry-android-2.7.0']
+    tags: ['v2.7.1', 'registry-android-2.7.1']
 permissions:
   contents: read
 jobs:
   release:
-    if: github.repository == 'soloong/Android-Mirror-Copilot' && github.ref == 'refs/tags/v2.7.0'
+    if: github.repository == 'soloong/Android-Mirror-Copilot' && github.ref == 'refs/tags/v2.7.1'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify release metadata before publishing
+        run: |
+          python3 -B mcpb/build.py --check
+          python3 -B portable/docs.py
+          test "$GITHUB_REF_NAME" = "v$(jq -r .version server.json)"
       - name: Fetch the reviewed local builds
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 7d5e794e65629dc3a5c3774837275488f3fc07eb
+          path: artifacts
+          ref: 9f3afde1e2169910f9758ed007c958e613d86c22
           persist-credentials: false
       - name: Verify the manifest and every package
         run: |
-          echo '7ba0c6b270eb1bfba210a0ee083b18b79b5d7b74fd752f1cfc78aa3dabae2131  SHA256SUMS-2.7.0.txt' | sha256sum -c -
-          sha256sum --strict -c SHA256SUMS-2.7.0.txt
+          cd artifacts
+          echo 'e1ad0e9f0fa0296f7c2d9444ba6e883cc27d2be0f239412d78a61b9c2e4d9586  SHA256SUMS-2.7.1.txt' | sha256sum -c -
+          sha256sum --strict -c SHA256SUMS-2.7.1.txt
       - name: Publish tag attachments
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cd artifacts
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title 'Mirror Copilot for Android 2.7.0' \
-            --notes 'Full stdio MCP and CLI now support listing apps, installing and uninstalling APKs, clearing app data, launching and stopping apps, sending text and uploading files. Device writes require automatic test mode. App management and uploads require Shell permission. Installation and uploads also require a temporary Local files grant. Paste replaces the device clipboard. See AGENT-GUIDE.md for commands. The MCPB for compatible hosts (Node 18+) remains read-only. Start the desktop app first. The eight read-only tools do not grant device control. Existing stdio profiles are unchanged. Choose English, 简体中文, 日本語, 한국어, Deutsch, Français or Español from the toolbar. The language preference is saved locally. Download a DMG or ZIP below. ADB is required separately. macOS 14.5+ builds are ad hoc signed and not notarized. Windows and Linux builds are experimental. The generic portable package requires Python 3.9+.' \
-            Mirror-Copilot-for-Android-2.7.0-{macOS-universal.dmg,linux-x64.zip,windows-x64.zip,portable.zip} \
-            mirror-copilot-2.7.0.mcpb SBOM-2.7.0.cdx.json SHA256SUMS-2.7.0.txt
+            --title 'Mirror Copilot for Android 2.7.1' \
+            --notes-file ../docs/release.md \
+            Mirror-Copilot-for-Android-2.7.1-{macOS-universal.dmg,linux-x64.zip,windows-x64.zip,portable.zip} \
+            mirror-copilot-2.7.1.mcpb SBOM-2.7.1.cdx.json SHA256SUMS-2.7.1.txt
   registry:
     needs: release
     # Register the existing, verified MCPB under the new ID without recreating the release.
     if: >-
       !cancelled() && github.repository == 'soloong/Android-Mirror-Copilot' &&
       (needs.release.result == 'success' ||
-       (github.ref == 'refs/tags/registry-android-2.7.0' && needs.release.result == 'skipped'))
+       (github.ref == 'refs/tags/registry-android-2.7.1' && needs.release.result == 'skipped'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -50,11 +61,12 @@ jobs:
         run: |
           python3 -B mcpb/build.py --check
           curl -fsSL --retry 4 --retry-all-errors "$(jq -r '.packages[0].identifier' server.json)" -o "$RUNNER_TEMP/check.mcpb"
-          cmp "$RUNNER_TEMP/check.mcpb" dist/mirror-copilot-2.7.0.mcpb
+          cmp "$RUNNER_TEMP/check.mcpb" dist/mirror-copilot-2.7.1.mcpb
       - name: Publish with GitHub OIDC
         run: |
           archive=mcp-publisher_linux_amd64.tar.gz
           curl -fsSL --retry 3 "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/$archive" -o "$archive"
+          cd artifacts
           echo "a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc  $archive" | sha256sum -c -
           tar xzf "$archive" mcp-publisher
           ./mcp-publisher login github-oidc

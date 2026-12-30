@@ -24,6 +24,9 @@ test('each localized README includes the generated read-only agent presets',()=>
     const anchor=doc.match(/\[Agent · MCP\]\(#([^)]+)\)/);
     assert.ok(anchor && doc.split('\n').some(line=>line.startsWith('## ') &&
       line.slice(3).toLowerCase().replaceAll(' ','-')===anchor[1]),suffix);
+    for(const client of ['codex','claude','cursor']){
+      assert.ok(doc.includes(agentConfig(client,'full',setup).trim()),suffix+' full '+client);
+    }
     for(const client of ['codex','claude','cursor','gemini','vscode','json']){
       assert.ok(doc.includes(agentConfig(client,'lite',setup).trim()),suffix+' '+client);
     }

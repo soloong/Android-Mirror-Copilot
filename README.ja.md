@@ -2,32 +2,47 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-Android スマートフォン、タブレット、テレビの画面をパソコンに表示します。端末上の文字をローカルで読み取り、フォーカスや表示の変化を確認できます。AI アカウントは不要です。CLI と MCP からも同じセッションを利用できます。
+Android スマートフォン、タブレット、テレビの画面をパソコンに表示します。端末上の文字をローカルで読み取り、フォーカスや表示の変化を確認できます。AI アカウントは不要です。CLI と MCP からも同じセッションを利用できます。 Full では、許可したエージェントがタップ、スワイプ、文字入力と結果の確認を行えます。
 
-[Agent · MCP](#mcp-で-ai-エージェントを接続する)
+[Agent · MCP](#mcp-で-ai-エージェントを接続する) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
 
-![操作イメージ · 画面ミラーリング、ローカル OCR、ビジュアルアサーションの設定。](docs/previews/demo.gif)
+![模擬端末での文字認識、タップ、結果確認](docs/previews/agent.gif)
 
-*操作イメージ · 画面ミラーリング、ローカル OCR、ビジュアルアサーションの設定。*
+*模擬端末での文字認識、タップ、結果確認 · [デスクトップのデモ](docs/previews/demo.gif)*
 
-## ダウンロード · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
+## ダウンロード · [v2.7.1](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.1)
 
 | パッケージ | 起動方法 |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-macOS-universal.dmg) | アプリケーションにコピー |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-linux-x64.zip) | `sh Start.sh` |
-| [汎用 ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-macOS-universal.dmg) | アプリケーションにコピー |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-linux-x64.zip) | `sh Start.sh` |
+| [汎用 ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/mirror-copilot-2.7.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 旧登録名 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 2.7.1**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/mirror-copilot-2.7.1.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 旧登録名 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
-デスクトップ版でミラーリングを開始し、Node.js 18+ を使える MCPB 対応クライアントに読み込みます。mirror_windows、mirror_ocr の順に試してください。読み取り専用の 8 ツールで HTTP 設定は不要です。既存の stdio 設定も使えます。
+MCPB は読み取り専用です。ミラーリングを開始し、Node.js 18+ 対応クライアントにインポートします。操作には Full stdio を使います。HTTP は不要です。 `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/SHA256SUMS-2.7.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/SBOM-2.7.0.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SHA256SUMS-2.7.1.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SBOM-2.7.1.cdx.json)
 
 macOS 版はアドホック署名済みですが、Apple の公証は受けていません。Windows 版と Linux 版は試験版です。ZIP はすべて展開してください。汎用版には Python 3.9 以上が必要です。ポータブル版では H.264 WebCodecs 対応の Chrome または Edge を使用します。
 
+## 接続プロファイル
+
+| MCP | 機能 | 最初の呼び出し |
+| --- | --- | --- |
+| Lite · `android_copilot_lite` · `--lite` | 読み取り専用。文字、画像、フォーカス、端末、配信状態を確認 | `mirror_windows` → `mirror_status` |
+| Full · `android_copilot` | 画面確認とテスト。操作にはユーザーの許可と自動テストモードが必要 | `mirror_capabilities` → `current.mode`, `current.grants` |
+
+`window_id` · 選んだウィンドウの ID を毎回渡し、再接続後は再確認します。 [ツール一覧](docs/tools.md) · [コマンドライン](docs/cli.md) · [トラブル対処](docs/troubleshooting.md)
+
 ## クイックスタート
+
+| macOS 14.5+ | Windows x64 | Linux x64 |
+| --- | --- | --- |
+| DMG → Applications · 未公証 | 展開・試験版 → `Start.cmd` | 展開・試験版 → `sh Start.sh` |
+
+推奨 · Platform-Tools 36.0.0 (ADB 1.0.41) · MCPB → Node.js 18+ · Portable → Python 3.9+
 
 1. Android SDK Platform-Tools をインストールします。既存の SDK から ADB を自動検出できます。各 OS 専用版には Python と scrcpy サーバーが付属します。
 2. 端末の USB デバッグを有効にして接続し、パソコンの指紋を確認してから許可します。
@@ -119,7 +134,7 @@ android-copilot run-case case.json -o report.json
 
 ## CLI と画像比較
 
-[アプリ管理、ファイル転送、テキスト入力 · MCP / CLI (2.7.0)](AGENT-GUIDE.md#apps-and-files)
+[アプリ管理、ファイル転送、テキスト入力 · MCP / CLI (2.7.1)](AGENT-GUIDE.md#apps-and-files)
 
 アプリを起動したまま、インストール済みの android-copilot またはソース内の ./android-copilot を実行します。コマンドの前に --window を指定すると対象を選べます。省略時は main です。保存には新しいファイル名を使います。
 
@@ -150,7 +165,7 @@ android-copilot find-image --template icon.png --limit 3
 
 ### 権限と動作確認
 
-- `android_copilot_lite` — 読み取り専用の 8 ツールです。次の順で確認し、main を対象端末の window_id に置き換えます。
+- `android_copilot_lite` — 読み取り専用。文字、画像、フォーカス、端末、配信状態を確認 · `mirror_windows` → `window_id`
 - `android_copilot_ocr` — 文字のみ。「何と表示されていますか」と尋ねます。特定の文字を待つには mirror_wait_text を使います。ウィンドウ一覧は取得できません。
 - `android_copilot` — まず mirror_capabilities で current.mode と current.grants を確認します。入力には明示的な許可と「自動テスト」が必要です。録画、シェル、指定した Python スクリプトには個別の一時許可が必要です。
 
@@ -161,7 +176,88 @@ mirror_ocr           {"window_id":"main"}
 mirror_ui_state      {"window_id":"main"}
 ```
 
-### 設定例
+### Full · stdio
+
+診断の MCP パネルで Full の設定をコピーします。ソース版は次のいずれかを選び、絶対パスを変更します。Lite に戻すときは Full の設定を削除します。
+
+**Codex**
+
+```toml
+[mcp_servers.android_copilot]
+command = "/usr/bin/python3"
+args = ["-B","/path/to/Android-Mirror-Copilot/copilot_mcp.py"]
+tool_timeout_sec = 200
+```
+
+**Claude Code**
+
+```json
+{
+  "mcpServers": {
+    "android_copilot": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py"
+      ],
+      "type": "stdio"
+    }
+  }
+}```
+
+**Cursor**
+
+```json
+{
+  "mcpServers": {
+    "android_copilot": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py"
+      ]
+    }
+  }
+}```
+
+
+Save を一度タップして Saved を待ちます。行全体が一意に一致する必要があります。送信と検証の結果は別々に確認します。
+
+`mirror_click_text` · `{"text":"Save","verify_text":"Saved"}` → `sent`, `matched`
+
+### 操作の流れ
+
+```mermaid
+sequenceDiagram
+    participant A as Agent
+    participant M as MCP stdio
+    participant S as Desktop session
+    participant C as scrcpy control socket
+    participant D as Android
+    A->>M: mirror_ocr(window_id)
+    M->>S: Read live frame
+    S-->>A: Local OCR via MCP
+    A->>M: mirror_click_text
+    alt Lite
+        M-->>A: Tool unavailable
+    else Full
+        M->>S: Check session and Automation mode
+        alt Allowed and unique target
+            S->>C: Tap once
+            C->>D: Touch event
+            D-->>S: Video via scrcpy video stream
+            S-->>A: sent and matched via MCP
+        else Blocked
+            S-->>A: No tap
+        end
+    end
+```
+
+### セキュリティとプライバシー
+
+Full は信頼できるクライアントに限定します。録画、Shell、ローカルファイル、Python は個別に一時許可が必要です。ブリッジは 127.0.0.1 のみで待ち受けます。任意の HTTP は Lite 専用です。OCR はローカル処理ですが、画像や文字が外部モデルに渡ることがあります。
+
+### 設定例 · Lite
 
 以下はソースから起動する例です。Python とスクリプトの絶対パスを置き換えてください。配布版ではパネルが生成した値を使います。クライアントごとに形式を一つ選びます。
 

@@ -2,34 +2,49 @@
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-Mirror your Android phone, tablet or TV on your computer. Read on-screen text locally, check focus and run visual tests against live frames. The desktop app works without an AI account. CLI and MCP clients can share the same session.
+Mirror a phone, tablet or TV with scrcpy. Let an agent read text and focus locally, then **tap, swipe, type and verify the result** with your approval. The desktop app, CLI and MCP share one live session. No AI account is required for desktop use.
 
-[Agent · MCP](#connect-an-ai-agent-via-mcp)
+[Agent · MCP](#connect-an-ai-agent-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
 
-![Animated walkthrough · Mirror a device, read text locally and set a visual assertion.](docs/previews/demo.gif)
+![Full MCP simulation showing a text match, a tap and the resulting screen](docs/previews/agent.gif)
 
-*Animated walkthrough · Mirror a device, read text locally and set a visual assertion.*
+*Simulated device · Full MCP reads the screen, taps a unique label and checks the next frame. [Desktop walkthrough](docs/previews/demo.gif)*
 
-## Downloads · [v2.7.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.0)
+## Downloads · [v2.7.1](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.1)
 
 | Package | Launch |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-macOS-universal.dmg) | Copy the app to Applications |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-linux-x64.zip) | `sh Start.sh` |
-| [Universal ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/Mirror-Copilot-for-Android-2.7.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-macOS-universal.dmg) | Copy the app to Applications |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-linux-x64.zip) | `sh Start.sh` |
+| [Universal ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/mirror-copilot-2.7.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · Previous ID [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 2.7.1**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/mirror-copilot-2.7.1.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · Previous ID [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
-Start mirroring in the desktop app. Import the bundle into an MCPB host with Node.js 18+ and try mirror_windows, then mirror_ocr. The eight tools are read-only. No HTTP setup is needed. Existing stdio profiles still work.
+The **MCPB download is read-only**. Start desktop mirroring, import the bundle into a compatible host with Node.js 18+ and try `mirror_windows` then `mirror_ocr`. For control, use **Full stdio** below. Neither stdio profile requires enabling HTTP.
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/SHA256SUMS-2.7.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.0/SBOM-2.7.0.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SHA256SUMS-2.7.1.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SBOM-2.7.1.cdx.json)
 
 The macOS build is ad hoc signed and not notarized. Windows and Linux packages are experimental. Extract ZIP files completely. The universal ZIP requires Python 3.9 or later. Portable editions use Chrome or Edge with H.264 WebCodecs.
 
+## Configuration profiles
+
+| Profile | What the agent can do | First call |
+| --- | --- | --- |
+| Lite · `android_copilot_lite` · `--lite` | Read-only OCR, screenshots, focus, devices and stream health. No input. | `mirror_windows` → `mirror_status` |
+| Full · `android_copilot` | Read and test. Tap, swipe, type and send keys only after approval in Automation mode. | `mirror_capabilities` → check `current.mode` and `current.grants` |
+
+Pass the selected `window_id` on each call. Recheck after reconnecting. [Tool inputs and results](docs/tools.md) · [CLI reference](docs/cli.md) · [Troubleshooting](docs/troubleshooting.md) · [Control flow](#control-flow)
+
 ## Quick start
 
-1. Install Android SDK Platform-Tools. The app can find ADB in an existing Android SDK. Python and scrcpy are bundled in the platform packages.
+| macOS 14.5+ | Windows x64 | Linux x64 |
+| --- | --- | --- |
+| DMG → Applications · ad hoc signed, not notarized | Extract ZIP → `Start.cmd` · experimental | Extract ZIP → `sh Start.sh` · experimental |
+
+Use current Android SDK Platform-Tools (recommended 36.0.0, ADB 1.0.41). The OS packages bundle Python and scrcpy-server. The generic ZIP needs Python 3.9+. Node.js 18+ is for MCPB only.
+
+1. Install Android SDK Platform-Tools. The app can find ADB in an existing Android SDK.
 2. Enable USB debugging on your device, connect it and verify the host fingerprint before allowing access.
 3. Choose a device and click **Start mirroring**. Use **Read text** for OCR or **Visual assertions** to create a test.
 
@@ -140,7 +155,7 @@ A case supports 1–10 steps with 1–8 conditions per step. Timeouts range from
 
 ## CLI and image comparison
 
-[App management, file uploads and text input · MCP / CLI (2.7.0)](AGENT-GUIDE.md#apps-and-files)
+[App management, file uploads and text input · MCP / CLI (2.7.1)](AGENT-GUIDE.md#apps-and-files)
 
 Keep the desktop app running. The CLI reuses its stream. Run the installed android-copilot command or use ./android-copilot from the source directory. Use --window before a command to target a tab. Omit it to use main. Choose new output filenames each time.
 
@@ -177,7 +192,7 @@ Pass the returned operation ID as `after_operation` to `mirror_screenshot`. Use 
 
 ### Permissions and verification
 
-- `android_copilot_lite` — Read-only access to eight tools. Start with the call sequence below. Replace main with the window_id returned for your device.
+- `android_copilot_lite` — Read-only access to the [Lite tools](docs/tools.md). Start with the call sequence below. Replace main with the window_id returned for your device.
 - `android_copilot_ocr` — Text only. Ask “What text is visible?” Use mirror_wait_text to wait for a specific label. Window discovery is unavailable in this profile.
 - `android_copilot` — Call mirror_capabilities first. Check current.mode and current.grants. Input requires explicit approval and Automation. Recording, shell and a selected Python script require separate temporary grants.
 
@@ -188,7 +203,86 @@ mirror_ocr           {"window_id":"main"}
 mirror_ui_state      {"window_id":"main"}
 ```
 
-### Configuration examples
+### Full stdio for agent control
+
+In Diagnostics → AI clients · MCP, select Full and copy the generated config. For source installs, choose **one** example below and replace both absolute paths. Keep existing unrelated servers. Remove Full when switching to Lite.
+
+**Codex**
+
+```toml
+[mcp_servers.android_copilot]
+command = "/usr/bin/python3"
+args = ["-B","/path/to/Android-Mirror-Copilot/copilot_mcp.py"]
+tool_timeout_sec = 200
+```
+
+**Claude Code**
+
+```json
+{
+  "mcpServers": {
+    "android_copilot": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py"
+      ],
+      "type": "stdio"
+    }
+  }
+}```
+
+**Cursor**
+
+```json
+{
+  "mcpServers": {
+    "android_copilot": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py"
+      ]
+    }
+  }
+}```
+
+
+Try “In the selected test window, tap Save once and wait for Saved. If verification fails, report what happened without submitting again.” Use `mirror_click_text` with `{"text":"Save","verify_text":"Saved"}`. Only a unique, confident whole-line match can be tapped. Check `sent` separately from `matched`.
+
+### Control flow
+
+```mermaid
+sequenceDiagram
+    participant A as Agent
+    participant M as MCP stdio
+    participant S as Desktop session
+    participant C as scrcpy control socket
+    participant D as Android
+    A->>M: mirror_ocr(window_id)
+    M->>S: Read live frame
+    S-->>A: Local OCR via MCP
+    A->>M: mirror_click_text
+    alt Lite
+        M-->>A: Tool unavailable
+    else Full
+        M->>S: Check session and Automation mode
+        alt Allowed and unique target
+            S->>C: Tap once
+            C->>D: Touch event
+            D-->>S: Video via scrcpy video stream
+            S-->>A: sent and matched via MCP
+        else Blocked
+            S-->>A: No tap
+        end
+    end
+```
+
+### Security and privacy
+
+Use Lite for inspection and only connect trusted clients. Full can inject input. Recording, Shell, local files and Python scripts require separate temporary grants. Stdio uses a local process. The desktop bridge binds to `127.0.0.1`. Optional agent HTTP exposes Lite only. OCR runs locally. Clients can send results and images to external models. Keep sensitive screens out of sessions.
+
+### Lite configuration examples
 
 The examples below show a source checkout. Replace the Python executable and script path with absolute paths on your machine. For packaged builds, use the generated values. Choose one preset per client.
 

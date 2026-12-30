@@ -41,10 +41,16 @@ copilot_mcp.py
 desktop.py
 device_lease.py
 diagnostics.py
+docs/cli.md
+docs/i18n-glossary.md
+docs/previews/agent.gif
 docs/previews/assertions.webp
 docs/previews/demo.gif
 docs/previews/mirror.webp
 docs/previews/ocr.webp
+docs/release.md
+docs/tools.md
+docs/troubleshooting.md
 frame_bus.py
 lan.py
 link_import.py
@@ -84,6 +90,7 @@ portable/Start.sh
 portable/assets.sha256
 portable/audit.py
 portable/build.py
+portable/docs.py
 portable/resources.py
 portable/runtime.py
 portable/sbom.py
