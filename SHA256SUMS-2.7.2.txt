@@ -1,0 +1,6 @@
+9017fda8859b363fce4812bf65a86c02e1a19ec30a7e8ec89d22d3ac176ca3c1  Mirror-Copilot-for-Android-2.7.2-linux-x64.zip
+f5aab8f92bae08057d467079f2ed3263d294bafa81fa1c7802111d4cb80ddaad  Mirror-Copilot-for-Android-2.7.2-macOS-universal.dmg
+df26d5d4cd9e299910cacf3a6f0473341d27a7479b80e070c62bceda18e26b3d  Mirror-Copilot-for-Android-2.7.2-portable.zip
+77b7f632cbfaffcfbe2dce5ab37d7efdf851baf4e05fe629d10b0c8a2fcd59cd  Mirror-Copilot-for-Android-2.7.2-windows-x64.zip
+123c50b02058413870633530d6db5312d0f662e467c9aef8ae88801b40af5ea5  SBOM-2.7.2.cdx.json
+211dbe9f9abd0e8ef26acc4329b7416c9986752e00b28ad2062be9bef7ce69ac  mirror-copilot-2.7.2.mcpb
