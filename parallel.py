@@ -33,6 +33,13 @@ def checkpoint():
             raise ValueError('任务已超时')
 
 
+def allow_input(app):
+    job = getattr(app,'profile',None)
+    if (job and 'regression' in job.data and job.data['state']=='running'
+            and app.diagnostics.owner['revision']==job.event['owner_revision']):
+        raise ValueError('回归任务运行中，请先停止或等待完成')
+
+
 @contextmanager
 def request(app, params, write=False):
     key = params.get('_task')
@@ -65,6 +72,7 @@ def request(app, params, write=False):
             if not held:
                 raise ValueError('该设备有控制任务正在执行，本次未发送')
             with app.diagnostics.input_lock:
+                allow_input(app)
                 if app.closing or app.python_process is not None:
                     raise ValueError('窗口正在关闭或脚本运行中，本次未发送')
                 session = app.session

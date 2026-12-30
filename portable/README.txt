@@ -1,11 +1,11 @@
-Mirror Copilot for Android 2.7.2
+Mirror Copilot for Android 3.0.0
 
 Extract the entire archive. Launch Start.cmd on Windows, Start.sh on Linux or Start.command on macOS. The generic package requires Python 3.9+. Use Chrome or Edge with H.264 support.
 Install Android SDK Platform-Tools (ADB) separately. Choose a language from the toolbar or setup guide.
 English · 简体中文 · 日本語 · 한국어 · Deutsch · Français · Español
 https://github.com/soloong/Android-Mirror-Copilot
 
-Mirror Copilot for Android 2.7.2 · 便携版
+Mirror Copilot for Android 3.0.0 · 便携版
 
 完整解压后启动。首次启动会提示环境设置，推荐使用 Platform-Tools 36.0.0、Python 3.12.15 和 scrcpy 3.3.1。
 图形环境面板使用 tkinter。保存后重启应用生效，配置在 ~/.android-web-mirror/portable-paths.json，可删除此文件恢复默认。

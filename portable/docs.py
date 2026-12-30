@@ -12,9 +12,20 @@ import agent_access
 import copilot_mcp as cp
 from tool_catalog import VERSION
 
+DOWNLOAD_VERSION = VERSION
+
 OUTPUTS = """capabilities window_id, current.mode, current.grants, read_only, automatic_test_only
 tasks [task_id, name, window_id, elapsed_ms]
 cancel requested
+case_record_start recording, package
+case_record_stop recording, plan
+regression_start run_id, state
+regression_compare comparisons
+runtime pid, cpu_pct, pss_kb, threads, services, recent_events
+profile_start run_id, state
+profile_status state, count, latest, summary, incidents, trace
+profile_stop state, count
+profile_report samples, operations, summary, trace or html
 timeline enabled, captures
 sequence completed, stopped_at, results
 find_color matched, pixels, bounds, first
@@ -130,7 +141,7 @@ def main():
         sys.exit('Expected a single release version in the English README')
     def release(s):
         for old in versions:
-            s=s.replace(old,VERSION)
+            s=s.replace(old,DOWNLOAD_VERSION)
         return s
     english=release(english)
     sync('README.md',english)

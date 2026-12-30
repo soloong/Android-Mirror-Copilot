@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 import localization
-from tool_catalog import VERSION
+from portable.docs import DOWNLOAD_VERSION
 
 
 class Languages(unittest.TestCase):
@@ -51,7 +51,7 @@ class Languages(unittest.TestCase):
             name='README.md' if code=='en' else 'README.'+code+'.md'
             content=(root/name).read_text(encoding='utf-8')
             first=content.split('\n## ')[1]
-            self.assertEqual(len(re.findall(rf'/releases/download/v{re.escape(VERSION)}/[^)]+\.(?:dmg|zip)\)',first)),4)
+            self.assertEqual(len(re.findall(rf'/releases/download/v{re.escape(DOWNLOAD_VERSION)}/[^)]+\.(?:dmg|zip)\)',first)),4)
             previews=['docs/previews/agent.gif']+['docs/previews/'+key+'.webp' for key in ('mirror','assertions','ocr')]
             self.assertEqual(re.findall(r'!\[.*?\]\((docs/previews/[^)]+)\)',content),previews)
             self.assertIn('android-copilot run-case',content)

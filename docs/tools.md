@@ -28,6 +28,8 @@ For grants, destructive actions and file restrictions see [the agent guide](../A
 | `mirror_apk_info` | R | — | `package*`, `refresh`, `window_id`, `task_timeout_ms` | installed, version_code, apk_sha256 |
 | `mirror_cancel` | Client | — | `task_id*` | requested |
 | `mirror_capabilities` | R | — | `window_id`, `task_timeout_ms` | window_id, current.mode, current.grants, read_only, automatic_test_only |
+| `mirror_case_record_start` | W | — | `package*`, `window_id`, `task_timeout_ms` | recording, package |
+| `mirror_case_record_stop` | W | — | `window_id`, `task_timeout_ms` | recording, plan |
 | `mirror_clear_app_data` | W | — | `package*`, `confirm*`, `window_id`, `task_timeout_ms` | ok, exit_code, operation |
 | `mirror_click_text` | W | — | `text*`, `verify_text`, `timeout_ms`, `window_id`, `task_timeout_ms` | sent, matched, operation |
 | `mirror_compare` | R | — | `box`, `tolerance`, `frame_id`, `reference_id`, `include_png`, `window_id`, `task_timeout_ms` | frame_id or changed_pixels, identical, ratio |
@@ -52,14 +54,21 @@ For grants, destructive actions and file restrictions see [the agent guide](../A
 | `mirror_preheat` | R | — | `display_id*`, `window_id`, `task_timeout_ms` | display_id, state |
 | `mirror_press_and_read` | W | — | `box`, `engine`, `min_score`, `text`, `key*`, `timeout_ms`, `settle_ms`, `window_id`, `task_timeout_ms` | sent, operation, lines, attempts |
 | `mirror_press_keys` | W | — | `keys*`, `interval_ms`, `window_id`, `task_timeout_ms` | sent, operations |
+| `mirror_profile_report` | W | — | `run_id*`, `format`, `window_id`, `task_timeout_ms` | samples, operations, summary, trace or html |
+| `mirror_profile_start` | W | — | `package*`, `seconds`, `interval_s`, `trace_seconds`, `archive`, `window_id`, `task_timeout_ms` | run_id, state |
+| `mirror_profile_status` | W | — | `run_id*`, `window_id`, `task_timeout_ms` | state, count, latest, summary, incidents, trace |
+| `mirror_profile_stop` | W | — | `run_id*`, `window_id`, `task_timeout_ms` | state, count |
 | `mirror_push_file` | W | — | `path*`, `destination`, `overwrite`, `confirm*`, `window_id`, `task_timeout_ms` | ok, operation, destination |
 | `mirror_read_log` | R | — | `marker_id*`, `lines`, `window_id`, `task_timeout_ms` | marker_id, output, truncated |
 | `mirror_record_start` | W | — | `window_id`, `task_timeout_ms` | active, frames, path |
 | `mirror_record_status` | R | — | `window_id`, `task_timeout_ms` | active, frames, path |
 | `mirror_record_stop` | W | — | `window_id`, `task_timeout_ms` | active, frames, path |
+| `mirror_regression_compare` | W | — | `baselines*`, `window_id`, `task_timeout_ms` | comparisons |
+| `mirror_regression_start` | W | — | `plan*`, `rounds`, `baseline`, `confirm*`, `archive`, `window_id`, `task_timeout_ms` | run_id, state |
 | `mirror_response` | R | — | `conditions*`, `mode`, `timeout_ms`, `interval_ms`, `after_operation*`, `window_id`, `task_timeout_ms` | matched, operation, operation_to_display_ms |
 | `mirror_run_case` | R | — | `title`, `steps*`, `stop_on_failure`, `window_id`, `task_timeout_ms` | title, passed, failed, skipped, steps |
 | `mirror_run_script` | W | — | `script*`, `interval_ms`, `marker_id`, `window_id`, `task_timeout_ms` | run_id |
+| `mirror_runtime` | W | — | `package*`, `window_id`, `task_timeout_ms` | pid, cpu_pct, pss_kb, threads, services, recent_events |
 | `mirror_screenshot` | R | `window_id` | `after_operation`, `after_screenshot`, `timeout_ms`, `mode`, `box`, `window_id`, `task_timeout_ms` | image + screenshot_id, box, source |
 | `mirror_script_status` | R | — | `run_id*`, `from_step`, `window_id`, `task_timeout_ms` | state, line, next_step |
 | `mirror_send_text` | W | — | `text*`, `method`, `window_id`, `task_timeout_ms` | sent, verified, operation |

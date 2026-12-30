@@ -105,6 +105,27 @@ def main():
         task=sub.add_parser(cmd,help='读取 JSON 文件，断言未通过时退出码为 2')
         task.add_argument('plan',type=Path)
         task.add_argument('-o','--output',type=Path)
+    for command in ('runtime','profile-start'):
+        task=sub.add_parser(command,help='应用性能诊断，需要自动测试和 Shell 授权')
+        task.add_argument('package')
+    task.add_argument('--seconds',type=int)
+    task.add_argument('--interval-s',type=int)
+    task.add_argument('--archive',action='store_true',help='在电脑上保留本地报告')
+    task.add_argument('--trace-seconds',type=int,help='Perfetto 1–15 秒，需要 --archive')
+    for command in ('profile-status','profile-stop','profile-report'):
+        task=sub.add_parser(command)
+        task.add_argument('run_id')
+    task.add_argument('--format',choices=['json','html'])
+    task.add_argument('-o','--output',type=Path)
+    sub.add_parser('case-record-start').add_argument('package')
+    sub.add_parser('case-record-stop').add_argument('-o','--output',type=Path)
+    replay=sub.add_parser('regression-start',help='审查操作用例后回放，失败即停')
+    replay.add_argument('case_file',type=Path)
+    replay.add_argument('--rounds',type=int,default=1)
+    replay.add_argument('--baseline',type=Path)
+    replay.add_argument('--confirm',action='store_true',required=True)
+    replay.add_argument('--archive',action='store_true')
+    sub.add_parser('regression-compare').add_argument('reports',nargs='+',type=Path)
     raw=sub.add_parser('call',help='调用公开工具，例如 call mirror_stream_health')
     raw.add_argument('tool',choices=sorted(set(cp.ROUTES)|{'mirror_capabilities'}))
     raw.add_argument('arguments',default='{}',nargs='?')
@@ -139,7 +160,31 @@ def main():
             data=file.read(82501)
         if len(data)>82500:raise ValueError('模板文件须不超过 82500 字节')
         args['png_base64']=base64.b64encode(data).decode()
+    def load(path):
+        if path.stat().st_size>4*1024*1024:
+            raise ValueError('File exceeds 4 MiB')
+        value=json.loads(path.read_text(encoding='utf-8-sig'))
+        if not isinstance(value,dict):
+            raise ValueError('Expected a JSON object')
+        return value
+    if ns.cmd=='regression-start':
+        args['plan']=load(args.pop('case_file'))
+        if ns.baseline:
+            args['baseline']=load(ns.baseline)['baseline']
+    if ns.cmd=='regression-compare':
+        args={'baselines':[load(f)['baseline'] for f in ns.reports]}
+    if ns.cmd=='case-record-stop' and output and output.exists():
+        raise ValueError('Choose a new output file')
     value,image=invoke(name,args,window,expected)
+    if ns.cmd=='case-record-stop' and output:
+        with output.open('x',encoding='utf-8') as f:
+            json.dump(value['plan'],f,ensure_ascii=False,indent=2)
+    if ns.cmd=='profile-report' and output:
+        content=value['html'] if ns.format=='html' else json.dumps(value,ensure_ascii=False,indent=2)
+        with output.open('x',encoding='utf-8') as f:
+            f.write(content)
+        print(json.dumps({'path':str(output.resolve())},ensure_ascii=False))
+        return
     if image:
         output=output or Path('screen.png' if image['mimeType']=='image/png' else 'screen.jpg')
         data=base64.b64decode(image['data'],validate=True)

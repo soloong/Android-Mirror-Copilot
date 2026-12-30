@@ -268,7 +268,7 @@ def sample(app,session,checks,deadline,version,tree):
     return frame,results
 
 
-def wait_step(app,session,step,version,after=0,tree=None,*,min_capture_ms=0):
+def wait_step(app,session,step,version,after=0,tree=None,*,min_capture_ms=0,guard=None):
     if after and any(c['op']=='ui' for c in step['conditions']):
         raise ValueError('控件树独立采样，不能用于投屏响应耗时')
     start = time.monotonic()
@@ -278,6 +278,7 @@ def wait_step(app,session,step,version,after=0,tree=None,*,min_capture_ms=0):
     last = {}
     while True:
         parallel.checkpoint()
+        if guard: guard()
         if session.closed or app.session is not session or (version[0]>=0 and session.geometry_version>version[0]):
             raise ValueError('投屏或尺寸已变化，请重新运行')
         remaining = deadline-time.monotonic()

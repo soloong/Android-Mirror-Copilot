@@ -10,22 +10,24 @@ Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 ![Dispositivo simulado · Leer, tocar una vez y comprobar el resultado](docs/previews/agent.gif)
 
-*Dispositivo simulado · Leer, tocar una vez y comprobar el resultado · [Demostración de escritorio](docs/previews/demo.gif)*
+*Dispositivo simulado · Leer, tocar una vez y comprobar el resultado*
 
-## Descargas · [v2.7.2](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.2)
+**3.0.0** · Mide una aplicación, captura una traza de Perfetto y exporta informes HTML o JSON. [CLI y MCP completo](docs/cli.md#runtime-profiling) requieren automatización y permiso de Shell. Graba acciones, revisa el caso generado y compara con una referencia. [Regresión](docs/cli.md#regression).
+
+## Descargas · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
 
 | Paquete | Inicio |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-macOS-universal.dmg) | Copiar en Aplicaciones |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-linux-x64.zip) | `sh Start.sh` |
-| [ZIP universal · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-macOS-universal.dmg) | Copiar en Aplicaciones |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-linux-x64.zip) | `sh Start.sh` |
+| [ZIP universal · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.2**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/mirror-copilot-2.7.2.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · ID anterior [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 3.0.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/mirror-copilot-3.0.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · ID anterior [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 El MCPB es de solo lectura. Inicia la duplicación e importa el paquete en un cliente con Node.js 18+. Para controlar el dispositivo usa Full stdio. HTTP es opcional. `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/SHA256SUMS-2.7.2.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/SBOM-2.7.2.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
 
 La versión de macOS tiene firma ad hoc y no está notarizada por Apple. Las versiones para Windows y Linux son experimentales. Descomprime el ZIP completo. El paquete universal requiere Python 3.9 o posterior. Las versiones portátiles usan Chrome o Edge con WebCodecs H.264.
 
@@ -136,7 +138,7 @@ Cada prueba admite de 1 a 10 pasos y de 1 a 8 condiciones por paso. El plazo por
 
 ## CLI y comparación de imágenes
 
-[Gestión de aplicaciones, carga de archivos y entrada de texto · MCP / CLI (2.7.2)](AGENT-GUIDE.md#apps-and-files)
+[Gestión de aplicaciones, carga de archivos y entrada de texto · MCP / CLI (3.0.0)](AGENT-GUIDE.md#apps-and-files)
 
 Mantén la aplicación abierta. Usa android-copilot tras instalarlo o ./android-copilot en la carpeta de código. Anteponle --window al subcomando para elegir una pestaña. La predeterminada es main. Usa nombres de archivo nuevos.
 

@@ -517,6 +517,8 @@ class App:
                 raise ValueError('Python 工作目录必须是已存在的目录')
             self.python_path, self.python_source = path, source
             self.python_workdir = workdir
+        self.capture_case = None
+        self.profile = None
         self.diagnostics = Diagnostics(self)
         self.test_scripts = TestScriptRunner(self)
 
@@ -540,6 +542,8 @@ class App:
 
     def shutdown(self):
         self.closing = True
+        if self.profile:
+            self.profile.stop.set()
         self.cancel_python_script(shutdown=True)
         self.test_scripts.cancel()
         if self.session:
@@ -638,6 +642,7 @@ class App:
                 self.check_device(serial)
                 if self.closing or self.python_process is not None:
                     raise ValueError('服务正在停止或已有 Python 脚本正在运行')
+                parallel.allow_input(self)
                 self.grants.require('python')
                 env = {**os.environ, 'ANDROID_SERIAL': serial, 'WEB_MIRROR_ADB': self.adb,
                        'WEB_MIRROR_SERIAL': serial}
@@ -1032,7 +1037,7 @@ class Handler(BaseHTTPRequestHandler):
             elif request.get('method')=='tools/call' and isinstance(params,dict):
                 app = self.server.app.resolve(params.get('_window','main'))
                 name = params.get('name')
-                write = name in mirror_mcp.WRITES and name!='mirror_stop_script'
+                write = name in mirror_mcp.WRITES and name not in mirror_mcp.PROFILE_QUERIES and name!='mirror_stop_script'
                 with parallel.request(app,params,write):
                     result = dispatch_mcp(app, request)
             else:
@@ -1077,7 +1082,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,(WEB/'tabs.html').read_bytes(),'text/html; charset=utf-8')
         if url.path in ('/','/device-tab'):
             return self.reply(200,(WEB/'index.html').read_bytes(),'text/html; charset=utf-8')
-        if url.path in ('/language.js','/stream.js','/setup.js','/studio.js','/realtime.js','/agents.js','/assertions.js','/vision.js','/observe.js','/app.js',
+        if url.path in ('/language.js','/stream.js','/setup.js','/studio.js','/profile.js','/replay.js','/realtime.js','/agents.js','/assertions.js','/vision.js','/observe.js','/app.js',
                         '/lan.js','/keys.js','/privacy.js','/links.js','/diagnostics.js','/style.css'):
             kind = 'text/css' if url.path.endswith('.css') else 'text/javascript'
             return self.reply(200,(WEB/url.path[1:]).read_bytes(),kind)
@@ -1099,7 +1104,15 @@ class Handler(BaseHTTPRequestHandler):
             if session and not session.closed:
                 with session.frame_lock:
                     case=next(reversed(session.running_cases.values()),session.last_case)
-            self.reply(200, {'grants':app.grants.snapshot(),**app.diagnostics.snapshot(since=query.get('since',[None])[0]), 'occupied':app.occupied_devices(), 'case':case, 'queues':queues, 'window_id':app.window_id, 'python_script': str(app.python_path) if app.python_path else None,
+            profile_id = None
+            profile = app.profile
+            if profile:
+                try:
+                    profile.check()
+                    profile_id = profile.id
+                except PermissionError:
+                    pass
+            self.reply(200, {'profile_id':profile_id,'grants':app.grants.snapshot(),**app.diagnostics.snapshot(since=query.get('since',[None])[0]), 'occupied':app.occupied_devices(), 'case':case, 'queues':queues, 'window_id':app.window_id, 'python_script': str(app.python_path) if app.python_path else None,
                              'python_workdir': str(app.python_workdir) if app.python_workdir else None})
         elif url.path in ('/ocr/setup','/mcp/setup'):
             ocr = dict(enabled=bool(app.ocr_token),command=sys.executable,args=['-B',str(ROOT/'ocr_mcp.py')])
@@ -1457,7 +1470,7 @@ class Handler(BaseHTTPRequestHandler):
                 name = event.get('tool')
                 if not isinstance(name,str) or name not in mirror_mcp.PANEL_TOOLS:
                     raise ValueError('不支持的交互测试操作')
-                with parallel.request(app,{},name in mirror_mcp.WRITES):
+                with parallel.request(app,{},name in mirror_mcp.WRITES - mirror_mcp.PROFILE_QUERIES):
                     response = dispatch_mcp(app, {
                         'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
                         'params': {'name': name, 'arguments': event.get('arguments', {})},
@@ -1550,6 +1563,8 @@ class Handler(BaseHTTPRequestHandler):
                 if (self.path=='/control' and diagnostics.owner['mode']=='test' and event.get('type')!='release-keys' and
                         (app.writer.locked() or (script and script['state']=='running'))):
                     raise ValueError('控制任务执行中，请等待完成或切回用户操作')
+                if self.path=='/control' and event.get('type')!='release-keys':
+                    parallel.allow_input(app)
                 detail = {k: v for k, v in event.items() if k in ('type', 'key', 'action', 'x', 'y', 'width', 'height')}
                 record = diagnostics.begin(event, session.serial, 'stop' if self.path == '/stop' else event.get('type', 'control'), detail)
                 try:

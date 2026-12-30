@@ -10,22 +10,24 @@ Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 ![模擬端末での文字認識、タップ、結果確認](docs/previews/agent.gif)
 
-*模擬端末での文字認識、タップ、結果確認 · [デスクトップのデモ](docs/previews/demo.gif)*
+*模擬端末での文字認識、タップ、結果確認*
 
-## ダウンロード · [v2.7.2](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.2)
+**3.0.0** · アプリの計測、Perfetto の短時間記録、HTML と JSON の出力に対応。[CLI と完全版 MCP](docs/cli.md#runtime-profiling) は自動テストと Shell 権限が必要です。 投影中の操作を記録し、生成した手順を確認して基準と比較できます。[回帰テスト](docs/cli.md#regression)。
+
+## ダウンロード · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
 
 | パッケージ | 起動方法 |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-macOS-universal.dmg) | アプリケーションにコピー |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-linux-x64.zip) | `sh Start.sh` |
-| [汎用 ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-macOS-universal.dmg) | アプリケーションにコピー |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-linux-x64.zip) | `sh Start.sh` |
+| [汎用 ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.2**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/mirror-copilot-2.7.2.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 旧登録名 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 3.0.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/mirror-copilot-3.0.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 旧登録名 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 MCPB は読み取り専用です。ミラーリングを開始し、Node.js 18+ 対応クライアントにインポートします。操作には Full stdio を使います。HTTP は不要です。 `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/SHA256SUMS-2.7.2.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/SBOM-2.7.2.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
 
 macOS 版はアドホック署名済みですが、Apple の公証は受けていません。Windows 版と Linux 版は試験版です。ZIP はすべて展開してください。汎用版には Python 3.9 以上が必要です。ポータブル版では H.264 WebCodecs 対応の Chrome または Edge を使用します。
 
@@ -136,7 +138,7 @@ android-copilot run-case case.json -o report.json
 
 ## CLI と画像比較
 
-[アプリ管理、ファイル転送、テキスト入力 · MCP / CLI (2.7.2)](AGENT-GUIDE.md#apps-and-files)
+[アプリ管理、ファイル転送、テキスト入力 · MCP / CLI (3.0.0)](AGENT-GUIDE.md#apps-and-files)
 
 アプリを起動したまま、インストール済みの android-copilot またはソース内の ./android-copilot を実行します。コマンドの前に --window を指定すると対象を選べます。省略時は main です。保存には新しいファイル名を使います。
 

@@ -195,8 +195,8 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(lane.read.call_count,1)
 
     def test_catalog_complete(self):
-        self.assertEqual(len(cp.TOOLS),57)
-        self.assertEqual(len(set(t['name'] for t in cp.TOOLS)),57)
+        self.assertEqual(len(cp.TOOLS),66)
+        self.assertEqual(len(set(t['name'] for t in cp.TOOLS)),66)
         for t in cp.TOOLS:
             name=t['name']
             if name not in ('mirror_tasks','mirror_cancel','mirror_windows','mirror_capabilities'):
@@ -207,7 +207,11 @@ class WindowTests(unittest.TestCase):
 
     def test_all_control_tools_denied_in_readonly(self):
         self.child.diagnostics.ownership(dict(mode='readonly',client_id='test_B_client',owner_revision=1))
-        inputs=dict(sequence=dict(steps=[dict(key=20)]),click_text=dict(text='确定'),act_and_verify=dict(action='key',key=19),
+        inputs=dict(case_record_start=dict(package='org.example.demo'),case_record_stop={},
+                    regression_start=dict(plan={},confirm=True),regression_compare=dict(baselines=[]),
+                    runtime=dict(package='org.example.demo'),profile_start=dict(package='org.example.demo'),
+                    profile_status=dict(run_id='sample'),profile_report=dict(run_id='sample'),
+                    profile_stop=dict(run_id='sample'),sequence=dict(steps=[dict(key=20)]),click_text=dict(text='确定'),act_and_verify=dict(action='key',key=19),
                     install_apk=dict(path='/demo.apk',confirm=True),push_file=dict(path='/demo.bin',confirm=True),
                     uninstall_apk=dict(package='org.example.demo',confirm=True),
                     clear_app_data=dict(package='org.example.demo',confirm=True),

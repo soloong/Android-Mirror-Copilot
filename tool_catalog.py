@@ -1,7 +1,7 @@
 """Public tool schemas and permission classification."""
 import vision
 
-VERSION = '2.7.2'
+VERSION = '3.0.0'
 PROTOCOL_VERSIONS = ('2025-11-25', '2025-06-18', '2025-03-26')
 PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
 
@@ -33,7 +33,34 @@ NAV = {'type':'integer','enum':[4,19,20,21,22,23,66,82]}
 STEP = {'key':NAV,'condition':{'type':'string','enum':['change','stable','text']},
         'text':{'type':'string','maxLength':200},'timeout_ms':OBSERVE['timeout_ms'],
         'threshold':OBSERVE['threshold']}
+RUN = {'run_id': {'type':'string','pattern':'^[a-f0-9]{16}$'}}
+PROFILE_QUERIES = frozenset(('mirror_profile_stop','mirror_profile_report','mirror_profile_status','mirror_regression_compare'))
+PROFILE_TOOLS = [
+    tool('mirror_case_record_start','自动测试 + Shell。开始收集当前投屏的导航和触控操作，不读取文本。',PACKAGE,('package',)),
+    tool('mirror_case_record_stop','自动测试 + Shell。结束操作录制并生成待审查的 plan，不自动执行。'),
+    tool('mirror_regression_start','自动测试 + Shell。先审查 plan，经用户确认执行和重复次数后传 confirm=true。失败即停，用 profile_status/report 读取结果。',{
+        'plan':{'type':'object','description':'package, title, steps of action=key/tap/swipe, optional delay_ms and expect (visual assertion step)'},
+        'rounds':{'type':'integer','minimum':1,'maximum':1000},
+        'baseline':{'type':'object','description':'Previous report.baseline, same case and device'},
+        'confirm':{'type':'boolean','const':True},'archive':{'type':'boolean','default':False}},('plan','confirm')),
+    tool('mirror_regression_compare','自动测试 + Shell。对比同机型同用例的报告 baseline 字段，首项为参考。',{
+        'baselines':{'type':'array','minItems':2,'maxItems':8,'items':{'type':'object'}}},('baselines',)),
+    tool('mirror_runtime','自动测试 + Shell。读取指定默认进程 CPU、内存、线程、窗口、服务、近期异常和 gfxinfo。', PACKAGE, ('package',)),
+    tool('mirror_profile_start','自动测试 + Shell。后台采样，返回 run_id。授权后才可启用 archive 本地归档，Perfetto 可能包含其他进程名。',{
+        **PACKAGE,
+        'seconds':{'type':'integer','minimum':2,'maximum':120,'default':15},
+        'interval_s':{'type':'integer','minimum':1,'maximum':10,'default':2},
+        'trace_seconds':{'type':'integer','minimum':0,'maximum':15,'default':0},
+        'archive':{'type':'boolean','default':False}},('package',)),
+    tool('mirror_profile_status','自动测试 + Shell。查看当前采集进度、趋势、异常和最新样本。',RUN,('run_id',)),
+    tool('mirror_profile_stop','自动测试 + Shell。停止该窗口指定采集，保留已完成样本。',RUN,('run_id',)),
+    tool('mirror_profile_report','自动测试 + Shell。获取已结束采集的 JSON 或独立 HTML，包含应用包名和性能数据。',{
+        **RUN,'format':{'type':'string','enum':['json','html']}},('run_id',)),
+]
+PROFILE_NAMES = frozenset(item['name'] for item in PROFILE_TOOLS)
+
 TOOLS = [
+    *PROFILE_TOOLS,
     tool('mirror_timeline','只读当前窗口手动开启的变化历史与轨迹。指定 capture_id 取缩略图，不能用于输入坐标。',{
         'capture_id':{'type':'string','maxLength':36},'limit':{'type':'integer','minimum':1,'maximum':24}}),
     tool('mirror_sequence','仅自动测试。逐键验证，失败即停。每步默认等待变化，文字用 condition=text。不要重发已执行的步骤。',{
@@ -162,7 +189,7 @@ WRITES = frozenset(t['name'] for t in TOOLS if not t.get('annotations',{}).get('
 
 
 # Browser access is deliberately narrower than the full MCP tool set.
-PANEL_TOOLS = frozenset(('mirror_sequence', 'mirror_press_keys', 'mirror_ui_state', 'mirror_mark', 'mirror_read_log',
+PANEL_TOOLS = PROFILE_NAMES | frozenset(('mirror_sequence', 'mirror_press_keys', 'mirror_ui_state', 'mirror_mark', 'mirror_read_log',
                          vision.CASE, vision.FOCUS, vision.PAIR, vision.LATENCY, 'mirror_inspect', 'mirror_compare'))
 
 

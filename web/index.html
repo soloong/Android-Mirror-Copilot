@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mirror Copilot for Android</title><link rel="stylesheet" href="/style.css">
 <header><strong>Mirror Copilot for Android</strong><div class="device-actions"><select id="devices" aria-label="选择设备"></select><button id="refresh">刷新设备</button><button id="lan-open" aria-haspopup="dialog">发现设备</button><button id="start">启动投屏</button><button id="stop" disabled>停止</button></div><div class="tool-actions"><button id="toggle-links" aria-expanded="false" aria-controls="deep-links">外链调试</button><button id="open-capabilities" aria-haspopup="dialog">功能速查</button><button id="environment" hidden>环境设置</button><button id="guide-launch">接入与授权</button><select data-language aria-label="界面语言" title="界面语言"></select><button id="help-launch">帮助</button><button id="new-window" hidden title="新建窗口 ⌘T">新建窗口</button></div><div id="control-bar"><span id="status" role="status">未连接</span><span id="control-state">正在确认控制权…</span><button data-owner="user">手动操作</button><button data-owner="test">自动测试</button><button title="观看模式，不发送设备操作" data-owner="readonly">观看模式</button><span id="control-notice" role="status"></span></div><span id="case-now" hidden role="status"></span><div id="live-health" role="status">等待连接状态</div></header>
 <dialog id="guide" aria-labelledby="guide-heading">
-<div class="guide-top"><strong id="guide-heading">Mirror Copilot for Android · 2.7.2</strong><label>语言 <select data-language aria-label="界面语言" title="界面语言"></select></label><button id="guide-done" autofocus>完成</button></div>
+<div class="guide-top"><strong id="guide-heading">Mirror Copilot for Android · 3.0.0</strong><label>语言 <select data-language aria-label="界面语言" title="界面语言"></select></label><button id="guide-done" autofocus>完成</button></div>
 <nav aria-label="帮助"><button data-guide="connect">接入与授权</button><button data-guide="quick">功能速查</button><button data-guide="privacy">隐私政策</button><button data-guide="license">软件许可</button><button data-guide="credits">第三方致谢</button></nav>
 <section id="guide-connect">
 <h2>按需连接工具</h2>
@@ -233,6 +233,38 @@
 <label hidden><input type="checkbox" data-grant="python"> Python · 在电脑上执行指定脚本，仅限自动测试</label>
 <p id="permission-message" role="status"></p></details>
 <button id="open-assertions">可视化断言</button>
+<details id="profile-panel"><summary>运行时诊断与性能追踪</summary>
+<small id="profile-hint">请先投屏，切换到自动测试，并在操作授权中开启 ADB Shell。</small>
+<label>包名<input id="profile-package" spellcheck="false" placeholder="com.android.settings"></label>
+<div class="profile-grid">
+<label>时长（秒）<input id="profile-seconds" type="number" min="2" max="120" value="15"></label>
+<label>间隔（秒）<input id="profile-interval" type="number" min="1" max="10" value="2"></label>
+</div>
+<label>Perfetto (0–15 s)<input id="profile-trace" type="number" min="0" max="15" value="0"></label>
+<label><input type="checkbox" id="profile-archive">本机归档</label>
+<small>Perfetto 会保存系统追踪，可能包含其他进程名。设为 0 关闭。</small>
+<details id="replay-panel"><summary>操作录制与回归</summary>
+<small>只录制投屏导航键和触控。请检查用例、起始页面和重复次数。</small>
+<div class="profile-grid"><button id="capture-begin">录制操作</button><button id="capture-end">生成用例</button></div>
+<label>用例 JSON<textarea id="replay-plan" spellcheck="false" rows="6"></textarea></label>
+<div class="profile-grid"><button id="replay-import">导入用例</button><button id="replay-save">保存用例</button></div>
+<input type="file" hidden id="replay-file" accept=".json">
+<label>重复次数<input type="number" id="replay-rounds" min="1" max="1000" value="1"></label>
+<label>基准报告<input type="file" id="replay-base" accept=".json"></label>
+<button id="replay-clear">清除基准</button>
+<label><input type="checkbox" id="replay-confirm">已核对操作和次数</label>
+<button id="replay-go">执行回归</button>
+<label>对比报告（2–8 份）<input type="file" id="replay-files" multiple accept=".json"></label>
+<button id="replay-compare">对比版本</button>
+<pre id="replay-output" role="status"></pre>
+</details>
+<div class="profile-grid"><button id="profile-now">即时检查</button><button id="profile-start">开始采样</button></div>
+<button id="profile-stop">停止采样</button>
+<p id="profile-message" role="status"></p><div id="profile-stats"></div>
+<small>FPS 包含静止时间，缺失指标显示为横线。</small>
+<pre id="profile-details"></pre>
+<div class="profile-grid"><button id="profile-html">↓ HTML</button><button id="profile-json">↓ JSON</button></div>
+</details>
 <details id="watch-panel"><summary>变化回看与轨迹</summary>
 <small>只保留本窗口最近 24 张变化缩略图。关闭采集或断开即清空。焦点按「视觉分析」高亮色估算。</small>
 <label>最小变化百分比 <input id="watch-percent" type="number" min="0.01" max="100" step="0.01" value="0.4"></label>
@@ -309,7 +341,7 @@
 </details>
 <details id="agent-panel"><summary>AI 客户端 · MCP</summary>
 <div id="agent-options"><label>客户端<select id="agent-client"><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="cursor">Cursor</option><option value="gemini">Gemini CLI</option><option value="vscode">VS Code</option><option value="qwen">Qwen Code</option><option value="opencode">OpenCode</option><option value="json">通用 JSON</option></select></label>
-<label>权限<select id="agent-profile"><option value="lite">精简只读 · 8</option><option value="ocr">仅 OCR · 3</option><option value="full">完整 · 57</option></select></label>
+<label>权限<select id="agent-profile"><option value="lite">精简只读 · 8</option><option value="ocr">仅 OCR · 3</option><option value="full">完整 · 66</option></select></label>
 <small>完整模式仅在自动测试时允许控制。模型服务可能收到识别文字和截图。请先核对客户端。</small>
 <button id="agent-check">连接自检</button></div>
 <button id="agent-copy">复制 stdio 配置</button>
@@ -344,4 +376,4 @@
 <details open><summary>操作记录（显示最近 100 条）</summary><small>记录命令返回，不代表应用已响应；点击坐标与 KeyCode 在详情列。内存最多保留 1500 条，重启清空。</small><button id="diag-export">导出记录 JSON</button><div class="audit-scroll"><table><thead><tr><th>编号</th><th>客户端发送</th><th>服务端接收</th><th>操作</th><th>详情</th><th>结果/耗时</th><th>Logcat标记</th></tr></thead><tbody id="operation-list"></tbody></table></div></details>
 <details><summary>同步标记到 Logcat（默认关闭）</summary><label><input id="diag-sync" type="checkbox">按操作合并写 操作标记</label><small>切换控制权或结束投屏后自动关闭。开启后最多每秒合并写一批。标记包含操作编号和原始操作时间；Logcat 写入时间可能稍后。不持续读取日志。</small><input id="diag-mark-label" aria-label="日志标记内容" maxlength="200" value="人工检查点"><button id="diag-mark">打一次日志标记</button><button id="diag-read-log">读取最近标记日志</button><p id="diag-log-status" role="status"></p><pre id="diag-log-output"></pre></details>
 <details><summary>设备与已安装应用（按需读取）</summary><label>包名 <input id="diag-package" placeholder="选填，读取 APK 时必填" aria-label="诊断目标包名"></label><button id="diag-info">读取设备与版本信息</button><button id="diag-apk">读取 APK 构建信息（渠道 / 时间 / commit）</button><small>深度读取会把已安装 APK 临时拉到电脑解析，可能占用设备传输带宽；不会安装或修改 APK。未知字段不猜测。</small><p id="diag-info-status" role="status"></p><pre id="diag-info-result"></pre></details>
-</section></main><footer id="stats">画面由设备实时编码传输；无需关闭 Android Studio 的 ADB。</footer><script src="/messages.js"></script><script src="/language.js"></script><script src="/observe.js"></script><script src="/stream.js"></script><script src="/app.js"></script><script src="/lan.js"></script><script src="/keys.js"></script><script src="/privacy.js"></script><script src="/links.js"></script><script src="/diagnostics.js"></script><script src="/assertions.js"></script><script src="/agents.js"></script><script src="/vision.js"></script><script src="/studio.js"></script><script src="/realtime.js"></script><script src="/setup.js"></script></html>
+</section></main><footer id="stats">画面由设备实时编码传输；无需关闭 Android Studio 的 ADB。</footer><script src="/messages.js"></script><script src="/language.js"></script><script src="/observe.js"></script><script src="/stream.js"></script><script src="/app.js"></script><script src="/lan.js"></script><script src="/keys.js"></script><script src="/privacy.js"></script><script src="/links.js"></script><script src="/diagnostics.js"></script><script src="/replay.js"></script><script src="/profile.js"></script><script src="/assertions.js"></script><script src="/agents.js"></script><script src="/vision.js"></script><script src="/studio.js"></script><script src="/realtime.js"></script><script src="/setup.js"></script></html>

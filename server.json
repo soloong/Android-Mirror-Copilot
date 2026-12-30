@@ -7,12 +7,12 @@
     "url": "https://github.com/soloong/Android-Mirror-Copilot",
     "source": "github"
   },
-  "version": "2.7.2",
+  "version": "3.0.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/mirror-copilot-2.7.2.mcpb",
-      "fileSha256": "211dbe9f9abd0e8ef26acc4329b7416c9986752e00b28ad2062be9bef7ce69ac",
+      "identifier": "https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/mirror-copilot-3.0.0.mcpb",
+      "fileSha256": "f16a70e6a9a9ca0868e08eb97a51403b711b10d6f46aba04d856cd0ab44eb7bd",
       "transport": {
         "type": "stdio"
       }

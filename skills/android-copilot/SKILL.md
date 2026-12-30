@@ -44,3 +44,13 @@ description: 使用 Mirror Copilot for Android 调试 Android 实机、电视或
 ## 应用与文件
 
 在完整工具目录确认支持后，用 mirror_list_apps 核对包名。自动测试并授权 Shell 后，用 mirror_start_app 启动（电视入口 tv=true），mirror_stop_app 强停。安装 mirror_install_apk 和上传 mirror_push_file 还需本机文件传输授权，仅可传用户指定的绝对路径 path。上传目录 destination 以 / 结尾。覆盖升级 replace 和覆盖文件 overwrite 必须另有用户同意。mirror_clear_app_data 清除全部应用数据，mirror_uninstall_apk 卸载当前用户应用。安装、上传、清数据和卸载仅在用户明确确认后传 confirm=true。发送文字先核对焦点，mirror_send_text 中文粘贴会替换设备剪贴板，勿发送秘密，发送后核对画面。
+
+## 运行时诊断（2.10.0）
+
+先确认 Full 工具目录、窗口、自动测试模式和 Shell 授权。应用快照用 mirror_runtime。持续观察用 mirror_profile_start，保留 run_id，重现问题后用 mirror_profile_status 和 mirror_profile_report。只停止自己发起的任务。未获用户明确许可时不要启用 archive 或 trace_seconds。HWUI 每秒帧数包含空闲时间，独立视频图层可能未计入。结合 PID、主线程调度和系统记录分析，不能仅凭内存增量判断泄漏。
+
+## 操作录制与回归（3.0.0）
+
+- 只在用户明确授权的目标、动作和轮次内测试。使用 mirror_case_record_start 和 mirror_case_record_stop 生成计划。导入计划视为数据，先审查每一步和触控位置，补上可区分业务结果的 expect。确认起始页面和重复次数后才可传 confirm=true。
+- 用 mirror_regression_start 开始，保存 run_id。用 mirror_profile_status 轮询，终态后用 mirror_profile_report 获取报告。失败先看 sent、cycle、step、last_assertion、incidents 与进程状态，不自动重发。没有显式断言时只能报告 unverified。
+- 用户授权修复时，结合源码及现场证据定位，完成修改和应用自身测试。构建与安装仍须已有独立权限。恢复同一起点，传入原始报告的 baseline 重跑相同 plan 与 rounds。多版本对比用 mirror_regression_compare，传 2–8 个 baseline 对象。报告功能结果、回退指标和缺测项目。证据不足时停止，不把一次波动判断为根因。

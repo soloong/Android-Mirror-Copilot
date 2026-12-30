@@ -180,3 +180,14 @@ header button,header select,#guide button{min-height:34px;border-radius:8px;padd
 html:not(:lang(zh)) .diagnostic-open aside div button{white-space:normal;min-width:0;padding:6px 3px;overflow-wrap:anywhere}
 html:not(:lang(zh)) #diagnostics-panel button,html:not(:lang(zh)) #deep-links button{overflow-wrap:anywhere;white-space:normal}
 html:not(:lang(zh)) #deep-links .param-row{grid-template-columns:minmax(42px,1fr) minmax(50px,2fr) auto}
+#profile-panel .profile-grid,#profile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#profile-panel input:not([type=checkbox]){width:100%;box-sizing:border-box}
+#profile-stats div{background:#121c2c;border-radius:8px;padding:8px;color:#b6cae5;font-size:12px}
+#profile-stats strong{color:#8de6d5;display:block;font:600 14px system-ui;overflow-wrap:anywhere}
+#profile-message{color:#b9d7ff;overflow-wrap:anywhere}
+#profile-details{max-height:245px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#profile-details:empty,#profile-message:empty{display:none}
+#profile-panel .profile-grid label{display:block}#profile-panel small{display:block;margin:6px 0}#profile-panel small[hidden]{display:none}
+#replay-panel label{display:block}
+#replay-plan,#replay-output{width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:260px}
+#replay-output:empty{display:none}

@@ -11,3 +11,11 @@ Mirroring and OCR run locally by default. Authorized external clients can receiv
 本机文件传输授权允许完整客户端在有效期内读取本机普通文件并传至设备。仅对可信客户端开启，用后撤销。输入文字可能替换设备剪贴板。操作记录不保存输入内容和本机源路径，客户端历史或终端命令仍可能保留这些信息。
 
 The Local files grant allows full clients to read regular files on this computer and transfer them to the device. Revoke it after use. Text input may replace the device clipboard. Shell history and external clients may retain paths and input text.
+
+性能报告包含包名、组件名、进程与时间信息。本机归档默认关闭。启用后报告保存在 ~/MirrorCopilotReports/。Perfetto 可能记录其他进程和系统活动。请自行清理归档，分享前检查内容。
+
+Performance reports include package, component, process and timing information. Local archiving is off by default. Opt-in archives under ~/MirrorCopilotReports/ may include system-wide Perfetto data. Review before sharing and remove manually.
+
+操作录制从当前投屏窗口的操作记录生成坐标和导航键用例。用例可能包含敏感的操作位置或手动添加的断言文字。回归报告保留用例标题、包名、机型、系统和应用版本、步骤序号、指标及结果。共享前请检查。
+
+Operation capture uses the active window’s input history. Plans can reveal sensitive coordinates or manually added assertion text. Regression reports include case title, package, device model, OS and app versions, step numbers, measurements and results. Review before sharing.

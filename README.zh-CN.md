@@ -10,22 +10,24 @@ Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 ![模拟设备演示 · 本地识别、单次点击与结果回读](docs/previews/agent.gif)
 
-*模拟设备演示 · 本地识别、单次点击与结果回读 · [桌面演示](docs/previews/demo.gif)*
+*模拟设备演示 · 本地识别、单次点击与结果回读*
 
-## 下载安装包 · [v2.7.2](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.2)
+**3.0.0** · 右侧「运行时诊断与性能追踪」支持进程采样、短时 Perfetto 追踪及本机 HTML 和 JSON 报告。[CLI 与完整 MCP](docs/cli.md#runtime-profiling) 也可使用，需要自动测试模式和 Shell 授权。 录制投屏操作，审查自动生成的用例，重复回放并与基准报告对比。[回归用法](docs/cli.md#regression)。
+
+## 下载安装包 · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
 
 | 安装包 | 启动方式 |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-macOS-universal.dmg) | 拖入「应用程序」 |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-linux-x64.zip) | `sh Start.sh` |
-| [通用便携版 · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-macOS-universal.dmg) | 拖入「应用程序」 |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-linux-x64.zip) | `sh Start.sh` |
+| [通用便携版 · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.2**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/mirror-copilot-2.7.2.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 原注册名 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 3.0.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/mirror-copilot-3.0.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 原注册名 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 MCPB 仅提供只读能力。启动投屏后，用支持 Node.js 18+ 的客户端导入。控制设备请使用 Full stdio，无需开启 HTTP。 `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/SHA256SUMS-2.7.2.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/SBOM-2.7.2.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
 
 macOS 版使用本地临时签名，未经 Apple 公证。Windows 和 Linux 版尚处于试用阶段。ZIP 需要完整解压。通用便携版另需 Python 3.9 或以上版本，便携版需使用支持 H.264 WebCodecs 的 Chrome 或 Edge。
 
@@ -442,7 +444,7 @@ OCR 资源未纳入 Git，首次克隆需运行 `python3 ocr-lab/prepare.py`。�
 
 ## 命令行和像素识别
 
-[应用管理、文件上传和文本输入 · MCP / CLI (2.7.2)](AGENT-GUIDE.md#apps-and-files)
+[应用管理、文件上传和文本输入 · MCP / CLI (3.0.0)](AGENT-GUIDE.md#apps-and-files)
 
 应用保持运行。DMG 中的「安装命令行.command」可选安装符号链接到 ~/.local/bin/android-copilot，已有同名文件时保留原文件。若该目录不在 PATH 中请使用完整路径。开发时可用项目根目录的 ./android-copilot。命令输出 JSON，错误写到标准错误，退出码非零。图片默认写入新文件，避免覆盖。
 

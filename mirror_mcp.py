@@ -13,7 +13,7 @@ import time
 import xml.etree.ElementTree as ET
 
 
-from tool_catalog import (tool, VERSION, PROTOCOL_VERSIONS, PNG_SIGNATURE, PACKAGE, COORDS, SHOT_ID, DURATION, REGION, OBSERVE, NAV, STEP, TOOLS, WRITES, PANEL_TOOLS)
+from tool_catalog import (tool, VERSION, PROTOCOL_VERSIONS, PNG_SIGNATURE, PACKAGE, PROFILE_NAMES, PROFILE_QUERIES, COORDS, SHOT_ID, DURATION, REGION, OBSERVE, NAV, STEP, TOOLS, WRITES, PANEL_TOOLS)
 
 
 def text_result(value, error=False):
@@ -158,6 +158,9 @@ def call_tool(app, name, args, browser_event=None):
         return read_ui_state(session, args.get('contains', ''), args.get('source', 'auto'))
     if owner['mode'] != 'test' or not owner['client_id']:
         raise PermissionError('请先在应用中点击「自动测试」')
+    if name in PROFILE_NAMES:
+        import runtime_profile
+        return text_result(runtime_profile.call(app, event, name, args))
     if name == 'mirror_click_text':
         return click_text(app,session,event,args)
     if name == 'mirror_sequence':
@@ -654,7 +657,7 @@ def screenshot(app, session, args):
     return {'content': [image, {'type': 'text', 'text': json.dumps(meta)}]}
 
 
-def gesture(app, session, event, args, swipe):
+def gesture(app, session, event, args, swipe, guard=None):
     duration = args.get('duration_ms', 300 if swipe else 0)
     shot_id = args.get('screenshot_id')
     if 'screenshot_id' in args:
@@ -672,6 +675,7 @@ def gesture(app, session, event, args, swipe):
     with diagnostics.input_lock:
         diagnostics.require_owner(event)
         parallel.checkpoint()
+        if guard: guard()
         if active_session(app) is not session or session.active_touch:
             raise ValueError('投屏已切换或正在触控')
         if shot_id:
@@ -690,6 +694,7 @@ def gesture(app, session, event, args, swipe):
             with diagnostics.input_lock:
                 parallel.checkpoint()
                 diagnostics.require_owner(event)
+                if guard: guard()
                 if active_session(app) is not session or (session.active_touch or {}).get('gesture') != record['id']:
                     raise ValueError('投屏已切换或触控已被中断')
                 if shot_id:
@@ -709,7 +714,7 @@ def gesture(app, session, event, args, swipe):
     return text_result(diagnostics.finish(record, 'sent', '已发送触控操作'))
 
 
-def press_keys(app, session, event, args, source):
+def press_keys(app, session, event, args, source, guard=None):
     keys = args['keys']
     interval = args.get('interval_ms', 100)
     if (not isinstance(keys, list) or not 1 <= len(keys) <= 32
@@ -729,6 +734,7 @@ def press_keys(app, session, event, args, source):
                 diagnostics.require_owner(event)
                 if active_session(app) is not session:
                     raise ValueError('投屏会话已经变化')
+                if guard: guard()
                 record = diagnostics.begin(event, session.serial, 'key', {'source': source, 'key': key, 'action': 'tap'})
                 try:
                     session.key_event({'key': key, 'action': 'tap'})

@@ -37,6 +37,7 @@ bench/speed.py
 bench/studio.py
 bench/tabs.py
 bench/vision_pad.py
+comparison.py
 copilot_mcp.py
 desktop.py
 device_lease.py
@@ -45,7 +46,6 @@ docs/cli.md
 docs/i18n-glossary.md
 docs/previews/agent.gif
 docs/previews/assertions.webp
-docs/previews/demo.gif
 docs/previews/mirror.webp
 docs/previews/ocr.webp
 docs/release.md
@@ -97,11 +97,15 @@ portable/sbom.py
 portable/source-files.txt
 portable/source.py
 portable_env.py
+profile_report.py
 realtime/README.md
 realtime/receiver.html
 realtime/receiver.py
 realtime/requirements.txt
 recording.py
+regression.py
+runtime_metrics.py
+runtime_profile.py
 server.json
 server.py
 skills/android-copilot/SKILL.md
@@ -125,7 +129,9 @@ tests/test_observe.cjs
 tests/test_ocr.py
 tests/test_packets.py
 tests/test_parallel.py
+tests/test_profile.py
 tests/test_recording.py
+tests/test_regression.py
 tests/test_stream.cjs
 tests/test_studio.cjs
 tests/test_vision.cjs
@@ -149,7 +155,9 @@ web/links.js
 web/messages.json
 web/observe.js
 web/privacy.js
+web/profile.js
 web/realtime.js
+web/replay.js
 web/setup.js
 web/stream.js
 web/studio.js

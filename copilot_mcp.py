@@ -14,6 +14,8 @@ from mcp_stdio import NoRedirect, forward
 
 GUIDE = ('Android 实机调试先用 mirror_capabilities 确认设备、控制模式和工具。'
          '多设备先用 mirror_windows 列出窗口，再给每个调用传 window_id，默认 main。'
+         '操作录制用 mirror_case_record_start/stop。确认用例与次数后用 mirror_regression_start，查询 profile_status 和 profile_report。未设置断言不能认定功能通过。'
+         '应用性能用 mirror_runtime 或 mirror_profile_start/status/report，需自动测试和 Shell。未经明确授权不得归档或录制 Perfetto。'
          '并发读取可用 mirror_tasks 查看本客户端任务和 mirror_cancel 请求取消。单设备控制请等待前一操作完成。'
          + desktop.INSTRUCTIONS + desktop.ACTION_GUIDE +
          '按键或触控后截图用 after_operation。截图坐标传 screenshot_id 自动换算。精测用 mode=png。'

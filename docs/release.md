@@ -1,7 +1,8 @@
 Android testing for AI agents via MCP and CLI. Connect to the same live Android session from a desktop app, an agent or a script.
 
-- Select OpenCode or Qwen Code directly in the AI clients panel. Existing configurations still work.
-- See [client setup and verification](https://github.com/soloong/Android-Mirror-Copilot#clients) in seven languages. The desktop panel now shows the correct Full tool count (57).
+- Record navigation and gestures, review the generated plan, and replay up to 1,000 rounds within ten minutes. Compare 2–8 builds and use the result in a supervised agent workflow.
+- Inspect the default process, sample HWUI frame counters and collect optional Perfetto traces. Desktop, Full MCP and CLI share one run per window. Export local HTML charts and JSON measurements. Automation and the Shell grant are required.
+- See [client setup and verification](https://github.com/soloong/Android-Mirror-Copilot#clients) in seven languages. Full now offers 66 tools.
 - The [official MCP Registry](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) distributes the read-only MCPB. Start desktop mirroring first. Lite provides eight read-only tools. Full stdio requires Automation and user authorization for input. Recording, Shell, local files and scripts retain separate grants.
 - [MCP reference](https://github.com/soloong/Android-Mirror-Copilot/blob/main/docs/tools.md) · [CLI examples](https://github.com/soloong/Android-Mirror-Copilot/blob/main/docs/cli.md) · [Simulated demo](https://github.com/soloong/Android-Mirror-Copilot/blob/main/docs/previews/agent.gif)
 

@@ -5,7 +5,7 @@ import shutil
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-WEB='messages.json language.js agents.js app.js assertions.js diagnostics.js index.html keys.js lan.js privacy.js links.js observe.js realtime.js setup.js stream.js studio.js style.css tabs.html vision.js'.split()
+WEB='messages.json language.js agents.js app.js profile.js replay.js assertions.js diagnostics.js index.html keys.js lan.js privacy.js links.js observe.js realtime.js setup.js stream.js studio.js style.css tabs.html vision.js'.split()
 VENDOR='ONNX-LICENSE.txt scrcpy/LICENSE scrcpy/NOTICE scrcpy/manifest.json'.split()
 
 
