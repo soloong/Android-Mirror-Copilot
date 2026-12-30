@@ -12,20 +12,20 @@ Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 *Appareil simulé · Lecture, appui unique et vérification · [Démo du bureau](docs/previews/demo.gif)*
 
-## Téléchargements · [v2.7.1](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.1)
+## Téléchargements · [v2.7.2](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.2)
 
 | Paquet | Lancement |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-macOS-universal.dmg) | Copier dans Applications |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-linux-x64.zip) | `sh Start.sh` |
-| [ZIP universel · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-macOS-universal.dmg) | Copier dans Applications |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-linux-x64.zip) | `sh Start.sh` |
+| [ZIP universel · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.1**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/mirror-copilot-2.7.1.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · Ancien identifiant [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 2.7.2**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/mirror-copilot-2.7.2.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · Ancien identifiant [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 Le MCPB est en lecture seule. Lancez la recopie et importez le fichier dans un client compatible Node.js 18+. Pour piloter l’appareil, utilisez Full stdio. HTTP est facultatif. `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SHA256SUMS-2.7.1.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SBOM-2.7.1.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/SHA256SUMS-2.7.2.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/SBOM-2.7.2.cdx.json)
 
 La version macOS possède une signature ad hoc, sans notarisation Apple. Les versions Windows et Linux sont expérimentales. Décompressez entièrement le ZIP. Le paquet universel nécessite Python 3.9 ou plus. Les versions portables utilisent Chrome ou Edge avec WebCodecs H.264.
 
@@ -136,7 +136,7 @@ Un test contient 1 à 10 étapes de 1 à 8 conditions. Prévoyez 100 à 15 000 m
 
 ## CLI et comparaison d’images
 
-[Gestion des applications, transfert de fichiers et saisie de texte · MCP / CLI (2.7.1)](AGENT-GUIDE.md#apps-and-files)
+[Gestion des applications, transfert de fichiers et saisie de texte · MCP / CLI (2.7.2)](AGENT-GUIDE.md#apps-and-files)
 
 Gardez l’application ouverte. Utilisez android-copilot après installation ou ./android-copilot dans le dossier source. Placez --window avant la commande pour choisir un onglet. La cible par défaut est main. Choisissez de nouveaux noms de fichiers.
 
@@ -178,7 +178,7 @@ Le tableau indique les étapes vérifiées avec des profils isolés, sans appare
 
 Les autres clients MCP avec stdio peuvent lancer la même commande. Avec un accès au terminal, exécutez `android-copilot windows --json` sur la machine qui héberge l’application. La prise en charge des outils dépend du client.
 
-En 2.7.1, utilisez le JSON générique pour Qwen Code et l’exemple ci-dessous pour OpenCode. Les sources proposent les deux préréglages. Remplacez les deux chemins, fusionnez la configuration et rechargez-la. Autorisez uniquement les commandes locales vérifiées.
+Choisissez Qwen Code ou OpenCode dans l’application. Pour une installation depuis les sources, adaptez les deux chemins de l’exemple OpenCode Lite, fusionnez la configuration et rechargez-la. Autorisez uniquement les commandes vérifiées.
 
 **OpenCode · Lite**
 

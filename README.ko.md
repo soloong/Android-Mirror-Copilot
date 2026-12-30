@@ -12,20 +12,20 @@ Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 *모의 기기에서 글자 읽기, 한 번 탭하기, 결과 확인 · [데스크톱 데모](docs/previews/demo.gif)*
 
-## 다운로드 · [v2.7.1](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.1)
+## 다운로드 · [v2.7.2](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v2.7.2)
 
 | 패키지 | 실행 방법 |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-macOS-universal.dmg) | 응용 프로그램 폴더로 복사 |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-linux-x64.zip) | `sh Start.sh` |
-| [범용 ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/Mirror-Copilot-for-Android-2.7.1-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-macOS-universal.dmg) | 응용 프로그램 폴더로 복사 |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-linux-x64.zip) | `sh Start.sh` |
+| [범용 ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/Mirror-Copilot-for-Android-2.7.2-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 2.7.1**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/mirror-copilot-2.7.1.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 이전 등록 이름 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 2.7.2**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/mirror-copilot-2.7.2.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 이전 등록 이름 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 MCPB는 읽기 전용입니다. 미러링을 시작한 후 Node.js 18+ 지원 클라이언트에서 가져오세요. 제어하려면 Full stdio를 사용하세요. HTTP는 필요 없습니다. `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SHA256SUMS-2.7.1.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/SBOM-2.7.1.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/SHA256SUMS-2.7.2.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/SBOM-2.7.2.cdx.json)
 
 macOS 빌드는 임시 서명을 사용하며 Apple 공증을 받지 않았습니다. Windows 및 Linux 버전은 시험용입니다. ZIP 파일의 압축을 모두 푸세요. 범용 버전에는 Python 3.9 이상이 필요합니다. 휴대용 버전은 H.264 WebCodecs를 지원하는 Chrome 또는 Edge를 사용합니다.
 
@@ -136,7 +136,7 @@ android-copilot run-case case.json -o report.json
 
 ## CLI 및 이미지 비교
 
-[앱 관리, 파일 업로드 및 텍스트 입력 · MCP / CLI (2.7.1)](AGENT-GUIDE.md#apps-and-files)
+[앱 관리, 파일 업로드 및 텍스트 입력 · MCP / CLI (2.7.2)](AGENT-GUIDE.md#apps-and-files)
 
 데스크톱 앱을 실행한 상태에서 설치된 android-copilot 또는 소스 폴더의 ./android-copilot을 사용하세요. 명령 앞에 --window로 탭을 선택하세요. 기본값은 main입니다. 출력 파일 이름은 매번 새로 지정합니다.
 
@@ -178,7 +178,7 @@ android-copilot find-image --template icon.png --limit 3
 
 다른 MCP stdio 클라이언트에서도 같은 명령을 실행할 수 있습니다. 터미널 권한이 있는 에이전트는 앱이 실행 중인 컴퓨터에서 `android-copilot windows --json`을 실행하세요. 도구 지원은 클라이언트에 따라 다릅니다.
 
-2.7.1에서는 Qwen Code에 범용 JSON을, OpenCode에 아래 예시를 사용하세요. 소스 버전에서는 두 프리셋을 제공합니다. 두 경로를 바꿔 설정에 병합한 뒤 다시 불러오세요. 확인한 로컬 명령만 승인하세요.
+데스크톱 앱에서 Qwen Code 또는 OpenCode 프리셋을 선택하세요. 소스 설치 시 아래 OpenCode Lite 예시의 두 경로를 바꿔 설정에 병합하고 다시 불러오세요. 확인한 명령만 승인하세요.
 
 **OpenCode · Lite**
 

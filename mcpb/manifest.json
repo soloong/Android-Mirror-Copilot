@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "mirror-copilot",
   "display_name": "Mirror Copilot for Android (read-only)",
-  "version": "2.7.1",
+  "version": "2.7.2",
   "description": "Read Android screens, text and focus through the local Mirror Copilot desktop app. Start desktop mirroring first.",
   "author": {"name": "soloong", "url": "https://github.com/soloong"},
   "license": "MIT",

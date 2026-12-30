@@ -2,20 +2,55 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.soloong/android-mirror-copilot",
   "title": "Mirror Copilot for Android",
-  "description": "Android mirroring and local OCR. Read-only MCPB. Full desktop stdio supports authorized control.",
+  "description": "Android testing for AI agents via MCP and CLI. Read-only MCPB. Authorized control via Full stdio.",
   "repository": {
     "url": "https://github.com/soloong/Android-Mirror-Copilot",
     "source": "github"
   },
-  "version": "2.7.1",
+  "version": "2.7.2",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.1/mirror-copilot-2.7.1.mcpb",
-      "fileSha256": "d638a5fd9fa59485064f0b174278da1069ba6393a4c4d99ff51887ce3485cbcc",
+      "identifier": "https://github.com/soloong/Android-Mirror-Copilot/releases/download/v2.7.2/mirror-copilot-2.7.2.mcpb",
+      "fileSha256": "211dbe9f9abd0e8ef26acc4329b7416c9986752e00b28ad2062be9bef7ce69ac",
       "transport": {
         "type": "stdio"
       }
     }
-  ]
+  ],
+  "websiteUrl": "https://github.com/soloong/Android-Mirror-Copilot#clients",
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "clients": {
+        "liteToolDiscovery": [
+          "Codex",
+          "Cursor CLI"
+        ],
+        "liteConnection": [
+          "Claude Code",
+          "Gemini CLI",
+          "Qwen Code",
+          "OpenCode"
+        ],
+        "configurationImport": [
+          "VS Code"
+        ],
+        "windowQuery": [
+          "MCP Inspector"
+        ]
+      },
+      "profiles": {
+        "mcpb": "Read-only. Requires Node.js 18+ and local desktop mirroring.",
+        "lite": "Read-only stdio",
+        "full": "Desktop stdio. Device input requires user authorization and Automation mode. Sensitive operations require additional grants."
+      },
+      "links": {
+        "setup": "https://github.com/soloong/Android-Mirror-Copilot#clients",
+        "download": "https://github.com/soloong/Android-Mirror-Copilot/releases/latest",
+        "tools": "https://github.com/soloong/Android-Mirror-Copilot/blob/main/docs/tools.md",
+        "cli": "https://github.com/soloong/Android-Mirror-Copilot/blob/main/docs/cli.md",
+        "simulatedDemo": "https://github.com/soloong/Android-Mirror-Copilot/blob/main/docs/previews/agent.gif"
+      }
+    }
+  }
 }
