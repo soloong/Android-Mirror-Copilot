@@ -2,9 +2,11 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-Android スマートフォン、タブレット、テレビの画面をパソコンに表示します。端末上の文字をローカルで読み取り、フォーカスや表示の変化を確認できます。AI アカウントは不要です。CLI と MCP からも同じセッションを利用できます。 Full では、許可したエージェントがタップ、スワイプ、文字入力と結果の確認を行えます。
+**AI エージェント向けの Android 自動テストツール。** スマートフォン、タブレット、テレビの映像を MCP、CLI、デスクトップアプリで共有します。ローカル OCR とフォーカス確認から始め、許可後は Full でタップ、スワイプ、入力と結果の検証ができます。アプリ単体では AI アカウントは不要です。
 
-[Agent · MCP](#mcp-で-ai-エージェントを接続する) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[クライアントを選ぶ](#clients) · [Agent · MCP](#mcp-で-ai-エージェントを接続する) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+
+Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 ![模擬端末での文字認識、タップ、結果確認](docs/previews/agent.gif)
 
@@ -157,6 +159,47 @@ android-copilot find-image --template icon.png --limit 3
 
 ## MCP で AI エージェントを接続する
 
+<a id="clients"></a>
+
+### クライアントを選ぶ
+
+| クライアント | Lite の設定 | macOS での確認範囲 |
+| --- | --- | --- |
+| **Codex** 0.180.0-alpha.5.1 | `~/.codex/config.toml` · `mcp_servers` | 8 ツールを検出 |
+| **Cursor CLI** 2026.12.29-c9d2c23 | `.cursor/mcp.json` · `agent mcp list-tools android_copilot_lite` | 8 ツールを検出 |
+| **Claude Code** 2.1.358 | `.mcp.json` · `mcpServers` · `claude mcp list` | 接続成功 |
+| **Gemini CLI** 0.74.1 | `~/.gemini/settings.json` · `gemini mcp list` | 接続成功 |
+| **Qwen Code** 0.34.0 | `~/.qwen/settings.json` · `qwen mcp list` | 接続成功 |
+| **OpenCode** 1.19.6 | `opencode.json` · `opencode mcp list` | 接続成功 |
+| **VS Code** 1.151.1 | `.vscode/mcp.json` · `servers` · `code --add-mcp` | 設定をインポート |
+| **MCP Inspector** 2.21.0 | `tools/list` → `tools/call` | ウィンドウ取得成功、タップ不可 |
+
+独立した設定で表の各項目を確認しました。実機や有料モデルは使用していません。Inspector は空のセッションで `mirror_windows` を実行でき、Lite に `mirror_tap` はありませんでした。
+
+MCP stdio 対応の他のクライアントでも同じコマンドを起動できます。端末を使える場合はアプリと同じ PC で `android-copilot windows --json` を実行します。ツール対応はクライアントによって異なります。
+
+2.7.1 では Qwen Code に汎用 JSON、OpenCode に下記の例を使います。ソース版では両方のプリセットを選べます。2 つのパスを変更して設定を統合し、再読み込みしてください。確認したローカルコマンドだけを許可します。
+
+**OpenCode · Lite**
+
+```json
+{
+  "mcp": {
+    "android_copilot_lite": {
+      "type": "local",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py",
+        "--lite"
+      ]
+    }
+  }
+}
+```
+
+### MCP · stdio
+
 1. ミラーリングを開始し、デスクトップアプリを開いたままにします。「診断と操作履歴 → AIクライアント・MCP」でクライアントを選び、最初は「限定読み取り専用・8」を使います。
 2. 「接続テスト」でローカルプロセス、ツール一覧、Ping を確認します。「stdioの設定をコピーする」を押し、既存のサーバーを残してクライアントの MCP 設定に新しい項目だけを追加し、再読み込みします。
 3. クライアント側でもツール一覧を確認し、新しい会話で次の指示を試します。「コピーエージェントガイド」からツールの選び方をエージェントの指示に追加できます。
@@ -288,7 +331,7 @@ tool_timeout_sec = 200
 }
 ```
 
-**Gemini CLI / Cursor · JSON**
+**Gemini CLI / Cursor / Qwen Code · JSON**
 
 ```json
 {

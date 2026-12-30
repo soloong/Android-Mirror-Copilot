@@ -1,5 +1,7 @@
 # Mirror Copilot for Android · Agent 接入指南
 
+[客户端配置与验证范围](README.zh-CN.md#clients) · [Client setup and verification](README.md#clients)
+
 在桌面应用的「诊断与操作记录 → AI 客户端」选择客户端和权限，复制配置并合并到原有配置。不要覆盖其他服务。重新加载客户端，确认工具目录和连接状态。请只向可信客户端提供设备读取权限，远程模型可能收到工具返回的内容。
 
 - 精简只读提供 8 个工具。查询窗口用 mirror_windows，查看连接模式用 mirror_status，枚举 ADB 设备用 mirror_devices，视频健康用 mirror_stream_health。

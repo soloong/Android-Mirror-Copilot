@@ -51,7 +51,7 @@ Mirror Copilot for Android 提供 Android 实时投屏、文字识别、录屏�
 
 ## 1.2.0 多客户端接入
 
-在「诊断与操作记录 → AI 客户端 · MCP」选客户端和权限，点击「连接自检」，再复制 stdio 配置并合并到客户端。支持生成 Codex、Claude Code、Gemini CLI、Cursor、VS Code 和通用 JSON 配置。重载后先询问“当前投屏连接正常吗？”。仅 OCR 模式请问“画面上有哪些文字？”。参见 [通用指南](AGENT-GUIDE.md)。
+在「诊断与操作记录 → AI 客户端 · MCP」选客户端和权限，点击「连接自检」，再复制 stdio 配置并合并到客户端。支持生成 Codex、Claude Code、Gemini CLI、Cursor、VS Code、Qwen Code、OpenCode 和通用 JSON 配置。重载后先询问“当前投屏连接正常吗？”。仅 OCR 模式请问“画面上有哪些文字？”。参见 [通用指南](AGENT-GUIDE.md)。
 
 - 精简只读默认提供 8 项工具。仅 OCR 提供 3 项文字工具。完整配置提供的工具以运行时列表为准，仍按窗口和控制模式授权。更换权限时请移除客户端已有的更高权限配置。
 - 在主窗口可临时开启本机 HTTP，只提供精简只读工具。复制的通用 JSON 含独立令牌。关闭或重启后，旧配置失效。请勿分享。具有本机文件或命令权限的客户端仍可独立访问其有权使用的资源。

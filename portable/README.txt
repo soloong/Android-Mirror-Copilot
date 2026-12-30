@@ -13,7 +13,7 @@ Mirror Copilot for Android 2.7.1 · 便携版
 Windows 双击 Start.cmd，macOS 双击 Start.command，Linux 运行 sh Start.sh。
 Windows x64 与 Linux x64 专用包已内置 Python。通用便携包需自行准备 Python 3.9 或更新版本。
 请准备Android Platform-Tools 的 adb、支持 WebCodecs H.264 的 Chrome 或 Edge。
-adb 可放入本目录的 platform-tools 文件夹，也可使用 Android SDK 或 PATH。无需安装 Codex、scrcpy 客户端或下载 OCR 模型。
+adb 可放入本目录的 platform-tools 文件夹，也可使用 Android SDK 或 PATH。无需安装 AI 客户端、scrcpy 客户端或下载 OCR 模型。
 本版使用独立浏览器窗口和 WASM OCR。Windows 与 Linux 尚未实机验证。macOS 推荐原生 DMG。
 
 选择设备后启动投屏，右侧点击「可视化断言」，直接通过主屏快照添加 OCR、控件树和图像条件。

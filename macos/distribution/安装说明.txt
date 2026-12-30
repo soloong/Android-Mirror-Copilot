@@ -11,12 +11,12 @@ Android is a trademark of Google LLC.
 
 适用于 macOS 14.5 或更新版本，支持 Apple 芯片和 Intel。
 内置 Python 3.12，需另备 Android SDK Platform-Tools 中的 adb。
-已内置 scrcpy-server 和中文 OCR 模型。使用投屏和识别功能无需安装 Codex。
+已内置 scrcpy-server 和中文 OCR 模型。使用投屏和识别功能无需安装 AI 客户端。
 
 一、安装
 把 Mirror Copilot for Android 拖到 Applications（应用程序），从应用程序文件夹打开。
 如果没有共享应用程序目录的写入权限，也可以拖到个人文件夹下的 Applications。
-请勿从磁盘映像直接运行，否则推出映像后 Codex 的连接路径会失效。
+请勿从磁盘映像直接运行，否则推出映像后 MCP 的连接路径会失效。
 
 本试用版使用本地签名，未经 Apple 公证。首次打开可能被系统拦截。
 请先确认来源可信，按 macOS 提示处理。如公司限制安装，请联系管理员。
@@ -47,11 +47,11 @@ Android is a trademark of Google LLC.
    如果已有同名服务，更新原配置。保留其他设置。不要复制其他电脑的配置路径。
 3. 使用完整配置时，可把磁盘映像内的 android-copilot 文件夹复制到 ~/.codex/skills/，
    没有 skills 文件夹时先新建。重启 Codex，开始新对话，试试“读一下当前投屏上的文字”。
-4. 多设备使用统一配置，让 Codex 用 mirror_windows 核对设备和窗口。独立只读 OCR 默认读取主窗口。
+4. 多设备使用统一配置，让 Agent 用 mirror_windows 核对设备和窗口。独立只读 OCR 默认读取主窗口。
    从旧版升级时同步替换 Skill 文件夹，并重启 Codex 载入新工具。
-5. 识别在本机执行，调用结果会进入 Codex 对话。请避免展示敏感内容。
-   允许自动化前请确认任务和设备。切到「自动测试」后，Codex 可以发送按键、
-   触控、执行设备 Shell 命令及录屏。完成后请切回「手动操作」或「观看模式」。
+5. 识别在本机执行，调用结果会进入 AI 客户端对话。请避免展示敏感内容。
+   允许自动化前请确认任务和设备。切到「自动测试」后，Agent 可以发送按键、
+   触控。Shell 和录屏还需分别临时授权。完成后请切回「手动操作」或「观看模式」。
 
 四、可选命令行
 点击「接入与授权 → 注册 CLI」或双击「安装命令行.command」，它会在 ~/.local/bin 下创建 android-copilot 符号链接，不更改 shell 配置。
@@ -59,7 +59,7 @@ Android is a trademark of Google LLC.
 该工具复用桌面投屏和权限。卸载时可移除该链接。
 
 五、卸载
-退出应用后将它移到废纸篓。如曾接入 Codex，请移除所添加的服务配置及对应 Skill。
+退出应用后将它移到废纸篓。如曾接入 AI 客户端，请移除所添加的服务配置及对应 Skill。
 已保存的录屏可在影片目录自行管理。
 
 第三方组件

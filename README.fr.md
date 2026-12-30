@@ -2,9 +2,11 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · **Français** · [Español](README.es.md)
 
-Affichez l’écran de votre téléphone, tablette ou téléviseur Android sur votre ordinateur. Lisez le texte localement, vérifiez le focus et testez l’affichage en direct. Aucun compte IA n’est requis. La CLI et MCP peuvent partager la même session. Avec Full, un agent autorisé peut toucher l’écran, balayer, saisir du texte et vérifier le résultat.
+**Automatisez les tests Android avec des agents IA.** MCP, la CLI et l’application partagent le même flux vidéo d’un téléphone, d’une tablette ou d’un téléviseur. Commencez par l’OCR locale et la vérification du focus. Avec votre accord, Full peut toucher l’écran, balayer, saisir du texte et vérifier le résultat. L’application fonctionne sans compte IA.
 
-[Agent · MCP](#connecter-un-agent-ia-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[Choisir un client](#clients) · [Agent · MCP](#connecter-un-agent-ia-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+
+Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 ![Appareil simulé · Lecture, appui unique et vérification](docs/previews/agent.gif)
 
@@ -157,6 +159,47 @@ android-copilot find-image --template icon.png --limit 3
 
 ## Connecter un agent IA via MCP
 
+<a id="clients"></a>
+
+### Choisir un client
+
+| Client | Configuration Lite | Vérification sous macOS |
+| --- | --- | --- |
+| **Codex** 0.180.0-alpha.5.1 | `~/.codex/config.toml` · `mcp_servers` | 8 outils détectés |
+| **Cursor CLI** 2026.12.29-c9d2c23 | `.cursor/mcp.json` · `agent mcp list-tools android_copilot_lite` | 8 outils détectés |
+| **Claude Code** 2.1.358 | `.mcp.json` · `mcpServers` · `claude mcp list` | Connexion réussie |
+| **Gemini CLI** 0.74.1 | `~/.gemini/settings.json` · `gemini mcp list` | Connexion réussie |
+| **Qwen Code** 0.34.0 | `~/.qwen/settings.json` · `qwen mcp list` | Connexion réussie |
+| **OpenCode** 1.19.6 | `opencode.json` · `opencode mcp list` | Connexion réussie |
+| **VS Code** 1.151.1 | `.vscode/mcp.json` · `servers` · `code --add-mcp` | Configuration importée |
+| **MCP Inspector** 2.21.0 | `tools/list` → `tools/call` | Fenêtres lues, appui indisponible |
+
+Le tableau indique les étapes vérifiées avec des profils isolés, sans appareil Android ni modèle payant. Inspector a appelé `mirror_windows` dans une session vide. Lite ne proposait pas `mirror_tap`.
+
+Les autres clients MCP avec stdio peuvent lancer la même commande. Avec un accès au terminal, exécutez `android-copilot windows --json` sur la machine qui héberge l’application. La prise en charge des outils dépend du client.
+
+En 2.7.1, utilisez le JSON générique pour Qwen Code et l’exemple ci-dessous pour OpenCode. Les sources proposent les deux préréglages. Remplacez les deux chemins, fusionnez la configuration et rechargez-la. Autorisez uniquement les commandes locales vérifiées.
+
+**OpenCode · Lite**
+
+```json
+{
+  "mcp": {
+    "android_copilot_lite": {
+      "type": "local",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py",
+        "--lite"
+      ]
+    }
+  }
+}
+```
+
+### MCP · stdio
+
 1. Lancez la recopie et gardez l’application ouverte. Dans « Diagnostic et historique → Clients de l'IA · MCP », choisissez votre client et commencez par « Faible lecture seule · 8 ».
 2. Cliquez sur « Tester la connexion » pour vérifier le processus local, les outils et le ping. Cliquez sur « Copier la configuration stdio ». Ajoutez uniquement la nouvelle entrée à la configuration MCP du client, conservez les autres serveurs et rechargez le client.
 3. Vérifiez les outils dans le client et essayez cette demande dans une nouvelle conversation. Avec « Copier le guide de l'agent », vous pouvez ajouter des conseils de sélection des outils aux instructions de l’agent.
@@ -288,7 +331,7 @@ tool_timeout_sec = 200
 }
 ```
 
-**Gemini CLI / Cursor · JSON**
+**Gemini CLI / Cursor / Qwen Code · JSON**
 
 ```json
 {

@@ -2,9 +2,11 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-컴퓨터에서 Android 휴대전화, 태블릿, TV 화면을 미러링하고 로컬 문자 인식, 포커스 확인 및 시각적 테스트를 실행할 수 있습니다. AI 계정 없이도 사용할 수 있으며 CLI와 MCP가 같은 세션을 공유합니다. Full 모드에서는 승인된 에이전트가 탭, 스와이프, 텍스트 입력 후 결과를 확인할 수 있습니다.
+**AI 에이전트를 위한 Android 테스트 자동화 도구입니다.** MCP, CLI와 데스크톱 앱이 휴대전화, 태블릿, TV의 화면을 공유합니다. 로컬 OCR과 포커스 확인부터 시작하세요. 권한을 부여하면 Full에서 탭, 스와이프, 텍스트 입력 후 결과를 검증할 수 있습니다. 데스크톱 앱만 사용할 때는 AI 계정이 필요 없습니다.
 
-[Agent · MCP](#mcp로-ai-에이전트-연결하기) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[클라이언트 선택](#clients) · [Agent · MCP](#mcp로-ai-에이전트-연결하기) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+
+Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 ![모의 기기에서 글자 읽기, 한 번 탭하기, 결과 확인](docs/previews/agent.gif)
 
@@ -157,6 +159,47 @@ android-copilot find-image --template icon.png --limit 3
 
 ## MCP로 AI 에이전트 연결하기
 
+<a id="clients"></a>
+
+### 클라이언트 선택
+
+| 클라이언트 | Lite 설정 | macOS에서 확인한 범위 |
+| --- | --- | --- |
+| **Codex** 0.180.0-alpha.5.1 | `~/.codex/config.toml` · `mcp_servers` | 도구 8개 발견 |
+| **Cursor CLI** 2026.12.29-c9d2c23 | `.cursor/mcp.json` · `agent mcp list-tools android_copilot_lite` | 도구 8개 발견 |
+| **Claude Code** 2.1.358 | `.mcp.json` · `mcpServers` · `claude mcp list` | 연결 성공 |
+| **Gemini CLI** 0.74.1 | `~/.gemini/settings.json` · `gemini mcp list` | 연결 성공 |
+| **Qwen Code** 0.34.0 | `~/.qwen/settings.json` · `qwen mcp list` | 연결 성공 |
+| **OpenCode** 1.19.6 | `opencode.json` · `opencode mcp list` | 연결 성공 |
+| **VS Code** 1.151.1 | `.vscode/mcp.json` · `servers` · `code --add-mcp` | 설정 가져오기 성공 |
+| **MCP Inspector** 2.21.0 | `tools/list` → `tools/call` | 창 조회 성공, 탭 도구 없음 |
+
+독립된 설정으로 표에 표시된 단계까지 확인했습니다. 실제 기기나 유료 모델은 사용하지 않았습니다. Inspector에서 빈 세션의 `mirror_windows` 호출에 성공했고 Lite에는 `mirror_tap`이 없었습니다.
+
+다른 MCP stdio 클라이언트에서도 같은 명령을 실행할 수 있습니다. 터미널 권한이 있는 에이전트는 앱이 실행 중인 컴퓨터에서 `android-copilot windows --json`을 실행하세요. 도구 지원은 클라이언트에 따라 다릅니다.
+
+2.7.1에서는 Qwen Code에 범용 JSON을, OpenCode에 아래 예시를 사용하세요. 소스 버전에서는 두 프리셋을 제공합니다. 두 경로를 바꿔 설정에 병합한 뒤 다시 불러오세요. 확인한 로컬 명령만 승인하세요.
+
+**OpenCode · Lite**
+
+```json
+{
+  "mcp": {
+    "android_copilot_lite": {
+      "type": "local",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py",
+        "--lite"
+      ]
+    }
+  }
+}
+```
+
+### MCP · stdio
+
 1. 미러링을 시작하고 데스크톱 앱을 계속 실행하세요. ‘진단 및 작업 기록 → AI 클라이언트 · MCP’에서 클라이언트를 선택하고 처음에는 ‘한정된 읽기 전용 · 8’를 사용하세요.
 2. ‘연결 테스트’로 로컬 프로세스, 도구 목록과 Ping을 확인하세요. ‘복사 stdio 설정’를 누른 뒤 기존 서버를 유지하면서 클라이언트의 MCP 설정에 새 항목만 추가하고 다시 로드하세요.
 3. 클라이언트에서도 도구 목록을 확인하고 새 대화에서 다음 요청을 시도하세요. ‘에이전트 가이드 복사’로 도구 선택 방법을 에이전트 지침에 추가할 수 있습니다.
@@ -288,7 +331,7 @@ tool_timeout_sec = 200
 }
 ```
 
-**Gemini CLI / Cursor · JSON**
+**Gemini CLI / Cursor / Qwen Code · JSON**
 
 ```json
 {

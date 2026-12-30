@@ -7,6 +7,7 @@ function agentConfig(client,profile,setup,ocr){
   const name='android_copilot'+(profile==='full'?'':'_'+profile);
   const command=entry.command;
   if(client==='codex')return '[mcp_servers.'+name+']\ncommand = '+JSON.stringify(command)+'\nargs = '+JSON.stringify(args)+'\ntool_timeout_sec = 200\n';
+  if(client==='opencode')return JSON.stringify({mcp:{[name]:{type:'local',command:[command,...args]}}},null,2);
   const server={command,args};
   if(client==='vscode'||client==='claude')server.type='stdio';
   return JSON.stringify({[client==='vscode'?'servers':'mcpServers']:{[name]:server}},null,2);

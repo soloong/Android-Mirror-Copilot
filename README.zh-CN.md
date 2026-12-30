@@ -2,9 +2,11 @@
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-把 Android 手机、平板或电视投到电脑上，让 Agent 通过 MCP 读屏、检查焦点。授权后，Full 模式还支持点击、滑动、输入文字和验证结果。桌面端、CLI 和 MCP 共用一个投屏会话，单独使用桌面端无需模型账号。
+**面向 AI Agent 的 Android 自动化测试工具。** 桌面端、MCP 和 CLI 共享同一路手机、平板或电视投屏。先用本地 OCR 读屏、检查焦点，授权后再用 Full 点击、滑动、输入并验证结果。单独使用桌面端无需模型账号。
 
-[Agent · MCP](#通过-mcp-接入-ai-agent) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[选择接入客户端](#clients) · [Agent · MCP](#通过-mcp-接入-ai-agent) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+
+Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 ![模拟设备演示 · 本地识别、单次点击与结果回读](docs/previews/agent.gif)
 
@@ -120,6 +122,47 @@ Mirror Copilot for Android 提供 Android 实时投屏、文字识别、录屏�
 - lan.py 处理地址校验、ADB 列表、发现与连接验证。server.py 保留会话、窗口仲裁和请求路由。多个窗口同时刷新时共享同一次发现，下一轮刷新重新读取。连接确认返回的设备快照直接供界面选中，避免重复调用 adb devices。
 
 ## 通过 MCP 接入 AI Agent
+
+<a id="clients"></a>
+
+### 选择接入客户端
+
+| 客户端 | Lite 接入方式 | macOS 实测范围 |
+| --- | --- | --- |
+| **Codex** 0.180.0-alpha.5.1 | `~/.codex/config.toml` · `mcp_servers` | 发现 8 个工具 |
+| **Cursor CLI** 2026.12.29-c9d2c23 | `.cursor/mcp.json` · `agent mcp list-tools android_copilot_lite` | 发现 8 个工具 |
+| **Claude Code** 2.1.358 | `.mcp.json` · `mcpServers` · `claude mcp list` | 已连接 |
+| **Gemini CLI** 0.74.1 | `~/.gemini/settings.json` · `gemini mcp list` | 已连接 |
+| **Qwen Code** 0.34.0 | `~/.qwen/settings.json` · `qwen mcp list` | 已连接 |
+| **OpenCode** 1.19.6 | `opencode.json` · `opencode mcp list` | 已连接 |
+| **VS Code** 1.151.1 | `.vscode/mcp.json` · `servers` · `code --add-mcp` | 已导入配置 |
+| **MCP Inspector** 2.21.0 | `tools/list` → `tools/call` | 读取窗口成功，点击工具不可用 |
+
+测试使用隔离配置，没有调用付费模型或连接真机。表中只列出各客户端实际完成的步骤。Inspector 在空会话中成功调用 `mirror_windows`，Lite 未提供 `mirror_tap`。
+
+其他支持 MCP stdio 的客户端也可启动同一命令。有本机终端权限的 Agent 可在桌面端所在电脑运行 `android-copilot windows --json`。能否调用工具取决于客户端，不能只看模型名称。
+
+2.7.1 安装包中，Qwen Code 可选「通用 JSON」，OpenCode 请用下方示例。源码版已为两者增加独立预设。替换两个路径，合并配置后重载客户端，只批准核对过的本机命令。
+
+**OpenCode · Lite**
+
+```json
+{
+  "mcp": {
+    "android_copilot_lite": {
+      "type": "local",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py",
+        "--lite"
+      ]
+    }
+  }
+}
+```
+
+### MCP · stdio
 
 1. 启动投屏并保持桌面应用运行。打开「诊断与操作记录 → AI 客户端 · MCP」，选择客户端，首次建议选「精简只读 · 8」。
 2. 点击「连接自检」，检查本地进程、工具列表和 Ping。通过后点击「复制 stdio 配置」。只将新增条目合并到客户端的 MCP 配置，保留原有服务，再重载客户端。
@@ -252,7 +295,7 @@ tool_timeout_sec = 200
 }
 ```
 
-**Gemini CLI / Cursor · JSON**
+**Gemini CLI / Cursor / Qwen Code · JSON**
 
 ```json
 {
@@ -291,7 +334,7 @@ tool_timeout_sec = 200
 
 ### 连接自检与调用统计
 
-在「诊断与操作记录 → AI 客户端 · MCP」选客户端和权限，点击「连接自检」，再复制 stdio 配置并合并到客户端。支持生成 Codex、Claude Code、Gemini CLI、Cursor、VS Code 和通用 JSON 配置。重载后先询问“当前投屏连接正常吗？”。仅 OCR 模式请问“画面上有哪些文字？”。参见 [通用指南](AGENT-GUIDE.md)。
+在「诊断与操作记录 → AI 客户端 · MCP」选客户端和权限，点击「连接自检」，再复制 stdio 配置并合并到客户端。支持生成 Codex、Claude Code、Gemini CLI、Cursor、VS Code、Qwen Code、OpenCode 和通用 JSON 配置。重载后先询问“当前投屏连接正常吗？”。仅 OCR 模式请问“画面上有哪些文字？”。参见 [通用指南](AGENT-GUIDE.md)。
 
 - 精简只读默认提供 8 项工具。仅 OCR 提供 3 项文字工具。完整配置提供的工具以运行时列表为准，仍按窗口和控制模式授权。更换权限时请移除客户端已有的更高权限配置。
 - 在主窗口可临时开启本机 HTTP，只提供精简只读工具。复制的通用 JSON 含独立令牌。关闭或重启后，旧配置失效。请勿分享。具有本机文件或命令权限的客户端仍可独立访问其有权使用的资源。
@@ -379,7 +422,7 @@ OCR 资源未纳入 Git，首次克隆需运行 `python3 ocr-lab/prepare.py`。�
 
 ## 视觉分析和便携分发
 
-右侧「视觉分析」可测量高亮控件、对照主副屏、运行只读用例并导出 JSON。独立运行无需 Codex。macOS 原生版使用 WebKit，便携版通过 Chrome 或 Edge 运行。用 `python3 portable/build.py` 生成 ZIP，依赖与启动方式见 [便携版说明](portable/README.txt)。
+右侧「视觉分析」可测量高亮控件、对照主副屏、运行只读用例并导出 JSON。独立运行无需 AI 客户端。macOS 原生版使用 WebKit，便携版通过 Chrome 或 Edge 运行。用 `python3 portable/build.py` 生成 ZIP，依赖与启动方式见 [便携版说明](portable/README.txt)。
 
 | 工具 | 判读方法 |
 | --- | --- |
@@ -475,7 +518,7 @@ android-copilot call mirror_stream_health
 - `mirror_wait_text` 在本机按需重复匹配，默认 5 秒，最长 30 秒。超时只代表未及时匹配。
 - macOS 自动模式下整屏使用系统 Vision，默认置信度下限为 0.3。单行、指定 `engine=wasm` 或系统引擎不可用时使用 PP-OCR，默认下限为 0.6。可传 `min_score` 调整。识别结果可能有误，位置不表示焦点。
 
-只读 OCR 使用单独凭据，不提供设备控制、截图或 Shell。识别在本机执行，返回的文字会进入 Codex 会话。停止投屏会中断等待。
+只读 OCR 使用单独凭据，不提供设备控制、截图或 Shell。识别在本机执行，返回的文字会进入所选客户端的会话。停止投屏会中断等待。
 
 ## 短暂菜单与播放控制栏
 

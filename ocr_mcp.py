@@ -140,7 +140,7 @@ def recognize(app, name, args, action=False):
 RECORD_TOOLS = [
     tool('mirror_record_start', '复用 Mirror Copilot for Android 当前投屏录制无声 MP4，不启动额外 scrcpy 窗口。需自动测试模式和当前窗口的录屏授权。'),
     tool('mirror_record_status', '查询当前投屏的录屏状态、已录帧数和本机路径。'),
-    tool('mirror_record_stop', '停止由 Codex 开始的录屏并完成 MP4 文件，返回本机路径。'),
+    tool('mirror_record_stop', '停止由 Agent 开始的录屏并完成 MP4 文件，返回本机路径。'),
 ]
 RECORD_TOOLS[1]['annotations'] = {'readOnlyHint': True}
 RECORD_GUIDE = ('需要录制已授权的 Android 投屏时优先复用现有视频流，避免另起 scrcpy。'

@@ -104,16 +104,16 @@
 <h3>投屏与录制</h3>
 <p>右侧常驻诊断面板，展开「操作记录」可查看按键、触控和命令耗时。macOS 可在「环境设置」中选择 Python 3、ADB 和 scrcpy，自定义路径均可选。选「默认」自动查找 ADB，并优先使用内置 Python 和 scrcpy。选「自己指定」后才需填写该项路径。</p>
 <p>在右侧「操作授权」勾选录屏，点击「开始录屏」后，从下一个关键帧开始录制当前投屏。点击「停止录屏」或停止投屏即可保存无声 MP4，保存到 <code>~/Movies/Mirror Copilot for Android/</code>。</p>
-<p>Codex 录屏请先切到「自动测试」，再单独授权录屏。使用 mirror_record_start、mirror_record_status、mirror_record_stop，切回用户模式时自动结束录屏。只读 OCR 无录屏权限。</p>
+<p>AI Agent 录屏请先切到「自动测试」，再单独授权录屏。使用 mirror_record_start、mirror_record_status、mirror_record_stop，切回用户模式时自动结束录屏。只读 OCR 无录屏权限。</p>
 <h3>识别投屏文字</h3>
 <p>启动投屏后，点右侧「识别文字」读取当前帧。投屏继续播放，拖框可单独识别一行，不会触控设备。「更新画面」抓取最新一帧。</p>
 <p>输入文字筛选结果，悬停查看位置。图标误识别时可勾选「仅显示置信度 ≥ 80%」。复制 JSON 可获得文本、置信度和投屏像素坐标 [x, y, 宽, 高]。</p>
 <section id="ocr-guide" hidden>
-<h3>让 Codex 读取投屏</h3>
+<h3>让 AI Agent 读取投屏</h3>
 <p>截取副屏时，用 <code>mirror_display_screenshot</code> 不带参数列出屏幕，再传入指定的 <code>display_id</code>。连续预览可在 10 秒内复用副屏视频连接。单次物理屏截图可用 <code>transport="adb"</code>。副屏截图仅用于查看，不改变主屏控制目标。</p>
 <p>查看图标或布局时，<code>mirror_screenshot</code> 直接读取投屏帧，默认返回长边不超过 960 像素的预览。可用 <code>box</code> 裁剪局部，或用 <code>mode=detail</code> 查看原尺寸。像素测量用 <code>mode=png</code>。</p>
 <p>用 <code>mirror_map_point</code> 换算截图坐标。点击或滑动可直接传 <code>screenshot_id</code> 和截图坐标。按键后将操作编号传入 <code>after_operation</code>，只取操作完成后收到的帧。要确认应用响应，还需检查目标内容或焦点。</p>
-<p>配置 <code>android_copilot</code> 后，保持此窗口投屏即可。无需打开识别窗口或接管为自动测试。可直接对 Codex 说</p>
+<p>配置 <code>android_copilot</code> 后，保持此窗口投屏即可。无需打开识别窗口或接管为自动测试。可直接对 AI Agent 说</p>
 <ul>
 <li>「列出当前屏幕上的标题和按钮。」<code>mirror_ocr</code></li>
 <li>「找出‘系统设置’的位置。」<code>mirror_find_text</code></li>
@@ -123,7 +123,7 @@
 <p>自动测试下，<code>mirror_click_text</code> 点击唯一完整匹配的文字，verify_text 可指定操作后要看到的文字。重名、低置信度或目标移动时取消。超时后先核对当前画面和操作记录。</p>
 <p>连接异常时用 <code>mirror_diagnose</code> 查看 ADB 状态、连接阶段和最近错误。用 <code>mirror_observe</code> 等待局部画面变化或稳定，精确定位请用原尺寸 PNG。</p>
 <p>自动测试中用 <code>mirror_act_and_verify</code> 按一次导航键或点击一次，等待画面变化、稳定或目标文字。超时先检查 sent 和当前画面，避免重复操作。</p>
-<p>对于短暂菜单，切换到「自动测试」后，可让 Codex 调用 <code>mirror_press_and_read</code>，只按一次方向键、菜单键或确定键，再读取按键后的新画面。指定目标文字后，未匹配时只重试识别。</p>
+<p>对于短暂菜单，切换到「自动测试」后，可让 AI Agent 调用 <code>mirror_press_and_read</code>，只按一次方向键、菜单键或确定键，再读取按键后的新画面。指定目标文字后，未匹配时只重试识别。</p>
 <p>识别在本机按需运行。OCR 工具只读取文字和位置。停止投屏即停止读取。配置入口在「诊断与操作记录 → AI 客户端 · MCP」。</p>
 </section>
 <h3>设备与调试</h3>
@@ -196,7 +196,7 @@
 <textarea id="link-material" rows="5" aria-label="待整理的外链和用例" placeholder="粘贴链接、包名和预期结果，例如打开详情后显示「商品详情」。"></textarea>
 <p role="status" id="link-read"></p>
 <details><summary>预览整理指令</summary><pre id="link-instruction"></pre></details>
-<p>2　复制后粘贴到 Codex 或其他模型。应用不会自动上传资料。</p>
+<p>2　复制后粘贴到 AI 客户端。应用不会自动上传资料。</p>
 <button id="link-prompt">脱敏复制指令和资料</button><small>自动隐藏常见凭据。请先移除个人信息和图片等敏感内容，复制或导出前人工核对。</small>
 <p role="status" id="link-copied"></p>
 <p>3　把模型返回的 JSON 粘到下方，解析后检查每条预期和断言。</p>
@@ -308,8 +308,8 @@
 </details>
 </details>
 <details id="agent-panel"><summary>AI 客户端 · MCP</summary>
-<div id="agent-options"><label>客户端<select id="agent-client"><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="cursor">Cursor</option><option value="gemini">Gemini CLI</option><option value="vscode">VS Code</option><option value="json">通用 JSON</option></select></label>
-<label>权限<select id="agent-profile"><option value="lite">精简只读 · 8</option><option value="ocr">仅 OCR · 3</option><option value="full">完整 · 49</option></select></label>
+<div id="agent-options"><label>客户端<select id="agent-client"><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="cursor">Cursor</option><option value="gemini">Gemini CLI</option><option value="vscode">VS Code</option><option value="qwen">Qwen Code</option><option value="opencode">OpenCode</option><option value="json">通用 JSON</option></select></label>
+<label>权限<select id="agent-profile"><option value="lite">精简只读 · 8</option><option value="ocr">仅 OCR · 3</option><option value="full">完整 · 57</option></select></label>
 <small>完整模式仅在自动测试时允许控制。模型服务可能收到识别文字和截图。请先核对客户端。</small>
 <button id="agent-check">连接自检</button></div>
 <button id="agent-copy">复制 stdio 配置</button>

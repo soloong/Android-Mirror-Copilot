@@ -2,9 +2,11 @@
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-Mirror a phone, tablet or TV with scrcpy. Let an agent read text and focus locally, then **tap, swipe, type and verify the result** with your approval. The desktop app, CLI and MCP share one live session. No AI account is required for desktop use.
+**Android automation and testing for AI agents.** Share one live screen across MCP, CLI and the desktop app. Start with local OCR and focus checks on phones, tablets or TVs. With permission, Full can tap, swipe, type and verify the result. The desktop app works without an AI account.
 
-[Agent · MCP](#connect-an-ai-agent-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[Choose your client](#clients) · [Agent · MCP](#connect-an-ai-agent-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+
+Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 ![Full MCP simulation showing a text match, a tap and the resulting screen](docs/previews/agent.gif)
 
@@ -184,6 +186,47 @@ Pass the returned operation ID as `after_operation` to `mirror_screenshot`. Use 
 
 ## Connect an AI agent via MCP
 
+<a id="clients"></a>
+
+### Choose your client
+
+| Client | Lite setup | Verified on macOS |
+| --- | --- | --- |
+| **Codex** 0.180.0-alpha.5.1 | `~/.codex/config.toml` · `mcp_servers` | 8 tools discovered |
+| **Cursor CLI** 2026.12.29-c9d2c23 | `.cursor/mcp.json` · `agent mcp list-tools android_copilot_lite` | 8 tools discovered |
+| **Claude Code** 2.1.358 | `.mcp.json` · `mcpServers` · `claude mcp list` | Connected |
+| **Gemini CLI** 0.74.1 | `~/.gemini/settings.json` · `gemini mcp list` | Connected |
+| **Qwen Code** 0.34.0 | `~/.qwen/settings.json` · `qwen mcp list` | Connected |
+| **OpenCode** 1.19.6 | `opencode.json` · `opencode mcp list` | Connected |
+| **VS Code** 1.151.1 | `.vscode/mcp.json` · `servers` · `code --add-mcp` | Configuration imported |
+| **MCP Inspector** 2.21.0 | `tools/list` → `tools/call` | Window read, tap unavailable |
+
+These checks used isolated client profiles. They cover the connection or action shown, without a model subscription or a connected device. Inspector called `mirror_windows` on an empty session. Lite exposed no `mirror_tap`.
+
+Other clients can launch the same command over MCP stdio. For agents with terminal access, run `android-copilot windows --json` on the desktop host. A model name alone does not imply tool support.
+
+The 2.7.1 download can use Generic JSON for Qwen Code. For OpenCode, use the example below. Both now have presets in the source build. Replace both paths, merge the entry and reload. Approve only the local command you reviewed.
+
+**OpenCode · Lite**
+
+```json
+{
+  "mcp": {
+    "android_copilot_lite": {
+      "type": "local",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/path/to/Android-Mirror-Copilot/copilot_mcp.py",
+        "--lite"
+      ]
+    }
+  }
+}
+```
+
+### MCP · stdio
+
 1. Start mirroring and leave the desktop app running. Open Diagnostics and history → AI clients · MCP. Choose your client and start with Limited read-only · 8.
 2. Click Test connection. This checks the local process, tool list and ping. Then click Copy stdio config. Merge only the new entry into the client's MCP configuration, keep other servers and reload the client.
 3. Check the tool list in the client itself. Try this prompt in a new conversation. You can also use Copy agent guide to add tool selection guidance to your agent's instructions.
@@ -313,7 +356,7 @@ tool_timeout_sec = 200
 }
 ```
 
-**Gemini CLI / Cursor · JSON**
+**Gemini CLI / Cursor / Qwen Code · JSON**
 
 ```json
 {
