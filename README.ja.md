@@ -4,7 +4,7 @@
 
 **AI エージェント向けの Android 自動テストツール。** スマートフォン、タブレット、テレビの映像を MCP、CLI、デスクトップアプリで共有します。ローカル OCR とフォーカス確認から始め、許可後は Full でタップ、スワイプ、入力と結果の検証ができます。アプリ単体では AI アカウントは不要です。
 
-[クライアントを選ぶ](#clients) · [Agent · MCP](#mcp-で-ai-エージェントを接続する) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[クライアントを選ぶ](#clients) · [Agent · MCP](#mcp-で-ai-エージェントを接続する) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 

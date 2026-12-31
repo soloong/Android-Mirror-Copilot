@@ -4,7 +4,7 @@
 
 **Android automation and testing for AI agents.** Share one live screen across MCP, CLI and the desktop app. Start with local OCR and focus checks on phones, tablets or TVs. With permission, Full can tap, swipe, type and verify the result. The desktop app works without an AI account.
 
-[Choose your client](#clients) · [Agent · MCP](#connect-an-ai-agent-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[Choose your client](#clients) · [Agent · MCP](#connect-an-ai-agent-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 

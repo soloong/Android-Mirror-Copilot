@@ -4,7 +4,7 @@
 
 **Automatiza las pruebas de Android con agentes de IA.** MCP, la CLI y la aplicación de escritorio comparten la pantalla de un teléfono, una tableta o un televisor. Empieza con el OCR local y la comprobación del foco. Con tu autorización, Full permite pulsar, deslizar, escribir y verificar el resultado. La aplicación funciona sin cuenta de IA.
 
-[Elige tu cliente](#clients) · [Agent · MCP](#conectar-un-agente-de-ia-mediante-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[Elige tu cliente](#clients) · [Agent · MCP](#conectar-un-agente-de-ia-mediante-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 

@@ -4,7 +4,7 @@
 
 **Android-Tests mit KI-Agenten automatisieren.** MCP, CLI und Desktop-App teilen sich das Livebild eines Smartphones, Tablets oder Fernsehers. Prüfen Sie zunächst Text und Fokus per lokaler OCR und UI-Analyse. Mit Ihrer Freigabe kann Full tippen, wischen, Text eingeben und das Ergebnis prüfen. Die Desktop-App funktioniert ohne KI-Konto.
 
-[Client auswählen](#clients) · [Agent · MCP](#ki-agenten-über-mcp-verbinden) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[Client auswählen](#clients) · [Agent · MCP](#ki-agenten-über-mcp-verbinden) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 

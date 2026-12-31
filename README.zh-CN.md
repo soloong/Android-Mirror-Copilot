@@ -4,7 +4,7 @@
 
 **面向 AI Agent 的 Android 自动化测试工具。** 桌面端、MCP 和 CLI 共享同一路手机、平板或电视投屏。先用本地 OCR 读屏、检查焦点，授权后再用 Full 点击、滑动、输入并验证结果。单独使用桌面端无需模型账号。
 
-[选择接入客户端](#clients) · [Agent · MCP](#通过-mcp-接入-ai-agent) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[选择接入客户端](#clients) · [Agent · MCP](#通过-mcp-接入-ai-agent) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 

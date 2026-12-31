@@ -4,7 +4,7 @@
 
 **AI 에이전트를 위한 Android 테스트 자동화 도구입니다.** MCP, CLI와 데스크톱 앱이 휴대전화, 태블릿, TV의 화면을 공유합니다. 로컬 OCR과 포커스 확인부터 시작하세요. 권한을 부여하면 Full에서 탭, 스와이프, 텍스트 입력 후 결과를 검증할 수 있습니다. 데스크톱 앱만 사용할 때는 AI 계정이 필요 없습니다.
 
-[클라이언트 선택](#clients) · [Agent · MCP](#mcp로-ai-에이전트-연결하기) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot)
+[클라이언트 선택](#clients) · [Agent · MCP](#mcp로-ai-에이전트-연결하기) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
