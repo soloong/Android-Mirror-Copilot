@@ -14,9 +14,9 @@ Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 **上にスワイプした後、最初のタップが失敗するのはなぜ？** AI エージェントが両方のサンプルで OCR を使って不具合を再現。状態判定にラベルの文字列を使う処理をブール値に変更し、再テストしました。ウォームアップ後の 8 組の比較で、両 OS の回帰テストを並列化すると所要時間の中央値が 3.89 秒から 2.95 秒に **24.1%** 短縮されました。
 
-[▶ English · 60 s](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4) · [▶ 中文 · 60 秒](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/ZH.mp4) · [手順・修正差分・測定値](docs/regression-demo.md)
+[▶ English · 60 s](https://cdn.jsdelivr.net/gh/soloong/Android-Mirror-Copilot@c23fda0/docs/first-tap/EN.mp4) · [▶ 中文 · 60 秒](https://cdn.jsdelivr.net/gh/soloong/Android-Mirror-Copilot@c23fda0/docs/first-tap/ZH.mp4) · [手順・修正差分・測定値](docs/regression-demo.md)
 
-[![上にスワイプしてからタップすると、サンプルが Passed ではなく Ready に戻りました。両 OS で修正前後を比較します。](docs/replay-en.gif)](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4)
+[![上にスワイプしてからタップすると、サンプルが Passed ではなく Ready に戻りました。両 OS で修正前後を比較します。](docs/replay-en.gif)](https://cdn.jsdelivr.net/gh/soloong/Android-Mirror-Copilot@c23fda0/docs/first-tap/EN.mp4)
 
 **3.0.0** · アプリの計測、Perfetto の短時間記録、HTML と JSON の出力に対応。[CLI と完全版 MCP](docs/cli.md#runtime-profiling) は自動テストと Shell 権限が必要です。 投影中の操作を記録し、生成した手順を確認して基準と比較できます。[回帰テスト](docs/cli.md#regression)。
 
