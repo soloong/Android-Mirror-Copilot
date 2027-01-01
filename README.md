@@ -12,9 +12,11 @@ Start mirroring, then try **Read text**. No agent account required. Lite is read
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-**Swipe up, then tap once. The sample returned Ready instead of Passed. Watch both platforms before and after the fix.** [↗ Real test frames](docs/regression-demo.md)
+**Why did the first tap fail after a swipe?** The agent checks both sample apps with OCR, isolates a label used as state and verifies the boolean fix. Across eight warm pairs, running Android and iOS in parallel cut median regression time by **24.1%** (3.89 s → 2.95 s).
 
-![Swipe up, then tap once. The sample returned Ready instead of Passed. Watch both platforms before and after the fix.](docs/replay-en.gif)
+[▶ English · 60 s](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4) · [▶ 中文 · 60 秒](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/ZH.mp4) · [Case, patch and timings](docs/regression-demo.md)
+
+[![Swipe up, then tap once. The sample returned Ready instead of Passed. Watch both platforms before and after the fix.](docs/replay-en.gif)](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4)
 
 **3.0.0** · Inspect a running app, capture a short Perfetto trace and export local HTML or JSON reports. [CLI and Full MCP](docs/cli.md#runtime-profiling) require Automation and the Shell grant. Record mirrored actions, review the generated case and replay it against a baseline. [Regression guide](docs/cli.md#regression).
 

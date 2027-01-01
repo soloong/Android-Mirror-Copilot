@@ -12,9 +12,11 @@ Démarrez la recopie de l’écran et testez la reconnaissance de texte sans com
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-**Après un balayage vers le haut et un appui, l’exemple affichait Ready au lieu de Passed. Comparez les deux plateformes avant et après correction.** [↗ Reproduire le test](docs/regression-demo.md)
+**Pourquoi le premier appui échoue-t-il après un balayage ?** L’agent reproduit le défaut par OCR dans les deux exemples, remplace le libellé par un booléen pour suivre l’état et vérifie le correctif. Sur huit paires après préchauffage, l’exécution en parallèle réduit la durée médiane des tests de régression de 3,89 à 2,95 s (**−24,1 %**).
 
-![Après un balayage vers le haut et un appui, l’exemple affichait Ready au lieu de Passed. Comparez les deux plateformes avant et après correction.](docs/replay-en.gif)
+[▶ English · 60 s](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4) · [▶ 中文 · 60 秒](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/ZH.mp4) · [Étude de cas, correctif et mesures](docs/regression-demo.md)
+
+[![Après un balayage vers le haut et un appui, l’exemple affichait Ready au lieu de Passed. Comparez les deux plateformes avant et après correction.](docs/replay-en.gif)](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4)
 
 **3.0.0** · Mesurez une application, capturez une trace Perfetto et exportez un rapport HTML ou JSON. [CLI et MCP complet](docs/cli.md#runtime-profiling) nécessitent le mode automatique et l’autorisation Shell. Enregistrez les actions, vérifiez le scénario et comparez les résultats à la référence. [Régression](docs/cli.md#regression).
 

@@ -12,9 +12,11 @@ Starten Sie die Spiegelung und testen Sie die Texterkennung ohne KI-Konto. Lite 
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-**Nach dem Wischen und Tippen zeigte die Test-App Ready statt Passed. Vergleichen Sie beide Plattformen vor und nach der Korrektur.** [↗ Testablauf](docs/regression-demo.md)
+**Warum scheitert der erste Tipp nach dem Wischen?** Der KI-Agent reproduziert den Fehler in beiden Beispiel-Apps per OCR, ersetzt den Text als Zustandsquelle durch einen booleschen Wert und prüft die Korrektur. In acht Messpaaren nach dem Aufwärmen sank die mediane Dauer des Regressionstests durch parallele Ausführung von 3,89 auf 2,95 s (**−24,1 %**).
 
-![Nach dem Wischen und Tippen zeigte die Test-App Ready statt Passed. Vergleichen Sie beide Plattformen vor und nach der Korrektur.](docs/replay-en.gif)
+[▶ English · 60 s](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4) · [▶ 中文 · 60 秒](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/ZH.mp4) · [Fallstudie, Patch und Messwerte](docs/regression-demo.md)
+
+[![Nach dem Wischen und Tippen zeigte die Test-App Ready statt Passed. Vergleichen Sie beide Plattformen vor und nach der Korrektur.](docs/replay-en.gif)](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4)
 
 **3.0.0** · App messen, Perfetto kurz aufzeichnen und HTML oder JSON exportieren. [CLI und Full MCP](docs/cli.md#runtime-profiling) benötigen Automatisierung und Shell-Zugriff. Aktionen aufzeichnen, Testfall prüfen und mit der Referenz vergleichen. [Regression](docs/cli.md#regression).
 

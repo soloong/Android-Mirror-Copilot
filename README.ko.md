@@ -12,9 +12,11 @@
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-**위로 쓸어 올린 후 한 번 탭하면 예제 앱이 Passed 대신 Ready로 돌아갔습니다. 두 플랫폼에서 수정 전후를 비교하세요.** [↗ 재현 방법](docs/regression-demo.md)
+**위로 스와이프한 뒤 첫 탭이 실패한 이유는?** AI 에이전트가 두 예제 앱에서 OCR로 오류를 재현하고, 화면 문구 대신 불리언으로 상태를 관리하도록 수정한 뒤 다시 검증했습니다. 워밍업 후 8쌍을 비교한 결과, 두 플랫폼의 회귀 테스트를 병렬로 실행하자 소요 시간 중앙값이 3.89초에서 2.95초로 **24.1%** 줄었습니다.
 
-![위로 쓸어 올린 후 한 번 탭하면 예제 앱이 Passed 대신 Ready로 돌아갔습니다. 두 플랫폼에서 수정 전후를 비교하세요.](docs/replay-en.gif)
+[▶ English · 60 s](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4) · [▶ 中文 · 60 秒](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/ZH.mp4) · [사례, 코드 변경 및 측정값](docs/regression-demo.md)
+
+[![위로 쓸어 올린 후 한 번 탭하면 예제 앱이 Passed 대신 Ready로 돌아갔습니다. 두 플랫폼에서 수정 전후를 비교하세요.](docs/replay-en.gif)](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4)
 
 **3.0.0** · 앱 성능 측정, Perfetto 추적, HTML 및 JSON 보고서를 지원합니다. [CLI 및 전체 MCP](docs/cli.md#runtime-profiling)는 자동 테스트와 Shell 권한이 필요합니다. 작업을 기록하고 생성된 사례를 검토한 뒤 기준과 비교합니다. [회귀 테스트](docs/cli.md#regression).
 

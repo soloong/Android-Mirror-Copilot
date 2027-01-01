@@ -12,9 +12,11 @@ Inicia la duplicación y prueba el reconocimiento de texto sin una cuenta de IA.
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-**Tras deslizar hacia arriba y tocar una vez, el ejemplo mostró Ready en vez de Passed. Compara ambas plataformas antes y después de la corrección.** [↗ Reproducir la prueba](docs/regression-demo.md)
+**¿Por qué falla el primer toque después de deslizar hacia arriba?** El agente reproduce el fallo con OCR en ambas aplicaciones de ejemplo, separa el estado del texto mediante un booleano y verifica la corrección. En ocho pares de pruebas tras el calentamiento, la ejecución en paralelo redujo la mediana del tiempo de regresión de 3,89 a 2,95 s (**−24,1 %**).
 
-![Tras deslizar hacia arriba y tocar una vez, el ejemplo mostró Ready en vez de Passed. Compara ambas plataformas antes y después de la corrección.](docs/replay-en.gif)
+[▶ English · 60 s](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4) · [▶ 中文 · 60 秒](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/ZH.mp4) · [Caso, parche y mediciones](docs/regression-demo.md)
+
+[![Tras deslizar hacia arriba y tocar una vez, el ejemplo mostró Ready en vez de Passed. Compara ambas plataformas antes y después de la corrección.](docs/replay-en.gif)](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4)
 
 **3.0.0** · Mide una aplicación, captura una traza de Perfetto y exporta informes HTML o JSON. [CLI y MCP completo](docs/cli.md#runtime-profiling) requieren automatización y permiso de Shell. Graba acciones, revisa el caso generado y compara con una referencia. [Regresión](docs/cli.md#regression).
 

@@ -12,9 +12,11 @@
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-**先上滑，再点击一次。示例页应该显示 Passed，却回到了 Ready。看两端修复前后的实测帧。** [↗ 查看复现步骤](docs/regression-demo.md)
+**为什么上滑后第一次点击会失败？** AI Agent 用 OCR 复现双端示例的故障，对照发现按钮误把文案当成状态，改用布尔值后自动回归。预热后做了 8 组配对测试，双端从串行改为并行，回归耗时中位数从 3.89 秒降到 2.95 秒，缩短 **24.1%**。
 
-![先上滑，再点击一次。示例页应该显示 Passed，却回到了 Ready。看两端修复前后的实测帧。](docs/replay-zh.gif)
+[▶ 中文 · 60 秒](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/ZH.mp4) · [▶ English · 60 s](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/EN.mp4) · [案例、补丁与实测记录](docs/regression-demo.md)
+
+[![先上滑，再点击一次。示例页应该显示 Passed，却回到了 Ready。看两端修复前后的实测帧。](docs/replay-zh.gif)](https://raw.githubusercontent.com/soloong/Android-Mirror-Copilot/main/docs/first-tap/ZH.mp4)
 
 **3.0.0** · 右侧「运行时诊断与性能追踪」支持进程采样、短时 Perfetto 追踪及本机 HTML 和 JSON 报告。[CLI 与完整 MCP](docs/cli.md#runtime-profiling) 也可使用，需要自动测试模式和 Shell 授权。 录制投屏操作，审查自动生成的用例，重复回放并与基准报告对比。[回归用法](docs/cli.md#regression)。
 
