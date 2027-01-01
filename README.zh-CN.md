@@ -4,7 +4,7 @@
 
 **点击发送成功，界面真的变了吗？** 把手机、平板或电视投到电脑上。你手动操作，AI Agent 或命令行从同一画面读取文字，检查界面是否符合预期。
 
-先启动投屏，点击「识别文字」即可体验，无需 AI 账号。
+先启动投屏，点击「识别文字」即可体验，无需 AI 账号。Lite 只读，Full 需要开启自动测试才能发送操作。
 
 **[下载](#get-app)** · [选择接入客户端](#clients) · [Agent · MCP](#通过-mcp-接入-ai-agent) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 

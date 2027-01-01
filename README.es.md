@@ -4,7 +4,7 @@
 
 **¿Cambió la pantalla tras el toque?** Duplica la pantalla de un teléfono, tableta o televisor. Usa la CLI o un agente de IA para verificar el resultado de tus acciones manuales con OCR local.
 
-Inicia la duplicación y prueba el reconocimiento de texto sin una cuenta de IA.
+Inicia la duplicación y prueba el reconocimiento de texto sin una cuenta de IA. Lite es de solo lectura. Full requiere el modo de automatización para enviar acciones.
 
 **[Descargar](#get-app)** · [Elige tu cliente](#clients) · [Agent · MCP](#conectar-un-agente-de-ia-mediante-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 

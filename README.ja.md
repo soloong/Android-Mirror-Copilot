@@ -4,7 +4,7 @@
 
 **タップ後、画面は変わりましたか？** スマートフォン、タブレット、テレビの画面を共有し、手動操作の結果を CLI や AI エージェントからローカル OCR で確認できます。
 
-ミラーリングを開始し、文字認識を試してください。AI アカウントは不要です。
+ミラーリングを開始し、文字認識を試してください。AI アカウントは不要です。Lite は読み取り専用です。Full で入力するには自動テストを有効にします。
 
 **[ダウンロード](#get-app)** · [クライアントを選ぶ](#clients) · [Agent · MCP](#mcp-で-ai-エージェントを接続する) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 

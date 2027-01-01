@@ -4,7 +4,7 @@
 
 **Did the tap actually work?** Mirror an Android phone, tablet or TV. Read the same screen from your desktop, CLI or AI agent. Start in Manual and check the result with local OCR.
 
-Start mirroring, then try **Read text**. No agent account required.
+Start mirroring, then try **Read text**. No agent account required. Lite is read-only. Full requires Automation for input.
 
 **[Download](#get-app)** · [Choose your client](#clients) · [Agent · MCP](#connect-an-ai-agent-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 

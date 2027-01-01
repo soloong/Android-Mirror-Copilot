@@ -4,7 +4,7 @@
 
 **탭한 뒤 화면이 실제로 바뀌었나요?** 휴대전화, 태블릿 또는 TV 화면을 미러링하세요. 직접 조작하면서 CLI나 AI 에이전트로 같은 화면의 텍스트를 확인할 수 있습니다.
 
-미러링을 시작하고 텍스트 인식을 실행하세요. AI 계정이 필요하지 않습니다.
+미러링을 시작하고 텍스트 인식을 실행하세요. AI 계정이 필요하지 않습니다. Lite는 읽기 전용입니다. Full에서 입력하려면 자동 테스트 모드를 켜세요.
 
 **[다운로드](#get-app)** · [클라이언트 선택](#clients) · [Agent · MCP](#mcp로-ai-에이전트-연결하기) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 

@@ -4,7 +4,7 @@
 
 **Hat der Tipp die Ansicht geändert?** Spiegeln Sie ein Smartphone, Tablet oder einen Fernseher. Prüfen Sie nach einer manuellen Eingabe den Bildschirm per lokaler OCR mit der CLI oder einem KI-Agenten.
 
-Starten Sie die Spiegelung und testen Sie die Texterkennung ohne KI-Konto.
+Starten Sie die Spiegelung und testen Sie die Texterkennung ohne KI-Konto. Lite bietet Lesezugriff. Full benötigt für Eingaben den Automatisierungsmodus.
 
 **[Download](#get-app)** · [Client auswählen](#clients) · [Agent · MCP](#ki-agenten-über-mcp-verbinden) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 

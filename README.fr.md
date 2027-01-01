@@ -4,7 +4,7 @@
 
 **Le toucher a-t-il changé l’écran ?** Affichez votre téléphone, tablette ou téléviseur sur le bureau. Après une action manuelle, vérifiez les textes par OCR local avec la CLI ou un agent IA.
 
-Démarrez la recopie de l’écran et testez la reconnaissance de texte sans compte IA.
+Démarrez la recopie de l’écran et testez la reconnaissance de texte sans compte IA. Lite est en lecture seule. Full nécessite le mode Automatisation pour agir.
 
 **[Télécharger](#get-app)** · [Choisir un client](#clients) · [Agent · MCP](#connecter-un-agent-ia-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
