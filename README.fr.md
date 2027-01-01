@@ -1,5 +1,7 @@
 # Mirror Copilot for Android
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/soloong-android-mirror-copilot-tmcw78?v=3e10be136c21ace673defc94b83ab3d8)](https://m8ven.ai/mcp/soloong-android-mirror-copilot-tmcw78?s=readme) · [Lite MCP JSON](mcpb/catalog.json) · [Full MCP JSON](docs/tools.json)
+
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · **Français** · [Español](README.es.md)
 
 **Le toucher a-t-il changé l’écran ?** Affichez votre téléphone, tablette ou téléviseur sur le bureau. Après une action manuelle, vérifiez les textes par OCR local avec la CLI ou un agent IA.

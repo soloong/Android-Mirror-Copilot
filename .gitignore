@@ -38,3 +38,5 @@ local/
 !web/messages.json
 !server.json
 !mcpb/manifest.json
+!mcpb/catalog.json
+!docs/tools.json

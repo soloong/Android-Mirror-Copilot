@@ -20,6 +20,7 @@ jobs:
       - name: Check tracked files and source archive
         run: |
           git -c core.quotepath=false ls-files | LC_ALL=C sort | diff -u portable/source-files.txt -
+          python3 -B mcpb/discover.py
           python3 -B mcpb/build.py --check
           python3 -B portable/docs.py
           python3 -B portable/source.py

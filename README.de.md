@@ -1,5 +1,7 @@
 # Mirror Copilot for Android
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/soloong-android-mirror-copilot-tmcw78?v=3e10be136c21ace673defc94b83ab3d8)](https://m8ven.ai/mcp/soloong-android-mirror-copilot-tmcw78?s=readme) · [Lite MCP JSON](mcpb/catalog.json) · [Full MCP JSON](docs/tools.json)
+
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Deutsch** · [Français](README.fr.md) · [Español](README.es.md)
 
 **Hat der Tipp die Ansicht geändert?** Spiegeln Sie ein Smartphone, Tablet oder einen Fernseher. Prüfen Sie nach einer manuellen Eingabe den Bildschirm per lokaler OCR mit der CLI oder einem KI-Agenten.

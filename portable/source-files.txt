@@ -56,6 +56,7 @@ docs/regression-demo.md
 docs/release.md
 docs/replay-en.gif
 docs/replay-zh.gif
+docs/tools.json
 docs/tools.md
 docs/troubleshooting.md
 frame_bus.py
@@ -78,6 +79,8 @@ macos/main.swift
 macos/package.sh
 mcp_stdio.py
 mcpb/build.py
+mcpb/catalog.json
+mcpb/discover.py
 mcpb/index.cjs
 mcpb/manifest.json
 mirror_mcp.py

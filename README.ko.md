@@ -1,5 +1,7 @@
 # Mirror Copilot for Android
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/soloong-android-mirror-copilot-tmcw78?v=3e10be136c21ace673defc94b83ab3d8)](https://m8ven.ai/mcp/soloong-android-mirror-copilot-tmcw78?s=readme) · [Lite MCP JSON](mcpb/catalog.json) · [Full MCP JSON](docs/tools.json)
+
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
 **탭한 뒤 화면이 실제로 바뀌었나요?** 휴대전화, 태블릿 또는 TV 화면을 미러링하세요. 직접 조작하면서 CLI나 AI 에이전트로 같은 화면의 텍스트를 확인할 수 있습니다.

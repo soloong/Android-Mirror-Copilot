@@ -30,6 +30,8 @@ class BundleTest(unittest.TestCase):
             tools=replies[1]['result']['tools']
             self.assertEqual({t['name']:t['inputSchema'] for t in tools},SCHEMAS)
             self.assertEqual(len(tools),8)
+            catalog = Path(__file__).resolve().parents[1] / "mcpb/catalog.json"
+            self.assertEqual(tools, json.loads(catalog.read_text(encoding="utf-8"))["tools"])
             self.assertTrue(all(t['annotations']['readOnlyHint'] for t in tools))
             self.assertEqual(replies[2]['result'],{})
             self.assertEqual([r['error']['code'] for r in replies[3:]],[-32602]*5+[-32000])

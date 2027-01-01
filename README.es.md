@@ -1,5 +1,7 @@
 # Mirror Copilot for Android
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/soloong-android-mirror-copilot-tmcw78?v=3e10be136c21ace673defc94b83ab3d8)](https://m8ven.ai/mcp/soloong-android-mirror-copilot-tmcw78?s=readme) · [Lite MCP JSON](mcpb/catalog.json) · [Full MCP JSON](docs/tools.json)
+
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Español**
 
 **¿Cambió la pantalla tras el toque?** Duplica la pantalla de un teléfono, tableta o televisor. Usa la CLI o un agente de IA para verificar el resultado de tus acciones manuales con OCR local.

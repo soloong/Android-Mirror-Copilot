@@ -1,0 +1,163 @@
+{
+  "version": "3.0.0",
+  "tools": [
+    {
+      "name": "mirror_windows",
+      "description": "列出所有投屏窗口与会话。List windows.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_devices",
+      "description": "列出已连接的 Android 设备。List ADB devices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_stream_health",
+      "description": "查看视频帧、延迟与投屏健康。Video frame health.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_status",
+      "description": "查询当前窗口连接和控制模式。Connection and control mode.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_screenshot",
+      "description": "获取当前投屏图像。Capture screenshot.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_ui_state",
+      "description": "查询控件树和焦点。Inspect UI and focus.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_ocr",
+      "description": "读取投屏可见文字。Read visible text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_find_text",
+      "description": "按给定文字查找位置。Locate text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    }
+  ],
+  "protocols": [
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26"
+  ]
+}

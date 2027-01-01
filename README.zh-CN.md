@@ -1,5 +1,7 @@
 # Mirror Copilot for Android
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/soloong-android-mirror-copilot-tmcw78?v=3e10be136c21ace673defc94b83ab3d8)](https://m8ven.ai/mcp/soloong-android-mirror-copilot-tmcw78?s=readme) · [Lite MCP JSON](mcpb/catalog.json) · [Full MCP JSON](docs/tools.json)
+
 [English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
 **点击发送成功，界面真的变了吗？** 把手机、平板或电视投到电脑上。你手动操作，AI Agent 或命令行从同一画面读取文字，检查界面是否符合预期。
