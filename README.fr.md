@@ -2,17 +2,21 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · **Français** · [Español](README.es.md)
 
-**Automatisez les tests Android avec des agents IA.** MCP, la CLI et l’application partagent le même flux vidéo d’un téléphone, d’une tablette ou d’un téléviseur. Commencez par l’OCR locale et la vérification du focus. Avec votre accord, Full peut toucher l’écran, balayer, saisir du texte et vérifier le résultat. L’application fonctionne sans compte IA.
+**Le toucher a-t-il changé l’écran ?** Affichez votre téléphone, tablette ou téléviseur sur le bureau. Après une action manuelle, vérifiez les textes par OCR local avec la CLI ou un agent IA.
 
-[Choisir un client](#clients) · [Agent · MCP](#connecter-un-agent-ia-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
+Démarrez la recopie de l’écran et testez la reconnaissance de texte sans compte IA.
+
+**[Télécharger](#get-app)** · [Choisir un client](#clients) · [Agent · MCP](#connecter-un-agent-ia-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-![Appareil simulé · Lecture, appui unique et vérification](docs/previews/agent.gif)
+**Après un balayage vers le haut et un appui, l’exemple affichait Ready au lieu de Passed. Comparez les deux plateformes avant et après correction.** [↗ Reproduire le test](docs/regression-demo.md)
 
-*Appareil simulé · Lecture, appui unique et vérification*
+![Après un balayage vers le haut et un appui, l’exemple affichait Ready au lieu de Passed. Comparez les deux plateformes avant et après correction.](docs/replay-en.gif)
 
 **3.0.0** · Mesurez une application, capturez une trace Perfetto et exportez un rapport HTML ou JSON. [CLI et MCP complet](docs/cli.md#runtime-profiling) nécessitent le mode automatique et l’autorisation Shell. Enregistrez les actions, vérifiez le scénario et comparez les résultats à la référence. [Régression](docs/cli.md#regression).
+
+<a id="get-app"></a>
 
 ## Téléchargements · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
 
@@ -30,6 +34,12 @@ Le MCPB est en lecture seule. Lancez la recopie et importez le fichier dans un c
 [SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
 
 La version macOS possède une signature ad hoc, sans notarisation Apple. Les versions Windows et Linux sont expérimentales. Décompressez entièrement le ZIP. Le paquet universel nécessite Python 3.9 ou plus. Les versions portables utilisent Chrome ou Edge avec WebCodecs H.264.
+
+**[Configurer Lite](docs/lite_setup.py)** · À la racine du dépôt, lancez `python3 docs/lite_setup.py codex`. Choisissez aussi `json` ou `vscode` selon le client. Ajoutez le résultat à vos paramètres et rechargez-les. Le script vérifie la liste des outils sans modifier vos fichiers ni piloter l’appareil.
+
+![Appareil simulé · Lecture, appui unique et vérification](docs/previews/agent.gif)
+
+*Appareil simulé · Lecture, appui unique et vérification*
 
 ## Profils de connexion
 

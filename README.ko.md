@@ -2,17 +2,21 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-**AI 에이전트를 위한 Android 테스트 자동화 도구입니다.** MCP, CLI와 데스크톱 앱이 휴대전화, 태블릿, TV의 화면을 공유합니다. 로컬 OCR과 포커스 확인부터 시작하세요. 권한을 부여하면 Full에서 탭, 스와이프, 텍스트 입력 후 결과를 검증할 수 있습니다. 데스크톱 앱만 사용할 때는 AI 계정이 필요 없습니다.
+**탭한 뒤 화면이 실제로 바뀌었나요?** 휴대전화, 태블릿 또는 TV 화면을 미러링하세요. 직접 조작하면서 CLI나 AI 에이전트로 같은 화면의 텍스트를 확인할 수 있습니다.
 
-[클라이언트 선택](#clients) · [Agent · MCP](#mcp로-ai-에이전트-연결하기) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
+미러링을 시작하고 텍스트 인식을 실행하세요. AI 계정이 필요하지 않습니다.
+
+**[다운로드](#get-app)** · [클라이언트 선택](#clients) · [Agent · MCP](#mcp로-ai-에이전트-연결하기) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-![모의 기기에서 글자 읽기, 한 번 탭하기, 결과 확인](docs/previews/agent.gif)
+**위로 쓸어 올린 후 한 번 탭하면 예제 앱이 Passed 대신 Ready로 돌아갔습니다. 두 플랫폼에서 수정 전후를 비교하세요.** [↗ 재현 방법](docs/regression-demo.md)
 
-*모의 기기에서 글자 읽기, 한 번 탭하기, 결과 확인*
+![위로 쓸어 올린 후 한 번 탭하면 예제 앱이 Passed 대신 Ready로 돌아갔습니다. 두 플랫폼에서 수정 전후를 비교하세요.](docs/replay-en.gif)
 
 **3.0.0** · 앱 성능 측정, Perfetto 추적, HTML 및 JSON 보고서를 지원합니다. [CLI 및 전체 MCP](docs/cli.md#runtime-profiling)는 자동 테스트와 Shell 권한이 필요합니다. 작업을 기록하고 생성된 사례를 검토한 뒤 기준과 비교합니다. [회귀 테스트](docs/cli.md#regression).
+
+<a id="get-app"></a>
 
 ## 다운로드 · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
 
@@ -30,6 +34,12 @@ MCPB는 읽기 전용입니다. 미러링을 시작한 후 Node.js 18+ 지원 �
 [SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
 
 macOS 빌드는 임시 서명을 사용하며 Apple 공증을 받지 않았습니다. Windows 및 Linux 버전은 시험용입니다. ZIP 파일의 압축을 모두 푸세요. 범용 버전에는 Python 3.9 이상이 필요합니다. 휴대용 버전은 H.264 WebCodecs를 지원하는 Chrome 또는 Edge를 사용합니다.
+
+**[Lite 설정 생성](docs/lite_setup.py)** · 저장소 루트에서 `python3 docs/lite_setup.py codex`를 실행하세요. `json` 또는 `vscode`도 지원합니다. 출력된 항목을 설정에 병합한 뒤 다시 로드하세요. 스크립트는 도구 목록만 확인하며 설정이나 기기를 변경하지 않습니다.
+
+![모의 기기에서 글자 읽기, 한 번 탭하기, 결과 확인](docs/previews/agent.gif)
+
+*모의 기기에서 글자 읽기, 한 번 탭하기, 결과 확인*
 
 ## 연결 프로필
 

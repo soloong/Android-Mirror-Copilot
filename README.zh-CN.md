@@ -2,17 +2,21 @@
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-**面向 AI Agent 的 Android 自动化测试工具。** 桌面端、MCP 和 CLI 共享同一路手机、平板或电视投屏。先用本地 OCR 读屏、检查焦点，授权后再用 Full 点击、滑动、输入并验证结果。单独使用桌面端无需模型账号。
+**点击发送成功，界面真的变了吗？** 把手机、平板或电视投到电脑上。你手动操作，AI Agent 或命令行从同一画面读取文字，检查界面是否符合预期。
 
-[选择接入客户端](#clients) · [Agent · MCP](#通过-mcp-接入-ai-agent) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
+先启动投屏，点击「识别文字」即可体验，无需 AI 账号。
+
+**[下载](#get-app)** · [选择接入客户端](#clients) · [Agent · MCP](#通过-mcp-接入-ai-agent) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-![模拟设备演示 · 本地识别、单次点击与结果回读](docs/previews/agent.gif)
+**先上滑，再点击一次。示例页应该显示 Passed，却回到了 Ready。看两端修复前后的实测帧。** [↗ 查看复现步骤](docs/regression-demo.md)
 
-*模拟设备演示 · 本地识别、单次点击与结果回读*
+![先上滑，再点击一次。示例页应该显示 Passed，却回到了 Ready。看两端修复前后的实测帧。](docs/replay-zh.gif)
 
 **3.0.0** · 右侧「运行时诊断与性能追踪」支持进程采样、短时 Perfetto 追踪及本机 HTML 和 JSON 报告。[CLI 与完整 MCP](docs/cli.md#runtime-profiling) 也可使用，需要自动测试模式和 Shell 授权。 录制投屏操作，审查自动生成的用例，重复回放并与基准报告对比。[回归用法](docs/cli.md#regression)。
+
+<a id="get-app"></a>
 
 ## 下载安装包 · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
 
@@ -30,6 +34,12 @@ MCPB 仅提供只读能力。启动投屏后，用支持 Node.js 18+ 的客户�
 [SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
 
 macOS 版使用本地临时签名，未经 Apple 公证。Windows 和 Linux 版尚处于试用阶段。ZIP 需要完整解压。通用便携版另需 Python 3.9 或以上版本，便携版需使用支持 H.264 WebCodecs 的 Chrome 或 Edge。
+
+**[生成 Lite 配置](docs/lite_setup.py)** · 在仓库根目录运行 `python3 docs/lite_setup.py codex`。其他客户端可选 `json` 或 `vscode`。将输出的条目合并到已有配置并重新加载。脚本只核对工具列表，不写配置，不操作设备。
+
+![模拟设备演示 · 本地识别、单次点击与结果回读](docs/previews/agent.gif)
+
+*模拟设备演示 · 本地识别、单次点击与结果回读*
 
 ## 配置选择
 

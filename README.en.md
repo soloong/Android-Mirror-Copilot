@@ -2,17 +2,21 @@
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-**Android automation and testing for AI agents.** Share one live screen across MCP, CLI and the desktop app. Start with local OCR and focus checks on phones, tablets or TVs. With permission, Full can tap, swipe, type and verify the result. The desktop app works without an AI account.
+**Did the tap actually work?** Mirror an Android phone, tablet or TV. Read the same screen from your desktop, CLI or AI agent. Start in Manual and check the result with local OCR.
 
-[Choose your client](#clients) · [Agent · MCP](#connect-an-ai-agent-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
+Start mirroring, then try **Read text**. No agent account required.
+
+**[Download](#get-app)** · [Choose your client](#clients) · [Agent · MCP](#connect-an-ai-agent-via-mcp) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-![Full MCP simulation showing a text match, a tap and the resulting screen](docs/previews/agent.gif)
+**Swipe up, then tap once. The sample returned Ready instead of Passed. Watch both platforms before and after the fix.** [↗ Real test frames](docs/regression-demo.md)
 
-*Simulated device · Full MCP reads the screen, taps a unique label and checks the next frame.*
+![Swipe up, then tap once. The sample returned Ready instead of Passed. Watch both platforms before and after the fix.](docs/replay-en.gif)
 
 **3.0.0** · Inspect a running app, capture a short Perfetto trace and export local HTML or JSON reports. [CLI and Full MCP](docs/cli.md#runtime-profiling) require Automation and the Shell grant. Record mirrored actions, review the generated case and replay it against a baseline. [Regression guide](docs/cli.md#regression).
+
+<a id="get-app"></a>
 
 ## Downloads · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
 
@@ -30,6 +34,12 @@ The **MCPB download is read-only**. Start desktop mirroring, import the bundle i
 [SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
 
 The macOS build is ad hoc signed and not notarized. Windows and Linux packages are experimental. Extract ZIP files completely. The universal ZIP requires Python 3.9 or later. Portable editions use Chrome or Edge with H.264 WebCodecs.
+
+**[Generate a Lite config](docs/lite_setup.py)** · From the repository root, run `python3 docs/lite_setup.py codex`. Use `json` or `vscode` for other clients. Merge the printed entry into your settings and reload. The script checks the tool list without changing files or touching a device.
+
+![Full MCP simulation showing a text match, a tap and the resulting screen](docs/previews/agent.gif)
+
+*Simulated device · Full MCP reads the screen, taps a unique label and checks the next frame.*
 
 ## Configuration profiles
 

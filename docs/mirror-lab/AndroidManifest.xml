@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.soloong.mirrorstory">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="31"/>
+  <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Mirror Lab">
+    <activity android:name=".Demo" android:exported="true"/>
+  </application>
+</manifest>

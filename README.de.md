@@ -2,17 +2,21 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Deutsch** · [Français](README.fr.md) · [Español](README.es.md)
 
-**Android-Tests mit KI-Agenten automatisieren.** MCP, CLI und Desktop-App teilen sich das Livebild eines Smartphones, Tablets oder Fernsehers. Prüfen Sie zunächst Text und Fokus per lokaler OCR und UI-Analyse. Mit Ihrer Freigabe kann Full tippen, wischen, Text eingeben und das Ergebnis prüfen. Die Desktop-App funktioniert ohne KI-Konto.
+**Hat der Tipp die Ansicht geändert?** Spiegeln Sie ein Smartphone, Tablet oder einen Fernseher. Prüfen Sie nach einer manuellen Eingabe den Bildschirm per lokaler OCR mit der CLI oder einem KI-Agenten.
 
-[Client auswählen](#clients) · [Agent · MCP](#ki-agenten-über-mcp-verbinden) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
+Starten Sie die Spiegelung und testen Sie die Texterkennung ohne KI-Konto.
+
+**[Download](#get-app)** · [Client auswählen](#clients) · [Agent · MCP](#ki-agenten-über-mcp-verbinden) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-![Simuliertes Gerät · Text lesen, einmal tippen und Ergebnis prüfen](docs/previews/agent.gif)
+**Nach dem Wischen und Tippen zeigte die Test-App Ready statt Passed. Vergleichen Sie beide Plattformen vor und nach der Korrektur.** [↗ Testablauf](docs/regression-demo.md)
 
-*Simuliertes Gerät · Text lesen, einmal tippen und Ergebnis prüfen*
+![Nach dem Wischen und Tippen zeigte die Test-App Ready statt Passed. Vergleichen Sie beide Plattformen vor und nach der Korrektur.](docs/replay-en.gif)
 
 **3.0.0** · App messen, Perfetto kurz aufzeichnen und HTML oder JSON exportieren. [CLI und Full MCP](docs/cli.md#runtime-profiling) benötigen Automatisierung und Shell-Zugriff. Aktionen aufzeichnen, Testfall prüfen und mit der Referenz vergleichen. [Regression](docs/cli.md#regression).
+
+<a id="get-app"></a>
 
 ## Downloads · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
 
@@ -30,6 +34,12 @@ Das MCPB bietet nur Lesezugriff. Starte die Spiegelung und importiere das Paket 
 [SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
 
 Der macOS-Build ist ad hoc signiert und nicht von Apple notarisiert. Die Versionen für Windows und Linux sind experimentell. Entpacke ZIP-Dateien vollständig. Das universelle Paket benötigt Python ab 3.9. Die portablen Versionen verwenden Chrome oder Edge mit H.264-WebCodecs.
+
+**[Lite konfigurieren](docs/lite_setup.py)** · Im Projektordner `python3 docs/lite_setup.py codex` ausführen. Alternativ `json` oder `vscode` wählen. Den Eintrag in die Einstellungen übernehmen und neu laden. Das Skript prüft die Werkzeugliste und ändert weder Dateien noch Geräte.
+
+![Simuliertes Gerät · Text lesen, einmal tippen und Ergebnis prüfen](docs/previews/agent.gif)
+
+*Simuliertes Gerät · Text lesen, einmal tippen und Ergebnis prüfen*
 
 ## Profile
 

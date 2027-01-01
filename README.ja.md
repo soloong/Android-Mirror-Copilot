@@ -2,17 +2,21 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-**AI エージェント向けの Android 自動テストツール。** スマートフォン、タブレット、テレビの映像を MCP、CLI、デスクトップアプリで共有します。ローカル OCR とフォーカス確認から始め、許可後は Full でタップ、スワイプ、入力と結果の検証ができます。アプリ単体では AI アカウントは不要です。
+**タップ後、画面は変わりましたか？** スマートフォン、タブレット、テレビの画面を共有し、手動操作の結果を CLI や AI エージェントからローカル OCR で確認できます。
 
-[クライアントを選ぶ](#clients) · [Agent · MCP](#mcp-で-ai-エージェントを接続する) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
+ミラーリングを開始し、文字認識を試してください。AI アカウントは不要です。
+
+**[ダウンロード](#get-app)** · [クライアントを選ぶ](#clients) · [Agent · MCP](#mcp-で-ai-エージェントを接続する) · [Glama](https://glama.ai/mcp/servers/soloong/Android-Mirror-Copilot) · [Mirror Copilot for iOS](https://github.com/soloong/iOS-Mirror-Copilot)
 
 Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
-![模擬端末での文字認識、タップ、結果確認](docs/previews/agent.gif)
+**上にスワイプしてからタップすると、サンプルが Passed ではなく Ready に戻りました。両 OS で修正前後を比較します。** [↗ 再現手順](docs/regression-demo.md)
 
-*模擬端末での文字認識、タップ、結果確認*
+![上にスワイプしてからタップすると、サンプルが Passed ではなく Ready に戻りました。両 OS で修正前後を比較します。](docs/replay-en.gif)
 
 **3.0.0** · アプリの計測、Perfetto の短時間記録、HTML と JSON の出力に対応。[CLI と完全版 MCP](docs/cli.md#runtime-profiling) は自動テストと Shell 権限が必要です。 投影中の操作を記録し、生成した手順を確認して基準と比較できます。[回帰テスト](docs/cli.md#regression)。
+
+<a id="get-app"></a>
 
 ## ダウンロード · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
 
@@ -30,6 +34,12 @@ MCPB は読み取り専用です。ミラーリングを開始し、Node.js 18+ 
 [SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
 
 macOS 版はアドホック署名済みですが、Apple の公証は受けていません。Windows 版と Linux 版は試験版です。ZIP はすべて展開してください。汎用版には Python 3.9 以上が必要です。ポータブル版では H.264 WebCodecs 対応の Chrome または Edge を使用します。
+
+**[Lite 設定を生成](docs/lite_setup.py)** · リポジトリのルートで `python3 docs/lite_setup.py codex` を実行します。`json` と `vscode` も選択できます。出力を設定に追加して再読み込みしてください。ツール一覧だけを確認し、設定や端末は変更しません。
+
+![模擬端末での文字認識、タップ、結果確認](docs/previews/agent.gif)
+
+*模擬端末での文字認識、タップ、結果確認*
 
 ## 接続プロファイル
 
