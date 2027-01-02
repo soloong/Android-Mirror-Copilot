@@ -18,7 +18,12 @@ jobs:
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           image="system-images;android-33;google_apis;x86_64"
           sdkmanager "platforms;android-31" "build-tools;35.0.0" emulator "$image"
-          echo no | avdmanager create avd -n mirror-fixture -k "$image"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n mirror-fixture -k "$image" -p "$ANDROID_AVD_HOME/mirror-fixture.avd"
+          test -f "$ANDROID_AVD_HOME/mirror-fixture.ini"
+          emulator -list-avds | grep -Fx mirror-fixture
           apk=$(bash docs/mirror-lab/build.sh | sed -n 's/^Built //p')
           export ANDROID_SERIAL=emulator-5554
           adb start-server
