@@ -55,6 +55,7 @@ docs/first-tap/data/benchmark.json
 docs/first-tap/data/fixed-android.json
 docs/first-tap/data/fixed-ios.json
 docs/first-tap/fix.diff
+docs/first-tap/preview.svg
 docs/first-tap/verify.py
 docs/i18n-glossary.md
 docs/lite_setup.py
