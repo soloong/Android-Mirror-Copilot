@@ -73,7 +73,7 @@ if(typeof document!=='undefined') (()=>{
       if(key==='python')box.parentElement.hidden=!pythonScript;
       if(!grantBusy)box.checked=!!grants[key];
       box.disabled=grantBusy||!canControl()||!target()||picking||!state.snapshot||
-        (key==='files'&&(!session||state.owner?.mode!=='test'))||(key==='record'&&!session)||(key==='python'&&state.owner?.mode!=='test');
+        (['files','matrix'].includes(key)&&(!session||state.owner?.mode!=='test'))||(key==='record'&&!session)||(key==='python'&&state.owner?.mode!=='test');
     }
     window.renderProfile?.(state.snapshot?.profile_id);
     const recording=stream?.recording;

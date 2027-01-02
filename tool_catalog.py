@@ -36,9 +36,10 @@ STEP = {'key':NAV,'condition':{'type':'string','enum':['change','stable','text']
 RUN = {'run_id': {'type':'string','pattern':'^[a-f0-9]{16}$'}}
 PROFILE_QUERIES = frozenset(('mirror_profile_stop','mirror_profile_report','mirror_profile_status','mirror_regression_compare'))
 PROFILE_TOOLS = [
-    tool('mirror_case_record_start','自动测试 + Shell。开始收集当前投屏的导航和触控操作，不读取文本。',PACKAGE,('package',)),
+    tool('mirror_case_record_start','自动测试 + Shell。开始收集当前投屏的导航和触控操作，semantic=true 时绑定唯一按钮标识或文字。',{**PACKAGE,'semantic':{'type':'boolean'}},('package',)),
     tool('mirror_case_record_stop','自动测试 + Shell。结束操作录制并生成待审查的 plan，不自动执行。'),
     tool('mirror_regression_start','自动测试 + Shell。先审查 plan，经用户确认执行和重复次数后传 confirm=true。失败即停，用 profile_status/report 读取结果。',{
+        'matrix':{'type':'boolean'},'video':{'type':'boolean'},
         'plan':{'type':'object','description':'package, title, steps of action=key/tap/swipe, optional delay_ms and expect (visual assertion step)'},
         'rounds':{'type':'integer','minimum':1,'maximum':1000},
         'baseline':{'type':'object','description':'Previous report.baseline, same case and device'},
@@ -60,6 +61,9 @@ PROFILE_TOOLS = [
 PROFILE_NAMES = frozenset(item['name'] for item in PROFILE_TOOLS)
 
 TOOLS = [
+    tool('mirror_case_lab','Offline review only. Import Maestro, preview matrix, summarize HAR or compare reports.',{
+        'operation':{'type':'string'},'bindings':{'type':'object'},'source':{'type':'string'},'plan':{'type':'object'},
+        'reports':{'type':'array','items':{'type':'object'}},'har':{'type':'object'}},('operation',)),
     *PROFILE_TOOLS,
     tool('mirror_timeline','只读当前窗口手动开启的变化历史与轨迹。指定 capture_id 取缩略图，不能用于输入坐标。',{
         'capture_id':{'type':'string','maxLength':36},'limit':{'type':'integer','minimum':1,'maximum':24}}),
@@ -179,7 +183,7 @@ TOOLS = [
 
 
 for definition in TOOLS:
-    if definition['name'] in ('mirror_timeline',*vision.NAMES,vision.WAIT,vision.CASE,vision.LATENCY,vision.FOCUS,vision.PAIR,'mirror_windows','mirror_inspect','mirror_preheat','mirror_observe','mirror_diagnose','mirror_devices', 'mirror_status', 'mirror_stream_health',
+    if definition['name'] in ('mirror_case_lab','mirror_timeline',*vision.NAMES,vision.WAIT,vision.CASE,vision.LATENCY,vision.FOCUS,vision.PAIR,'mirror_windows','mirror_inspect','mirror_preheat','mirror_observe','mirror_diagnose','mirror_devices', 'mirror_status', 'mirror_stream_health',
             'mirror_list_apps', 'mirror_operation_history', 'mirror_device_info', 'mirror_apk_info',
             'mirror_log_marks', 'mirror_display_screenshot', 'mirror_map_point', 'mirror_screenshot', 'mirror_ui_state', 'mirror_read_log', 'mirror_script_status'):
         definition['annotations'] = {'readOnlyHint': True}
@@ -189,7 +193,7 @@ WRITES = frozenset(t['name'] for t in TOOLS if not t.get('annotations',{}).get('
 
 
 # Browser access is deliberately narrower than the full MCP tool set.
-PANEL_TOOLS = PROFILE_NAMES | frozenset(('mirror_sequence', 'mirror_press_keys', 'mirror_ui_state', 'mirror_mark', 'mirror_read_log',
+PANEL_TOOLS = PROFILE_NAMES | frozenset(('mirror_case_lab','mirror_sequence', 'mirror_press_keys', 'mirror_ui_state', 'mirror_mark', 'mirror_read_log',
                          vision.CASE, vision.FOCUS, vision.PAIR, vision.LATENCY, 'mirror_inspect', 'mirror_compare'))
 
 

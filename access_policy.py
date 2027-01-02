@@ -1,7 +1,7 @@
 """Window permissions. All mutations and use run under diagnostics.input_lock."""
 import time
 
-LABELS = {'files':'本机文件传输','shell':'ADB Shell', 'python':'Python', 'record':'录屏'}
+LABELS = {'matrix':'显示环境矩阵','files':'本机文件传输','shell':'ADB Shell', 'python':'Python', 'record':'录屏'}
 LIFETIME = 900
 
 
@@ -37,6 +37,8 @@ class Grants:
             if enabled:
                 if key=='python' and (not app.python_path or app.diagnostics.owner['mode']!='test'):
                     raise PermissionError('请先指定本机脚本并切换到自动测试')
+                if key=='matrix' and (not scope[2] or app.diagnostics.owner['mode']!='test'):
+                    raise PermissionError('自动测试模式下才允许环境矩阵')
                 if key=='files' and (not scope[2] or app.diagnostics.owner['mode']!='test'):
                     raise PermissionError('本机文件传输需要投屏并开启自动测试')
                 if key=='record' and not scope[2]:

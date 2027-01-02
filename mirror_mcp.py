@@ -67,6 +67,9 @@ def active_session(app):
 
 def call_tool(app, name, args, browser_event=None):
     diagnostics = app.diagnostics
+    if name == 'mirror_case_lab':
+        from case_lab import review
+        return text_result(review(args, 'android'))
     if name == 'mirror_windows':
         return text_result(app.window_list())
     if name == 'mirror_diagnose':
@@ -680,6 +683,9 @@ def gesture(app, session, event, args, swipe, guard=None):
             raise ValueError('投屏已切换或正在触控')
         if shot_id:
             lookup_shot(session, shot_id)
+        if getattr(app,'capture_case',None):
+            import regression
+            regression.capture_target(app,session,event,args)
         record = diagnostics.begin(event, session.serial, 'touch',
                                    {**args, 'source': 'mcp', 'duration_ms':duration, 'screenshot_id':shot_id})
         point['gesture'] = record['id']
@@ -804,9 +810,16 @@ def read_ui_state(session, contains, source='auto', *, deadline=None):
     query = contains.casefold()
     nodes = []
     focused = []
+    parents = {child:parent.get('resource-id','') for parent in root.iter() for child in parent} if deadline else {}
     for node in root.iter('node'):
         item = {key: node.get(key, '')[:None if deadline else 300] for key in
                 ('text', 'resource-id', 'content-desc', 'bounds', 'package', 'class', 'focused', 'selected', 'enabled')}
+        if deadline:
+            item['parent'] = parents.get(node,'')
+            item['clickable'] = node.get('clickable','false')
+            item['password'] = node.get('password','false')
+        if node.get('password') == 'true':
+            item['text'] = item['content-desc'] = ''
         if item['focused'] == 'true':
             focused.append(item)
         labels = [item[key] for key in ('text', 'resource-id', 'content-desc')]

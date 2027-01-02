@@ -117,13 +117,17 @@ def main():
         task.add_argument('run_id')
     task.add_argument('--format',choices=['json','html'])
     task.add_argument('-o','--output',type=Path)
-    sub.add_parser('case-record-start').add_argument('package')
+    record=sub.add_parser('case-record-start')
+    record.add_argument('package')
+    record.add_argument('--semantic',action='store_true')
     sub.add_parser('case-record-stop').add_argument('-o','--output',type=Path)
     replay=sub.add_parser('regression-start',help='审查操作用例后回放，失败即停')
     replay.add_argument('case_file',type=Path)
     replay.add_argument('--rounds',type=int,default=1)
     replay.add_argument('--baseline',type=Path)
     replay.add_argument('--confirm',action='store_true',required=True)
+    replay.add_argument('--matrix',action='store_true')
+    replay.add_argument('--video',action='store_true')
     replay.add_argument('--archive',action='store_true')
     sub.add_parser('regression-compare').add_argument('reports',nargs='+',type=Path)
     raw=sub.add_parser('call',help='调用公开工具，例如 call mirror_stream_health')
@@ -199,7 +203,12 @@ def main():
 
 
 if __name__=='__main__':
-    try:main()
+    try:
+        if sys.argv[1:2]==['lab']:
+            from case_lab import offline
+            offline(sys.argv[2:],'android')
+        else:
+            main()
     except (ValueError,OSError,KeyError) as exc:
         print(json.dumps(dict(error=str(exc)),ensure_ascii=False),file=sys.stderr)
         sys.exit(1)

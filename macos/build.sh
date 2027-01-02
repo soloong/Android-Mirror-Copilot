@@ -14,7 +14,7 @@ bundle="$tmp/Mirror Copilot for Android.app"
 resources="$bundle/Contents/Resources"
 root="$resources/Mirror"
 mkdir -p "$bundle/Contents/MacOS" "$root/ocr-lab" "$tmp/Mirror.iconset"
-cp localization.py device_lease.py access_policy.py tool_catalog.py link_import.py THIRD_PARTY.md LICENSE android-copilot packets.py vision.py frame_bus.py lan.py agent_access.py AGENT-GUIDE.md parallel.py copilot_mcp.py recording.py ocr_mcp.py server.py diagnostics.py regression.py comparison.py runtime_profile.py runtime_metrics.py profile_report.py mcp_stdio.py mirror_mcp.py test_sequence.py "$root/"
+cp localization.py device_lease.py access_policy.py tool_catalog.py link_import.py THIRD_PARTY.md LICENSE android-copilot packets.py vision.py frame_bus.py lan.py agent_access.py AGENT-GUIDE.md parallel.py copilot_mcp.py recording.py ocr_mcp.py server.py diagnostics.py regression.py case_lab.py run_extras.py comparison.py runtime_profile.py runtime_metrics.py profile_report.py mcp_stdio.py mirror_mcp.py test_sequence.py "$root/"
 clang -O3 -Wall -Werror -dynamiclib -install_name @rpath/packet.dylib -arch arm64 -arch x86_64 -mmacosx-version-min=14.5 native/packet.c -o "$root/packet.dylib"
 otool -D "$root/packet.dylib" | grep -Fxq '@rpath/packet.dylib'
 codesign --force --sign - "$root/packet.dylib"

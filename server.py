@@ -1565,6 +1565,9 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('控制任务执行中，请等待完成或切回用户操作')
                 if self.path=='/control' and event.get('type')!='release-keys':
                     parallel.allow_input(app)
+                if app.capture_case and event.get('type')=='touch' and event.get('action')==0:
+                    import regression
+                    regression.capture_target(app,session,event,event)
                 detail = {k: v for k, v in event.items() if k in ('type', 'key', 'action', 'x', 'y', 'width', 'height')}
                 record = diagnostics.begin(event, session.serial, 'stop' if self.path == '/stop' else event.get('type', 'control'), detail)
                 try:

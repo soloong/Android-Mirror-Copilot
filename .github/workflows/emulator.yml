@@ -1,0 +1,29 @@
+name: Android fixture
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Build and run on an ephemeral Android emulator
+        shell: bash
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          image="system-images;android-33;google_apis;x86_64"
+          sdkmanager "platforms;android-31" "build-tools;35.0.0" emulator "$image"
+          echo no | avdmanager create avd -n mirror-fixture -k "$image"
+          apk=$(bash docs/mirror-lab/build.sh | sed -n 's/^Built //p')
+          emulator -avd mirror-fixture -port 5554 -no-window -no-audio -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/boot.log" 2>&1 &
+          trap 'adb -s emulator-5554 emu kill || true' EXIT
+          export ANDROID_SERIAL=emulator-5554
+          timeout 300 bash -c 'until [[ "$(adb shell getprop sys.boot_completed 2>/dev/null)" == 1 ]]; do sleep 3; done'
+          adb install "$apk"
+          python3 -B bench/emulator_fixture.py
+          python3 -B -m unittest discover -s tests -p test_regression.py

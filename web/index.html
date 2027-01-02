@@ -228,6 +228,7 @@
 <details id="permissions-panel"><summary>操作授权 · 默认关闭</summary>
 <p>仅当前窗口和设备有效，15 分钟后失效。切换控制模式或会话后需重新授权。自动测试模式下，已接入的控制客户端也能使用对应能力。</p>
 <label><input type="checkbox" data-grant="record"> 录屏 · 保存当前画面到电脑</label>
+<label><input type="checkbox" data-grant="matrix"> 显示环境矩阵 · 允许临时改变深浅色和字号，结束后恢复</label>
 <label><input type="checkbox" data-grant="shell"> ADB Shell · 可修改设备数据</label>
 <label><input type="checkbox" data-grant="files"> 本机文件传输 · 允许读取电脑文件并上传到设备或安装 APK</label>
 <label hidden><input type="checkbox" data-grant="python"> Python · 在电脑上执行指定脚本，仅限自动测试</label>
@@ -252,10 +253,21 @@
 <label>重复次数<input type="number" id="replay-rounds" min="1" max="1000" value="1"></label>
 <label>基准报告<input type="file" id="replay-base" accept=".json"></label>
 <button id="replay-clear">清除基准</button>
+<label><input type="checkbox" id="capture-semantic"> 语义录制 · 含按钮标签</label>
+<label><input type="checkbox" id="replay-matrix"> 环境矩阵 · 浅色标准、深色大字号各一轮</label>
+<label><input type="checkbox" id="replay-video"> 视频证据包 · 需单独授权录屏，可能包含通知</label>
 <label><input type="checkbox" id="replay-confirm">已核对操作和次数</label>
 <button id="replay-go">执行回归</button>
 <label>对比报告（2–8 份）<input type="file" id="replay-files" multiple accept=".json"></label>
 <button id="replay-compare">对比版本</button>
+<details><summary>Case Lab · Maestro / HAR / JUnit</summary>
+<label>JSON / Maestro<textarea id="lab-input" rows="5" placeholder='{"operation":"matrix","plan":{…}}'></textarea></label>
+<button id="lab-maestro">Maestro → JSON</button>
+<button id="lab-preview">Preview JSON</button>
+<button id="lab-evidence">Reports → JUnit</button>
+<button id="lab-save" disabled>Save JUnit</button>
+<pre id="lab-result"></pre>
+</details>
 <pre id="replay-output" role="status"></pre>
 </details>
 <div class="profile-grid"><button id="profile-now">即时检查</button><button id="profile-start">开始采样</button></div>

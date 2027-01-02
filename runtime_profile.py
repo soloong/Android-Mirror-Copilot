@@ -1,4 +1,5 @@
 """One bounded diagnostics run per window. Device access always uses the existing Shell grant."""
+import re
 import copy
 import csv
 import io
@@ -12,6 +13,7 @@ import tempfile
 import threading
 import time
 
+import run_extras
 import comparison
 import regression
 import diagnostics
@@ -46,6 +48,8 @@ class Profile:
         self.event = event
         self.session = app.session
         self.package = diagnostics.package_name(package)
+        self.extras={}
+        self.record_path=None
         self.grant = app.grants.entries.get('shell')
         self.id = secrets.token_hex(8)
         self.stop = threading.Event()
@@ -62,6 +66,10 @@ class Profile:
             if (app.closing or not session or session.closed or session.id != self.event['session']
                     or session.serial != self.event['serial'] or app.diagnostics.owner['mode'] != 'test'):
                 raise PermissionError('Profile session changed')
+            for key,entry in self.extras.items():
+                app.grants.require(key)
+                if app.grants.entries.get(key)!=entry:
+                    raise PermissionError('Regression authorization changed')
             app.grants.require('shell')
             if self.grant != app.grants.entries.get('shell'):
                 raise PermissionError('Shell grant changed')
@@ -153,6 +161,19 @@ class Profile:
         if problems:
             self.data['incidents'].append(dict(sample=len(rows), at_ms=row['at_ms'], reasons=problems))
 
+    def recent_frames(self):
+        # Metadata only. Do not switch history on or pull screenshots into the report.
+        try:
+            self.check()
+            lane = self.session.snapshots.lanes['timeline']
+            history = lane.read(None,time.monotonic()+1,external={'limit':5})['timeline']
+            self.check()
+            if not history.get('enabled'):
+                return dict(reason='not enabled')
+            return dict(capture_ids=[item['capture_id'] for item in history['captures']])
+        except (AttributeError, KeyError, OSError, ValueError, RuntimeError):
+            return dict(reason='unavailable')
+
     def snapshot(self, compact=False):
         self.check()
         with self.lock:
@@ -204,14 +225,28 @@ class Profile:
                     raise ValueError('Device model or Android SDK differs from the baseline')
                 with self.lock:
                     self.data['build'] = build
-                regression.execute(self,options)
+                regression.focused(self)
+                if 'record' in self.extras:
+                    with self.app.diagnostics.input_lock:
+                        self.check()
+                        self.record_path=self.session.recorder.start('regression')['path']
+                def run_once():
+                    details=self.data['regression']
+                    details.pop('checkpoint_round',None)
+                    details.pop('checkpoints',None)
+                    regression.execute(self,options)
+                if 'matrix' in self.extras:
+                    read,apply=display_settings(self)
+                    run_extras.matrix(self.data,read,apply,self.check,run_once)
+                else:
+                    run_once()
             else:
                 self.monitor(seconds,interval)
             self.check()
             state = 'completed'
         except InterruptedError:
             state = 'stopped'
-        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             if options and self.data['regression']['sent'] and not self.stop.is_set():
                 try:
                     row = self.sample(self.data['samples'][-1])
@@ -220,6 +255,8 @@ class Profile:
                         self.record(row,seen)
                 except (OSError,ValueError,subprocess.SubprocessError):
                     pass
+            if options:
+                self.data['timeline'] = self.recent_frames()
             self.stop.set()
             state = 'failed'
             with self.lock:
@@ -228,6 +265,23 @@ class Profile:
             if options:
                 with self.session.frame_lock:
                     self.session.running_cases.pop(self.id,None)
+            if self.record_path:
+                try:
+                    rec=self.session.recorder
+                    with rec.lock:
+                        status=rec.status()
+                        if not status['active'] or status['path']!=self.record_path:
+                            raise ValueError('Video stopped or interrupted')
+                        result=rec.stop()
+                    if not result['frames'] or result['error']:
+                        raise ValueError(result['error'] or 'Missing keyframe')
+                    report=copy.deepcopy(self.data)
+                    report['state']=state
+                    report['regression']['verdict']='passed' if state=='completed' else state
+                    self.data['evidence_zip']=run_extras.bundle(report,self.record_path,self.check)
+                except (OSError,ValueError,RuntimeError) as exc:
+                    self.data['evidence_error']=str(exc)
+                    state='failed'
             self.session = None
             if trace:
                 trace.join()
@@ -272,9 +326,20 @@ def call(app, event, name, args):
                     raise ValueError('Invalid plan or archive flag')
                 if app.capture_case and app.capture_case[0]==(event['session'],event['owner_revision'],app.grants.entries['shell']):
                     raise ValueError('Stop recording before replay')
-                profile = Profile(app,event,args['plan'].get('package'))
+                import case_lab
+                package = case_lab.platform_plan(args['plan'], 'android')['package']
+                profile = Profile(app,event,package)
                 profile.check()
                 options = regression.configure(profile,args)
+                for flag,key in [('matrix','matrix'),('video','record')]:
+                    if type(args.get(flag,False)) is not bool:
+                        raise ValueError('Expected boolean flags')
+                    if args.get(flag):
+                        app.grants.require(key)
+                        profile.extras[key]=app.grants.entries[key]
+                if args.get('matrix') and (options[1]!=1 or 'baseline' in args or
+                    any('target' not in step and 'relative' not in step for step in options[0]['steps'])):
+                    raise ValueError('Matrix expects a single portable round without baseline')
                 reference = comparison.validate(args['baseline']) if 'baseline' in args else None
                 if reference and (reference['case_id']!=profile.data['regression']['case_id'] or reference['package']!=profile.package):
                     raise ValueError('Baseline does not match the case')
@@ -319,3 +384,43 @@ def call(app, event, name, args):
             raise ValueError('Expected html or json')
         return {'html':profile_report.render(result)} if fmt=='html' else result
     return result
+
+
+def display_settings(profile):
+    """Use only the bound transport for restoration, even after cancellation."""
+    session = profile.session
+
+    def shell(command):
+        return session.adb('shell', command, timeout=5).stdout.decode().strip()
+
+    def read():
+        mode = shell('cmd uimode night').split()[-1]
+        size = shell('settings get system font_scale')
+        if mode not in ('yes','no','auto') or (size!='null' and not re.fullmatch(r'\d+(?:\.\d+)?',size)):
+            raise ValueError('Cannot restore this display configuration')
+        return mode,size
+
+    locked = "mNightModeLocked=true" in shell("dumpsys uimode")
+    original = read()
+    def apply(preset):
+        restoring = isinstance(preset,tuple)
+        mode,size = preset if restoring else {'light-default':('no','1.0'),'dark-large':('yes','1.25')}[preset]
+        commands = ['cmd uimode night '+mode, 'settings delete system font_scale' if size=='null'
+                    else 'settings put system font_scale '+size]
+        if locked:
+            mode=original[0]
+            commands=commands[1:]
+        for command in commands:
+            if not restoring:
+                profile.check()
+                if profile.stop.is_set():
+                    raise InterruptedError()
+            shell(command)
+        for _ in range(8):
+            if read()==(mode,size):
+                return dict(actual_night=mode,font_scale=size,theme_locked=locked,
+                            preset=('system-'+('default' if size=='1.0' else 'large')) if locked else preset)
+            time.sleep(.2)
+        raise ValueError('Device rejected requested display configuration')
+
+    return read,apply

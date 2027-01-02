@@ -4,6 +4,8 @@ import json
 import re
 import time
 
+import run_extras
+import case_lab
 import diagnostics
 import mirror_mcp
 import vision
@@ -33,7 +35,10 @@ def prepare(plan):
         action = step.get('action')
         allowed = {'action','delay_ms','expect'}
         integer(step.get('delay_ms',300),0,10000,'delay_ms')
-        if action == 'key':
+        if 'target' in step or 'relative' in step:
+            # platform_plan validates these separately from pixel coordinates.
+            allowed.update(('target','relative','wait_ms','duration_ms'))
+        elif action == 'key':
             allowed.add('key')
             if type(step.get('key')) is not int or step['key'] not in NAV['enum']:
                 raise ValueError('Navigation keys only')
@@ -120,16 +125,24 @@ def record(app, event, name, args):
             if current and current[0]==scope:
                 raise ValueError('Already recording')
             package = diagnostics.package_name(args['package'])
-            app.capture_case = (scope,diag.sequence,package)
+            if type(args.get('semantic',False)) is not bool:
+                raise ValueError('Invalid semantic flag')
+            app.capture_case = (scope,diag.sequence,package,[] if args.get('semantic') else None)
             return dict(recording=True,package=package)
         if not current or current[0]!=scope:
             raise ValueError('No recording in this session')
         app.capture_case = None
-        _, start, package = current
+        _, start, package, targets = current
         if diag.records and diag.records[0]['sequence']>start+1:
             raise ValueError('Operation history expired')
         rows = [r for r in diag.records if r['sequence']>start and r['session']==event['session']]
-    return dict(recording=False,plan=generate(package,rows))
+    plan=generate(package,rows)
+    if targets is not None:
+        if len(targets)!=sum(s['action']!='key' for s in plan['steps']):
+            raise ValueError('Interrupted recording. Review operations before repeating.')
+        pending=iter(targets)
+        plan['steps']=[s if s['action']=='key' else run_extras.recorded(s,next(pending)) for s in plan['steps']]
+    return dict(recording=False,plan=plan)
 
 
 def metadata(profile):
@@ -186,7 +199,7 @@ def execute(profile, options):
         frame = session.screenshots.read(None,time.monotonic()+4,engine='preview')
         version = frame['geometry_version']
         if any((s['width'],s['height'])!=(frame['width'],frame['height'])
-               for s in plan['steps'] if s['action']!='key'):
+               for s in plan['steps'] if 'width' in s):
             raise ValueError('Recorded frame dimensions do not match')
         with session.frame_lock:
             session.geometry_version = max(session.geometry_version,version)
@@ -205,7 +218,14 @@ def execute(profile, options):
             if step['action']=='key':
                 result = mirror_mcp.press_keys(app,session,event,dict(keys=[step['key']]),'regression',guard=guard)
             else:
-                coords = {k:v for k,v in step.items() if k not in ('action','delay_ms','expect')}
+                if 'relative' in step:
+                    coords = case_lab.swipe(step,frame['width'],frame['height'])
+                elif 'target' in step:
+                    coords = case_lab.resolve(step,lambda t,end: locate(profile,t,end),guard)
+                    focused(profile)
+                    coords['duration_ms'] = step.get('duration_ms',0)
+                else:
+                    coords = {k:v for k,v in step.items() if k not in ('action','delay_ms','expect')}
                 result = mirror_mcp.gesture(app,session,event,coords,step['action']=='swipe',guard=guard)
             if result.get('isError'):
                 raise ValueError('Input interrupted. Check operation history before retrying.')
@@ -217,6 +237,7 @@ def execute(profile, options):
                 outcome = vision.wait_step(app,session,check,[version],tree=mirror_mcp.assertion_tree,
                                            min_capture_ms=sent,guard=guard)
                 with profile.lock:
+                    case_lab.mark(state,cycle,index,outcome['matched'],outcome['elapsed_ms'],sent)
                     state['last_assertion'] = {key:outcome[key] for key in ('matched','attempts','elapsed_ms')}
                 if not outcome['matched']:
                     raise ValueError(f'Assertion failed at round {cycle}, step {index}')
@@ -239,11 +260,90 @@ def execute(profile, options):
 def configure(profile,args):
     if args.get('confirm') is not True:
         raise ValueError('Review the plan and set confirm=true')
-    plan = args['plan']
+    plan = case_lab.platform_plan(args['plan'], 'android')
     checks = prepare(plan)
     rounds = integer(args.get('rounds',1),1,1000,'rounds')
     signature = json.dumps([plan['steps'],rounds],sort_keys=True,allow_nan=False)
     profile.data['regression'] = dict(case_id=hashlib.sha256(signature.encode()).hexdigest(),
         title=plan.get('title',''), rounds=rounds, steps=len(checks), assertions=sum(map(bool,checks)),
-        completed_rounds=0, sent=0)
+        completed_rounds=0, sent=0, checkpoint_keys=case_lab.checkpoint_keys(args["plan"]))
     return plan,rounds,checks
+
+
+def locate(profile, target, deadline):
+    session = profile.app.session
+    if not {'id','role','parent'}.intersection(target):
+        frame = session.ocr.read(None,deadline,engine='auto')
+        hits = [r for r in frame['lines'] if r['text'].strip()==target['text']
+                and case_lab.in_region(target,r['box'],frame['width'],frame['height'])]
+        if len(hits)==1 and hits[0]['score'] < .6:
+            return None
+        point = case_lab.unique_box([r['box'] for r in hits],frame['width'],frame['height'])
+        if point:
+            proof = session.ocr.read(hits[0]['box'],deadline,engine='guard',
+                external=dict(frame=frame['frame'],version=frame['geometry_version']))
+            if not proof.get('unchanged'):
+                return None
+        return point
+
+    nodes = mirror_mcp.read_ui_state(session,'','uiautomator',deadline=deadline)
+    frame = session.screenshots.read(None,deadline,engine='preview')
+    width,height = frame['width'],frame['height']
+    sizes = re.findall(r'(\d+)x(\d+)', profile.read('wm size'))
+    if not sizes:
+        raise ValueError('Unknown display geometry')
+    w,h = map(int,sizes[-1])
+    if (w>h)!=(width>height):
+        w,h = h,w
+    if abs(w/h-width/height) > .01:
+        raise ValueError('Unexpected display geometry')
+    boxes = []
+    for node in nodes:
+        if node['package']!=profile.package or node['enabled']!='true':
+            continue
+        if node['clickable']!='true' or node['password']=='true':
+            continue
+        if 'parent' in target and node['parent']!=target['parent']:
+            continue
+        if 'role' in target and node['class']!=target['role']:
+            continue
+        if 'id' in target:
+            if node['resource-id']!=target['id']:
+                continue
+        elif node['text']!=target['text']:
+            continue
+        x,y,r,b = map(int,re.findall(r'-?\d+',node['bounds']))
+        box = [round(x*width/w),round(y*height/h),round((r-x)*width/w),round((b-y)*height/h)]
+        if case_lab.in_region(target,box,width,height):
+            boxes.append(box)
+    return case_lab.unique_box(boxes,width,height)
+
+
+def capture_target(app, session, event, point):
+    scope,_,package,targets=app.capture_case
+    if targets is None or scope!=(event['session'],event['owner_revision'],app.grants.entries.get('shell')):
+        return
+    if len(targets)>=100:
+        raise ValueError('Stop recording after 100 gestures')
+    app.grants.require('shell')
+    def foreground():
+        out=session.adb('shell','dumpsys window | grep mCurrentFocus=Window',timeout=3).stdout.decode()
+        if not re.search(r'\s'+re.escape(package)+r'(?=[/} ])',out):
+            raise ValueError('Wrong foreground while recording')
+    foreground()
+    nodes=mirror_mcp.read_ui_state(session,'','uiautomator',deadline=time.monotonic()+6)
+    size=session.adb('shell','wm size',timeout=2).stdout.decode()
+    w,h=map(int,re.findall(r'(\d+)x(\d+)',size)[-1])
+    if (w>h)!=(point['width']>point['height']):
+        w,h=h,w
+    if abs(w/h-point['width']/point['height'])>.01:
+        raise ValueError('Recording geometry changed')
+    buttons=[]
+    for n in nodes:
+        if (n['package']==package and n['class']=='android.widget.Button' and n['enabled']=='true'
+            and n['clickable']=='true' and n['password']!='true'):
+            left,top,right,bottom=map(int,re.findall(r'-?\d+',n['bounds']))
+            buttons.append(dict(box=(left,top,right-left,bottom-top),id=n['resource-id'],text=n['text']))
+    foreground()
+    app.grants.require('shell')
+    targets.append(run_extras.button_at(buttons,point['x']*w/point['width'],point['y']*h/point['height']))

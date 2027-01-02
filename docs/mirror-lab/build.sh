@@ -18,7 +18,7 @@ elif [[ ${1:-fixed} != fixed ]]; then
     exit 2
 fi
 javac -source 8 -target 8 -cp "$jar" -d . Demo.java
-d8 --lib "$jar" --min-api 26 --output . io/github/soloong/mirrorstory/Demo.class
+d8 --lib "$jar" --min-api 26 --output . io/github/soloong/mirrorstory/Demo*.class
 aapt package -f -M AndroidManifest.xml -I "$jar" -F base.apk
 aapt add base.apk classes.dex
 zipalign -f 4 base.apk aligned.apk

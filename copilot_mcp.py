@@ -80,6 +80,12 @@ def handle(message):
             'read_only': [t['name'] for t in TOOLS if t.get('annotations', {}).get('readOnlyHint')],
             'client_management':['mirror_cancel'],
             'automatic_test_only': [t['name'] for t in TOOLS if t['name'] not in READS and t['name']!='mirror_cancel']})
+    elif name == 'mirror_case_lab':
+        from case_lab import review
+        try:
+            result = core.text_result(review(args, 'android'))
+        except ValueError as exc:
+            return {**response, 'error': {'code': -32602, 'message': str(exc)}}
     elif group == 'control':
         return control(message)
     elif group:

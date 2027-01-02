@@ -195,8 +195,8 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(lane.read.call_count,1)
 
     def test_catalog_complete(self):
-        self.assertEqual(len(cp.TOOLS),66)
-        self.assertEqual(len(set(t['name'] for t in cp.TOOLS)),66)
+        self.assertEqual(len(cp.TOOLS),67)
+        self.assertEqual(len(set(t['name'] for t in cp.TOOLS)),67)
         for t in cp.TOOLS:
             name=t['name']
             if name not in ('mirror_tasks','mirror_cancel','mirror_windows','mirror_capabilities'):

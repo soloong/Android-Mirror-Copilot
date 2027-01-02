@@ -462,3 +462,7 @@ python3 -B desktop.py --desktop-ocr
 [安装与升级 / Install](INSTALL.md) · [中文使用手册](GUIDE.zh-CN.md) · [MCP](AGENT-GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [MIT](LICENSE) · [Third-party notices](THIRD_PARTY.md)
 
 Android is a trademark of Google LLC. This independent project is not affiliated with Google or Microsoft.
+
+## Case Lab
+
+[양쪽 플랫폼에서 재생, Maestro 가져오기 및 JUnit 보고서 (소스 빌드)](docs/case-lab.md).

@@ -28,7 +28,8 @@ For grants, destructive actions and file restrictions see [the agent guide](../A
 | `mirror_apk_info` | R | — | `package*`, `refresh`, `window_id`, `task_timeout_ms` | installed, version_code, apk_sha256 |
 | `mirror_cancel` | Client | — | `task_id*` | requested |
 | `mirror_capabilities` | R | — | `window_id`, `task_timeout_ms` | window_id, current.mode, current.grants, read_only, automatic_test_only |
-| `mirror_case_record_start` | W | — | `package*`, `window_id`, `task_timeout_ms` | recording, package |
+| `mirror_case_lab` | R | — | `operation*`, `bindings`, `source`, `plan`, `reports`, `har`, `window_id`, `task_timeout_ms` | plan, runs, junit, markdown |
+| `mirror_case_record_start` | W | — | `package*`, `semantic`, `window_id`, `task_timeout_ms` | recording, package |
 | `mirror_case_record_stop` | W | — | `window_id`, `task_timeout_ms` | recording, plan |
 | `mirror_clear_app_data` | W | — | `package*`, `confirm*`, `window_id`, `task_timeout_ms` | ok, exit_code, operation |
 | `mirror_click_text` | W | — | `text*`, `verify_text`, `timeout_ms`, `window_id`, `task_timeout_ms` | sent, matched, operation |
@@ -64,7 +65,7 @@ For grants, destructive actions and file restrictions see [the agent guide](../A
 | `mirror_record_status` | R | — | `window_id`, `task_timeout_ms` | active, frames, path |
 | `mirror_record_stop` | W | — | `window_id`, `task_timeout_ms` | active, frames, path |
 | `mirror_regression_compare` | W | — | `baselines*`, `window_id`, `task_timeout_ms` | comparisons |
-| `mirror_regression_start` | W | — | `plan*`, `rounds`, `baseline`, `confirm*`, `archive`, `window_id`, `task_timeout_ms` | run_id, state |
+| `mirror_regression_start` | W | — | `matrix`, `video`, `plan*`, `rounds`, `baseline`, `confirm*`, `archive`, `window_id`, `task_timeout_ms` | run_id, state |
 | `mirror_response` | R | — | `conditions*`, `mode`, `timeout_ms`, `interval_ms`, `after_operation*`, `window_id`, `task_timeout_ms` | matched, operation, operation_to_display_ms |
 | `mirror_run_case` | R | — | `title`, `steps*`, `stop_on_failure`, `window_id`, `task_timeout_ms` | title, passed, failed, skipped, steps |
 | `mirror_run_script` | W | — | `script*`, `interval_ms`, `marker_id`, `window_id`, `task_timeout_ms` | run_id |

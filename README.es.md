@@ -462,3 +462,7 @@ El primer comando descarga y verifica los archivos OCR. Para mostrar las ventana
 [安装与升级 / Install](INSTALL.md) · [中文使用手册](GUIDE.zh-CN.md) · [MCP](AGENT-GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [MIT](LICENSE) · [Third-party notices](THIRD_PARTY.md)
 
 Android is a trademark of Google LLC. This independent project is not affiliated with Google or Microsoft.
+
+## Case Lab
+
+[Reproducción en ambas plataformas, importación de Maestro e informes JUnit (compilación local)](docs/case-lab.md).

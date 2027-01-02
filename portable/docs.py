@@ -19,6 +19,7 @@ tasks [task_id, name, window_id, elapsed_ms]
 cancel requested
 case_record_start recording, package
 case_record_stop recording, plan
+case_lab plan, runs, junit, markdown
 regression_start run_id, state
 regression_compare comparisons
 runtime pid, cpu_pct, pss_kb, threads, services, recent_events
