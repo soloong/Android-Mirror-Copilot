@@ -32,7 +32,9 @@ def verify(w, h):
     profile.app = SimpleNamespace(session=session)
     shell("am start -S -W -n io.github.soloong.mirrorstory/.Demo")
     regression.focused(profile)
-    gesture = case_lab.swipe({"relative": [0.12, 0.8, 0.12, 0.4]}, w, h)
+    # Wait for the entrance animation, then swipe above both buttons.
+    time.sleep(0.6)
+    gesture = case_lab.swipe({"relative": [0.35, 0.45, 0.35, 0.2]}, w, h)
     shell("input swipe {x} {y} {end_x} {end_y} 200".format(**gesture))
     run = {"state": "completed", "verdict": "passed"}
     for i, expected in enumerate(("Swiped up", "Passed", "Ready"), 1):
