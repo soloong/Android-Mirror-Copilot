@@ -3,6 +3,6 @@ Type=Application
 Name=Mirror Copilot for Android
 Comment=Open the device mirror
 Icon=smartphone
-Exec=sh -c "cd \\"\\$(dirname -- \\"\\$1\\")\\" && exec sh ./Start.sh" sh %k
+Exec=sh -c "cd \\"\\$(dirname -- \\"\\${GIO_LAUNCHED_DESKTOP_FILE:-$*}\\")\\" && exec sh ./Start.sh" sh %k
 Terminal=false
 Categories=Development;Utility;
