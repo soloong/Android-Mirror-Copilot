@@ -1,5 +1,5 @@
 {
-  "version": "3.1.0",
+  "version": "3.2.0",
   "tools": [
     {
       "name": "mirror_capabilities",
@@ -1050,6 +1050,58 @@
                 "absent": {
                   "type": "boolean",
                   "default": false
+                },
+                "region": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "原投屏像素 [x,y,宽,高]"
+                },
+                "vision": {
+                  "type": "object",
+                  "required": [
+                    "tool",
+                    "color"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string",
+                      "enum": [
+                        "find_color"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "pattern": "^#?[0-9A-Fa-f]{6}$"
+                    },
+                    "min_pixels": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "default": 1
+                    },
+                    "tolerance": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255,
+                      "default": 0,
+                      "description": "RGB 各通道最大允许误差（含边界）"
+                    },
+                    "region": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "description": "原投屏像素 [x,y,宽,高]"
+                    }
+                  }
                 }
               }
             },
@@ -1203,6 +1255,58 @@
                 "absent": {
                   "type": "boolean",
                   "default": false
+                },
+                "region": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "原投屏像素 [x,y,宽,高]"
+                },
+                "vision": {
+                  "type": "object",
+                  "required": [
+                    "tool",
+                    "color"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string",
+                      "enum": [
+                        "find_color"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "pattern": "^#?[0-9A-Fa-f]{6}$"
+                    },
+                    "min_pixels": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "default": 1
+                    },
+                    "tolerance": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255,
+                      "default": 0,
+                      "description": "RGB 各通道最大允许误差（含边界）"
+                    },
+                    "region": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "description": "原投屏像素 [x,y,宽,高]"
+                    }
+                  }
                 }
               }
             },
@@ -1366,6 +1470,58 @@
                       "absent": {
                         "type": "boolean",
                         "default": false
+                      },
+                      "region": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "description": "原投屏像素 [x,y,宽,高]"
+                      },
+                      "vision": {
+                        "type": "object",
+                        "required": [
+                          "tool",
+                          "color"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "tool": {
+                            "type": "string",
+                            "enum": [
+                              "find_color"
+                            ]
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#?[0-9A-Fa-f]{6}$"
+                          },
+                          "min_pixels": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                          },
+                          "tolerance": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "default": 0,
+                            "description": "RGB 各通道最大允许误差（含边界）"
+                          },
+                          "region": {
+                            "type": "array",
+                            "minItems": 4,
+                            "maxItems": 4,
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "description": "原投屏像素 [x,y,宽,高]"
+                          }
+                        }
                       }
                     }
                   },

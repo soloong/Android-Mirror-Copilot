@@ -18,26 +18,26 @@ Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 [![先上滑，再点击一次。示例页应该显示 Passed，却回到了 Ready。看两端修复前后的实测帧。](docs/replay-zh.gif)](https://cdn.jsdelivr.net/gh/soloong/Android-Mirror-Copilot@c23fda0/docs/first-tap/ZH.mp4)
 
-**3.1.0** · 右侧「运行时诊断与性能追踪」支持进程采样、短时 Perfetto 追踪及本机 HTML 和 JSON 报告。[CLI 与完整 MCP](docs/cli.md#runtime-profiling) 也可使用，需要自动测试模式和 Shell 授权。 录制投屏操作，审查自动生成的用例，重复回放并与基准报告对比。[回归用法](docs/cli.md#regression)。
+**3.2.0** · 右侧「运行时诊断与性能追踪」支持进程采样、短时 Perfetto 追踪及本机 HTML 和 JSON 报告。[CLI 与完整 MCP](docs/cli.md#runtime-profiling) 也可使用，需要自动测试模式和 Shell 授权。 录制投屏操作，审查自动生成的用例，重复回放并与基准报告对比。[回归用法](docs/cli.md#regression)。
 
 Windows 和 Linux 支持双击启动。让测试应用走本地代理即可模拟慢速网络，无需更改电脑网络设置。
 
 <a id="get-app"></a>
 
-## 下载安装包 · [v3.1.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.1.0)
+## 下载安装包 · [v3.2.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.2.0)
 
 | 安装包 | 启动方式 |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-macOS-universal.dmg) | 拖入「应用程序」 |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-linux-x64.zip) | `sh Start.sh` |
-| [通用便携版 · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.2.0/Mirror-Copilot-for-Android-3.2.0-macOS-universal.dmg) | 拖入「应用程序」 |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.2.0/Mirror-Copilot-for-Android-3.2.0-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.2.0/Mirror-Copilot-for-Android-3.2.0-linux-x64.zip) | `sh Start.sh` |
+| [通用便携版 · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.2.0/Mirror-Copilot-for-Android-3.2.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 3.1.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/mirror-copilot-3.1.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 原注册名 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 3.2.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.2.0/mirror-copilot-3.2.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 原注册名 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 MCPB 仅提供只读能力。启动投屏后，用支持 Node.js 18+ 的客户端导入。控制设备请使用 Full stdio，无需开启 HTTP。 `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/SHA256SUMS-3.1.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/SBOM-3.1.0.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.2.0/SHA256SUMS-3.2.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.2.0/SBOM-3.2.0.cdx.json)
 
 macOS 版使用本地临时签名，未经 Apple 公证。Windows 和 Linux 版尚处于试用阶段。ZIP 需要完整解压。通用便携版另需 Python 3.9 或以上版本，便携版需使用支持 H.264 WebCodecs 的 Chrome 或 Edge。
 
@@ -53,6 +53,14 @@ macOS 版使用本地临时签名，未经 Apple 公证。Windows 和 Linux 版�
 | --- | --- | --- |
 | Lite · `android_copilot_lite` · `--lite` | 只读，查看文字、画面、焦点、设备和视频状态 | `mirror_windows` → `mirror_status` |
 | Full · `android_copilot` | 读屏与断言。用户授权并切到自动测试后可发送输入 | `mirror_capabilities` → `current.mode`, `current.grants` |
+
+Lite 提供 21 个只读工具。开启投屏后，Android 和 iOS 都能运行下面的 OCR 断言。3 秒内出现 “Ready” 即通过，不会发送点击。
+
+```json
+{"name":"mirror_run_case","arguments":{"steps":[{"conditions":[{"ocr":"Ready"}],"timeout_ms":3000}]}}
+```
+
+[Lite MCP](docs/tools.md) · `mirror_find_color` · `mirror_find_image` · `mirror_compare` · `mirror_wait_visual`
 
 `window_id` · 每次传入所选窗口的 ID，重连后重新核对。 [工具参数与返回值](docs/tools.md) · [命令行](docs/cli.md) · [故障排查](docs/troubleshooting.md)
 
@@ -147,8 +155,8 @@ Mirror Copilot for Android 提供 Android 实时投屏、文字识别、录屏�
 
 | 客户端 | Lite 接入方式 | macOS 实测范围 |
 | --- | --- | --- |
-| **Codex** 0.180.0-alpha.5.1 | `~/.codex/config.toml` · `mcp_servers` | 发现 8 个工具 |
-| **Cursor CLI** 2026.12.29-c9d2c23 | `.cursor/mcp.json` · `agent mcp list-tools android_copilot_lite` | 发现 8 个工具 |
+| **Codex** 0.180.0-alpha.5.1 | `~/.codex/config.toml` · `mcp_servers` | v3.1 · 发现 8 个工具 |
+| **Cursor CLI** 2026.12.29-c9d2c23 | `.cursor/mcp.json` · `agent mcp list-tools android_copilot_lite` | v3.1 · 发现 8 个工具 |
 | **Claude Code** 2.1.358 | `.mcp.json` · `mcpServers` · `claude mcp list` | 已连接 |
 | **Gemini CLI** 0.74.1 | `~/.gemini/settings.json` · `gemini mcp list` | 已连接 |
 | **Qwen Code** 0.34.0 | `~/.qwen/settings.json` · `qwen mcp list` | 已连接 |
@@ -354,7 +362,7 @@ tool_timeout_sec = 200
 
 在「诊断与操作记录 → AI 客户端 · MCP」选客户端和权限，点击「连接自检」，再复制 stdio 配置并合并到客户端。支持生成 Codex、Claude Code、Gemini CLI、Cursor、VS Code、Qwen Code、OpenCode 和通用 JSON 配置。重载后先询问“当前投屏连接正常吗？”。仅 OCR 模式请问“画面上有哪些文字？”。参见 [通用指南](AGENT-GUIDE.md)。
 
-- 精简只读默认提供 8 项工具。仅 OCR 提供 3 项文字工具。完整配置提供的工具以运行时列表为准，仍按窗口和控制模式授权。更换权限时请移除客户端已有的更高权限配置。
+- 精简只读默认提供 21 项工具。仅 OCR 提供 3 项文字工具。完整配置提供的工具以运行时列表为准，仍按窗口和控制模式授权。更换权限时请移除客户端已有的更高权限配置。
 - 在主窗口可临时开启本机 HTTP，只提供精简只读工具。复制的通用 JSON 含独立令牌。关闭或重启后，旧配置失效。请勿分享。具有本机文件或命令权限的客户端仍可独立访问其有权使用的资源。
 - 连接自检启动所选的本机 MCP 进程，核对版本、工具列表及 Ping，完整和精简还检查连接状态。客户端是否完成配置需在该客户端中验证。
 - 调用统计按工具汇总本次运行最近 100 次后端请求，包含自检。统计不保存参数、截图和正文。耗时不含模型生成。详细测试见 [检查记录](MCP-AUDIT.md)。
@@ -460,7 +468,7 @@ OCR 资源未纳入 Git，首次克隆需运行 `python3 ocr-lab/prepare.py`。�
 
 ## 命令行和像素识别
 
-[应用管理、文件上传和文本输入 · MCP / CLI (3.1.0)](AGENT-GUIDE.md#apps-and-files)
+[应用管理、文件上传和文本输入 · MCP / CLI (3.2.0)](AGENT-GUIDE.md#apps-and-files)
 
 应用保持运行。DMG 中的「安装命令行.command」可选安装符号链接到 ~/.local/bin/android-copilot，已有同名文件时保留原文件。若该目录不在 PATH 中请使用完整路径。开发时可用项目根目录的 ./android-copilot。命令输出 JSON，错误写到标准错误，退出码非零。图片默认写入新文件，避免覆盖。
 

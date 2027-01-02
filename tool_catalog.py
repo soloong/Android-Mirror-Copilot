@@ -1,7 +1,7 @@
 """Public tool schemas and permission classification."""
 import vision
 
-VERSION = '3.1.0'
+VERSION = '3.2.0'
 PROTOCOL_VERSIONS = ('2025-11-25', '2025-06-18', '2025-03-26')
 PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
 

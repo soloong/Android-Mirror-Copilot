@@ -2,17 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.soloong/android-mirror-copilot",
   "title": "Mirror Copilot for Android",
-  "description": "Android testing for AI agents via MCP and CLI. Read-only MCPB. Authorized control via Full stdio.",
+  "description": "21 read-only Android tools for local OCR, visual checks and multi-step assertions. Requires desktop.",
   "repository": {
     "url": "https://github.com/soloong/Android-Mirror-Copilot",
     "source": "github"
   },
-  "version": "3.1.0",
+  "version": "3.2.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/mirror-copilot-3.1.0.mcpb",
-      "fileSha256": "32c25fc3490de6d218dcf547272c62098f8456cb649338d93b4c4e78fcaf5d77",
+      "identifier": "https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.2.0/mirror-copilot-3.2.0.mcpb",
+      "fileSha256": "fcdf4c4976b4401a8652899ca14c1c37f01f81a4585d6943798aa5aaaa8ac0b9",
       "transport": {
         "type": "stdio"
       }

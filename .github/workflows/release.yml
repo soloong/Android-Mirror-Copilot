@@ -1,12 +1,12 @@
 name: Publish verified packages
 on:
   push:
-    tags: ['v3.1.0', 'registry-android-3.1.0']
+    tags: ['v3.2.0', 'registry-android-3.2.0']
 permissions:
   contents: read
 jobs:
   release:
-    if: github.repository == 'soloong/Android-Mirror-Copilot' && github.ref == 'refs/tags/v3.1.0'
+    if: github.repository == 'soloong/Android-Mirror-Copilot' && github.ref == 'refs/tags/v3.2.0'
     runs-on: macos-15
     timeout-minutes: 20
     permissions:
@@ -27,27 +27,27 @@ jobs:
           for target in portable windows-x64 linux-x64; do
             python3 -B portable/build.py "$target"
           done
-          python3 -B portable/sbom.py > dist/SBOM-3.1.0.cdx.json
+          python3 -B portable/sbom.py > dist/SBOM-3.2.0.cdx.json
           cd dist
-          shasum -a 256 Mirror-Copilot-for-Android-3.1.0-{macOS-universal.dmg,linux-x64.zip,windows-x64.zip,portable.zip} mirror-copilot-3.1.0.mcpb SBOM-3.1.0.cdx.json > SHA256SUMS-3.1.0.txt
-          shasum -a 256 -c SHA256SUMS-3.1.0.txt
+          shasum -a 256 Mirror-Copilot-for-Android-3.2.0-{macOS-universal.dmg,linux-x64.zip,windows-x64.zip,portable.zip} mirror-copilot-3.2.0.mcpb SBOM-3.2.0.cdx.json > SHA256SUMS-3.2.0.txt
+          shasum -a 256 -c SHA256SUMS-3.2.0.txt
       - name: Publish tag attachments
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title 'Mirror Copilot for Android 3.1.0' \
+            --title 'Mirror Copilot for Android 3.2.0' \
             --notes-file ../docs/release.md \
-            Mirror-Copilot-for-Android-3.1.0-{macOS-universal.dmg,linux-x64.zip,windows-x64.zip,portable.zip} \
-            mirror-copilot-3.1.0.mcpb SBOM-3.1.0.cdx.json SHA256SUMS-3.1.0.txt
+            Mirror-Copilot-for-Android-3.2.0-{macOS-universal.dmg,linux-x64.zip,windows-x64.zip,portable.zip} \
+            mirror-copilot-3.2.0.mcpb SBOM-3.2.0.cdx.json SHA256SUMS-3.2.0.txt
   registry:
     needs: release
     # Allow a Registry retry without recreating the GitHub release.
     if: >-
       !cancelled() && github.repository == 'soloong/Android-Mirror-Copilot' &&
       (needs.release.result == 'success' ||
-       (github.ref == 'refs/tags/registry-android-3.1.0' && needs.release.result == 'skipped'))
+       (github.ref == 'refs/tags/registry-android-3.2.0' && needs.release.result == 'skipped'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -61,7 +61,7 @@ jobs:
         run: |
           python3 -B mcpb/build.py --check
           curl -fsSL --retry 4 --retry-all-errors "$(jq -r '.packages[0].identifier' server.json)" -o "$RUNNER_TEMP/check.mcpb"
-          cmp "$RUNNER_TEMP/check.mcpb" dist/mirror-copilot-3.1.0.mcpb
+          cmp "$RUNNER_TEMP/check.mcpb" dist/mirror-copilot-3.2.0.mcpb
       - name: Publish with GitHub OIDC
         run: |
           archive=mcp-publisher_linux_amd64.tar.gz

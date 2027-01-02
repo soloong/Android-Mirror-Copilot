@@ -6,8 +6,8 @@
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleExecutable</key><string>MirrorCopilot</string>
 <key>CFBundleIconFile</key><string>Mirror.icns</string>
-<key>CFBundleShortVersionString</key><string>3.1.0</string>
-<key>CFBundleVersion</key><string>38</string>
+<key>CFBundleShortVersionString</key><string>3.2.0</string>
+<key>CFBundleVersion</key><string>39</string>
 <key>LSMinimumSystemVersion</key><string>14.5</string>
 <key>NSMicrophoneUsageDescription</key><string>点击语音输入时，读取最多十秒的导航口令。</string>
 <key>NSSpeechRecognitionUsageDescription</key><string>离线识别导航口令，需预览并确认后才会操作设备。</string>

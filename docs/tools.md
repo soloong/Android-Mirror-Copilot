@@ -27,21 +27,21 @@ For grants, destructive actions and file restrictions see [the agent guide](../A
 | `mirror_adb_shell` | W | — | `command*`, `window_id`, `task_timeout_ms` | exit_code, timed_out, truncated |
 | `mirror_apk_info` | R | — | `package*`, `refresh`, `window_id`, `task_timeout_ms` | installed, version_code, apk_sha256 |
 | `mirror_cancel` | Client | — | `task_id*` | requested |
-| `mirror_capabilities` | R | — | `window_id`, `task_timeout_ms` | window_id, current.mode, current.grants, read_only, automatic_test_only |
+| `mirror_capabilities` | R | `window_id` | `window_id`, `task_timeout_ms` | window_id, current.mode, current.grants, read_only, automatic_test_only |
 | `mirror_case_lab` | R | — | `operation*`, `bindings`, `source`, `plan`, `reports`, `har`, `window_id`, `task_timeout_ms` | plan, runs, junit, markdown |
 | `mirror_case_record_start` | W | — | `package*`, `semantic`, `window_id`, `task_timeout_ms` | recording, package |
 | `mirror_case_record_stop` | W | — | `window_id`, `task_timeout_ms` | recording, plan |
 | `mirror_clear_app_data` | W | — | `package*`, `confirm*`, `window_id`, `task_timeout_ms` | ok, exit_code, operation |
 | `mirror_click_text` | W | — | `text*`, `verify_text`, `timeout_ms`, `window_id`, `task_timeout_ms` | sent, matched, operation |
-| `mirror_compare` | R | — | `box`, `tolerance`, `frame_id`, `reference_id`, `include_png`, `window_id`, `task_timeout_ms` | frame_id or changed_pixels, identical, ratio |
+| `mirror_compare` | R | `box`, `tolerance`, `frame_id`, `reference_id`, `include_png`, `window_id` | `box`, `tolerance`, `frame_id`, `reference_id`, `include_png`, `window_id`, `task_timeout_ms` | frame_id or changed_pixels, identical, ratio |
 | `mirror_device_info` | R | — | `package`, `refresh`, `window_id`, `task_timeout_ms` | model, sdk, android, version_name |
 | `mirror_devices` | R | `window_id` | `window_id`, `task_timeout_ms` | [serial, state, model] |
-| `mirror_diagnose` | R | — | `window_id`, `task_timeout_ms` | queues, devices, adb_list_ms |
+| `mirror_diagnose` | R | `window_id` | `window_id`, `task_timeout_ms` | queues, devices, adb_list_ms |
 | `mirror_display_screenshot` | R | — | `display_id`, `transport`, `physical_id`, `mode`, `window_id`, `task_timeout_ms` | displays or image + source, image_width, image_height |
-| `mirror_find_color` | R | — | `box`, `tolerance`, `frame_id`, `color*`, `window_id`, `task_timeout_ms` | matched, pixels, bounds, first |
-| `mirror_find_image` | R | — | `box`, `tolerance`, `frame_id`, `template_id`, `template_box`, `png_base64`, `limit`, `window_id`, `task_timeout_ms` | matched, matches, truncated |
+| `mirror_find_color` | R | `color*`, `box`, `tolerance`, `frame_id`, `window_id` | `box`, `tolerance`, `frame_id`, `color*`, `window_id`, `task_timeout_ms` | matched, pixels, bounds, first |
+| `mirror_find_image` | R | `box`, `tolerance`, `frame_id`, `template_id`, `template_box`, `png_base64`, `limit`, `window_id` | `box`, `tolerance`, `frame_id`, `template_id`, `template_box`, `png_base64`, `limit`, `window_id`, `task_timeout_ms` | matched, matches, truncated |
 | `mirror_find_text` | R | `text*`, `window_id` | `box`, `engine`, `min_score`, `text*`, `window_id`, `task_timeout_ms` | lines, frame, recognition_ms |
-| `mirror_inspect` | R | — | `source`, `incremental`, `window_id`, `task_timeout_ms` | lines, ui, truncated |
+| `mirror_inspect` | R | `source`, `incremental`, `window_id` | `source`, `incremental`, `window_id`, `task_timeout_ms` | lines, ui, truncated |
 | `mirror_install_apk` | W | — | `path*`, `replace`, `confirm*`, `window_id`, `task_timeout_ms` | ok, exit_code, operation |
 | `mirror_launch_link` | W | — | `uri*`, `package*`, `window_id`, `task_timeout_ms` | ok, operation, output |
 | `mirror_list_apps` | R | — | `contains`, `include_system`, `limit`, `window_id`, `task_timeout_ms` | user_id, packages, total, truncated |
@@ -49,7 +49,7 @@ For grants, destructive actions and file restrictions see [the agent guide](../A
 | `mirror_log_sync` | W | — | `enabled*`, `window_id`, `task_timeout_ms` | sync_log, log_serial |
 | `mirror_map_point` | R | — | `screenshot_id*`, `x*`, `y*`, `window_id`, `task_timeout_ms` | x, y, width, height |
 | `mirror_mark` | W | — | `label*`, `window_id`, `task_timeout_ms` | operation, marker |
-| `mirror_observe` | R | — | `condition`, `box`, `ignore`, `threshold`, `delta`, `timeout_ms`, `stable_ms`, `baseline_id`, `after_operation`, `window_id`, `task_timeout_ms` | matched, baseline_id, elapsed_ms |
+| `mirror_observe` | R | `condition`, `box`, `ignore`, `threshold`, `delta`, `timeout_ms`, `stable_ms`, `baseline_id`, `after_operation`, `window_id` | `condition`, `box`, `ignore`, `threshold`, `delta`, `timeout_ms`, `stable_ms`, `baseline_id`, `after_operation`, `window_id`, `task_timeout_ms` | matched, baseline_id, elapsed_ms |
 | `mirror_ocr` | R | `window_id` | `box`, `engine`, `min_score`, `window_id`, `task_timeout_ms` | lines, frame, recognition_ms |
 | `mirror_operation_history` | R | — | `limit`, `window_id`, `task_timeout_ms` | operations, sync_log, server_time_ms |
 | `mirror_preheat` | R | — | `display_id*`, `window_id`, `task_timeout_ms` | display_id, state |
@@ -66,8 +66,8 @@ For grants, destructive actions and file restrictions see [the agent guide](../A
 | `mirror_record_stop` | W | — | `window_id`, `task_timeout_ms` | active, frames, path |
 | `mirror_regression_compare` | W | — | `baselines*`, `window_id`, `task_timeout_ms` | comparisons |
 | `mirror_regression_start` | W | — | `matrix`, `video`, `plan*`, `rounds`, `baseline`, `confirm*`, `archive`, `window_id`, `task_timeout_ms` | run_id, state |
-| `mirror_response` | R | — | `conditions*`, `mode`, `timeout_ms`, `interval_ms`, `after_operation*`, `window_id`, `task_timeout_ms` | matched, operation, operation_to_display_ms |
-| `mirror_run_case` | R | — | `title`, `steps*`, `stop_on_failure`, `window_id`, `task_timeout_ms` | title, passed, failed, skipped, steps |
+| `mirror_response` | R | `conditions*`, `mode`, `timeout_ms`, `interval_ms`, `after_operation*`, `window_id` | `conditions*`, `mode`, `timeout_ms`, `interval_ms`, `after_operation*`, `window_id`, `task_timeout_ms` | matched, operation, operation_to_display_ms |
+| `mirror_run_case` | R | `title`, `steps*`, `stop_on_failure`, `window_id` | `title`, `steps*`, `stop_on_failure`, `window_id`, `task_timeout_ms` | title, passed, failed, skipped, steps |
 | `mirror_run_script` | W | — | `script*`, `interval_ms`, `marker_id`, `window_id`, `task_timeout_ms` | run_id |
 | `mirror_runtime` | W | — | `package*`, `window_id`, `task_timeout_ms` | pid, cpu_pct, pss_kb, threads, services, recent_events |
 | `mirror_screenshot` | R | `window_id` | `after_operation`, `after_screenshot`, `timeout_ms`, `mode`, `box`, `window_id`, `task_timeout_ms` | image + screenshot_id, box, source |
@@ -87,10 +87,10 @@ For grants, destructive actions and file restrictions see [the agent guide](../A
 | `mirror_sync_displays` | R | — | `display_id*`, `max_skew_ms`, `window_id`, `task_timeout_ms` | within_skew, secondary_minus_main_ms, main_age_ms |
 | `mirror_tap` | W | — | `x*`, `y*`, `width`, `height`, `screenshot_id`, `duration_ms`, `window_id`, `task_timeout_ms` | id, status |
 | `mirror_tasks` | R | — | {} | [task_id, name, window_id, elapsed_ms] |
-| `mirror_timeline` | R | — | `capture_id`, `limit`, `window_id`, `task_timeout_ms` | enabled, captures |
+| `mirror_timeline` | R | `capture_id`, `limit`, `window_id` | `capture_id`, `limit`, `window_id`, `task_timeout_ms` | enabled, captures |
 | `mirror_ui_state` | R | `window_id` | `contains`, `source`, `window_id`, `task_timeout_ms` | focused, nodes, source |
 | `mirror_uninstall_apk` | W | — | `package*`, `confirm*`, `window_id`, `task_timeout_ms` | ok, exit_code, operation |
-| `mirror_visual_focus` | R | — | `color*`, `box`, `frame_id`, `tolerance`, `min_size`, `limit`, `window_id`, `task_timeout_ms` | candidates, count, unique |
-| `mirror_wait_text` | R | — | `box`, `engine`, `min_score`, `text*`, `timeout_ms`, `window_id`, `task_timeout_ms` | lines, attempts, timed_out |
-| `mirror_wait_visual` | R | — | `conditions*`, `mode`, `timeout_ms`, `interval_ms`, `window_id`, `task_timeout_ms` | matched, attempts, elapsed_ms |
+| `mirror_visual_focus` | R | `color*`, `box`, `tolerance`, `frame_id`, `min_size`, `limit`, `window_id` | `color*`, `box`, `frame_id`, `tolerance`, `min_size`, `limit`, `window_id`, `task_timeout_ms` | candidates, count, unique |
+| `mirror_wait_text` | R | `text*`, `box`, `engine`, `min_score`, `timeout_ms`, `window_id` | `box`, `engine`, `min_score`, `text*`, `timeout_ms`, `window_id`, `task_timeout_ms` | lines, attempts, timed_out |
+| `mirror_wait_visual` | R | `conditions*`, `mode`, `timeout_ms`, `interval_ms`, `window_id` | `conditions*`, `mode`, `timeout_ms`, `interval_ms`, `window_id`, `task_timeout_ms` | matched, attempts, elapsed_ms |
 | `mirror_windows` | R | {} | {} | [window_id, serial, session, mode] |

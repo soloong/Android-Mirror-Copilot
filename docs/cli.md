@@ -53,7 +53,7 @@ usage: android-copilot [-h] [--device DEVICE | --window WINDOW] [--json]
                        {tools,windows,devices,status,diagnose,inspect,ocr,find,wait-text,click-text,list-apps,push-file,upload-file,install-apk,start-app,stop-app,uninstall-apk,clear-app-data,clean-apk,send-text,record,screenshot,find-color,find-image,compare,visual-focus,sync-displays,wait-visual,run-case,response,runtime,profile-start,profile-status,profile-stop,profile-report,case-record-start,case-record-stop,regression-start,regression-compare,call}
                        ...
 
-Mirror Copilot for Android 3.1.0 · 复用桌面投屏。输出 JSON，截图默认写入新文件。
+Mirror Copilot for Android 3.2.0 · 复用桌面投屏。输出 JSON，截图默认写入新文件。
 
 positional arguments:
   {tools,windows,devices,status,diagnose,inspect,ocr,find,wait-text,click-text,list-apps,push-file,upload-file,install-apk,start-app,stop-app,uninstall-apk,clear-app-data,clean-apk,send-text,record,screenshot,find-color,find-image,compare,visual-focus,sync-displays,wait-visual,run-case,response,runtime,profile-start,profile-status,profile-stop,profile-report,case-record-start,case-record-stop,regression-start,regression-compare,call}

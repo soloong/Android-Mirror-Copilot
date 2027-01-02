@@ -96,6 +96,13 @@ def checks_catalog(tool, region):
         'source': {'type':'string','enum':['activity_views','uiautomator']},
         'focused': {'type':'boolean'}, 'exact': {'type':'boolean'},
         'absent': {'type':'boolean','default':False}})
+    # Portable assertion subset shared with the iOS viewer's MCP service.
+    fields = condition['properties']
+    fields['region'] = region
+    fields['vision'] = dict(type='object', required=['tool','color'], additionalProperties=False,
+                            properties=dict(tool={'type':'string','enum':['find_color']},
+                                            color=fields['color'], min_pixels=fields['min_pixels'],
+                                            tolerance=TOLERANCE, region=region))
     props = {
         'conditions': dict(type='array', items=condition, minItems=1, maxItems=8,
                            description='每项选 ocr 文字、ui 控件、color、PNG、存帧模板或 reference_id 变化。控件树独立采样。absent 取反。'),
@@ -137,6 +144,20 @@ def prepare(step):
     for item in conditions:
         if not isinstance(item,dict) or type(item.get('absent',False)) is not bool:
             raise ValueError('视觉条件格式错误')
+        # Keep Android box/flat color syntax while accepting portable checks.
+        if 'vision' in item:
+            spec = item['vision']
+            if (set(item) - {'vision', 'absent'} or not isinstance(spec, dict)
+                    or spec.get('tool') != 'find_color' or 'color' not in spec
+                    or set(spec) - {'tool','color','region','min_pixels','tolerance'}):
+                raise ValueError('跨平台视觉条件仅支持 find_color')
+            item = dict(spec, absent=item.get('absent', False))
+            del item['tool']
+        if 'region' in item:
+            if 'box' in item or not ('ocr' in item or 'color' in item):
+                raise ValueError('region 仅适用于 OCR 或颜色，不能同时指定 box')
+            item = item.copy()
+            item['box'] = item.pop('region')
         fields = set(item)-{'box','tolerance','absent'}
         if 'ocr' in item or 'ui' in item:
             kind = 'ocr' if 'ocr' in item else 'ui'

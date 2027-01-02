@@ -1,12 +1,1006 @@
 {
-  "version": "3.1.0",
+  "version": "3.2.0",
   "tools": [
+    {
+      "name": "mirror_timeline",
+      "description": "只读当前窗口手动开启的变化历史与轨迹。指定 capture_id 取缩略图，不能用于输入坐标。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "capture_id": {
+            "type": "string",
+            "maxLength": 36
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_find_color",
+      "description": "在原投屏像素中查颜色，返回匹配像素数、整体包围框和首个匹配点。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string",
+            "pattern": "^#?[0-9A-Fa-f]{6}$"
+          },
+          "box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "原投屏像素 [x,y,宽,高]"
+          },
+          "tolerance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "default": 0,
+            "description": "RGB 各通道最大允许误差（含边界）"
+          },
+          "frame_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$",
+            "description": "可选，使用已保存的原始帧而非当前投屏"
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_find_image",
+      "description": "原尺寸模板定位。传 template_id 和 template_box 从存帧取模板，或传 PNG 的 base64。全透明像素跳过，按平均误差从小到大返回。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "原投屏像素 [x,y,宽,高]"
+          },
+          "tolerance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "default": 0,
+            "description": "RGB 各通道最大允许误差（含边界）"
+          },
+          "frame_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$",
+            "description": "可选，使用已保存的原始帧而非当前投屏"
+          },
+          "template_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "template_box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "原投屏像素 [x,y,宽,高]"
+          },
+          "png_base64": {
+            "type": "string",
+            "maxLength": 110000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 5
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_compare",
+      "description": "不传参数保存当前帧并返回 frame_id。传 reference_id 逐像素比较，返回变化像素数和范围。保存最近四帧，限同一投屏和尺寸。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "原投屏像素 [x,y,宽,高]"
+          },
+          "tolerance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "default": 0,
+            "description": "RGB 各通道最大允许误差（含边界）"
+          },
+          "frame_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$",
+            "description": "可选，使用已保存的原始帧而非当前投屏"
+          },
+          "reference_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "include_png": {
+            "type": "boolean",
+            "description": "保存时同时返回同一帧原尺寸 PNG"
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_visual_focus",
+      "description": "按指定高亮色检测连通的矩形焦点框或实心控件，测量像素宽高、中心和间距。仅为视觉候选，不能证明系统焦点。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string",
+            "pattern": "^#?[0-9A-Fa-f]{6}$"
+          },
+          "box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "原投屏像素 [x,y,宽,高]"
+          },
+          "tolerance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "default": 0,
+            "description": "RGB 各通道最大允许误差（含边界）"
+          },
+          "frame_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "min_size": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 4096,
+            "default": 12
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 5
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_response",
+      "description": "只读分析已有输入操作完成到首次采样命中视觉条件的收帧和显示耗时。受采样间隔影响。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string",
+                  "pattern": "^#?[0-9A-Fa-f]{6}$"
+                },
+                "template_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                "template_box": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "原投屏像素 [x,y,宽,高]"
+                },
+                "png_base64": {
+                  "type": "string",
+                  "maxLength": 110000
+                },
+                "reference_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                "box": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "原投屏像素 [x,y,宽,高]"
+                },
+                "tolerance": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255,
+                  "default": 0,
+                  "description": "RGB 各通道最大允许误差（含边界）"
+                },
+                "min_pixels": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 1
+                },
+                "ocr": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "min_score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "ui": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "resource-id",
+                    "text",
+                    "content-desc",
+                    "class"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "activity_views",
+                    "uiautomator"
+                  ]
+                },
+                "focused": {
+                  "type": "boolean"
+                },
+                "exact": {
+                  "type": "boolean"
+                },
+                "absent": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "region": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "原投屏像素 [x,y,宽,高]"
+                },
+                "vision": {
+                  "type": "object",
+                  "required": [
+                    "tool",
+                    "color"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string",
+                      "enum": [
+                        "find_color"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "pattern": "^#?[0-9A-Fa-f]{6}$"
+                    },
+                    "min_pixels": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "default": 1
+                    },
+                    "tolerance": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255,
+                      "default": 0,
+                      "description": "RGB 各通道最大允许误差（含边界）"
+                    },
+                    "region": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "description": "原投屏像素 [x,y,宽,高]"
+                    }
+                  }
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "description": "每项选 ocr 文字、ui 控件、color、PNG、存帧模板或 reference_id 变化。控件树独立采样。absent 取反。"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "all",
+              "any"
+            ],
+            "default": "all"
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 15000,
+            "default": 3000
+          },
+          "interval_ms": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 1000,
+            "default": 100
+          },
+          "after_operation": {
+            "type": "string"
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [
+          "after_operation",
+          "conditions"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_wait_visual",
+      "description": "只读等待 OCR、控件和像素条件。OCR 与像素同帧，控件树单独采样。返回命中、采样次数及各条件结果。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string",
+                  "pattern": "^#?[0-9A-Fa-f]{6}$"
+                },
+                "template_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                "template_box": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "原投屏像素 [x,y,宽,高]"
+                },
+                "png_base64": {
+                  "type": "string",
+                  "maxLength": 110000
+                },
+                "reference_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                "box": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "原投屏像素 [x,y,宽,高]"
+                },
+                "tolerance": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255,
+                  "default": 0,
+                  "description": "RGB 各通道最大允许误差（含边界）"
+                },
+                "min_pixels": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 1
+                },
+                "ocr": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "min_score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "ui": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "resource-id",
+                    "text",
+                    "content-desc",
+                    "class"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "activity_views",
+                    "uiautomator"
+                  ]
+                },
+                "focused": {
+                  "type": "boolean"
+                },
+                "exact": {
+                  "type": "boolean"
+                },
+                "absent": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "region": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "原投屏像素 [x,y,宽,高]"
+                },
+                "vision": {
+                  "type": "object",
+                  "required": [
+                    "tool",
+                    "color"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string",
+                      "enum": [
+                        "find_color"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "pattern": "^#?[0-9A-Fa-f]{6}$"
+                    },
+                    "min_pixels": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "default": 1
+                    },
+                    "tolerance": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255,
+                      "default": 0,
+                      "description": "RGB 各通道最大允许误差（含边界）"
+                    },
+                    "region": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "description": "原投屏像素 [x,y,宽,高]"
+                    }
+                  }
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "description": "每项选 ocr 文字、ui 控件、color、PNG、存帧模板或 reference_id 变化。控件树独立采样。absent 取反。"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "all",
+              "any"
+            ],
+            "default": "all"
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 15000,
+            "default": 3000
+          },
+          "interval_ms": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 1000,
+            "default": 100
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [
+          "conditions"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_run_case",
+      "description": "只读依次执行 OCR、控件树、像素断言，返回逐步报告。总等待预算最多 30 秒。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "在设备标签页和报告中显示的用例标题"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "conditions"
+              ],
+              "properties": {
+                "conditions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "color": {
+                        "type": "string",
+                        "pattern": "^#?[0-9A-Fa-f]{6}$"
+                      },
+                      "template_id": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{24}$"
+                      },
+                      "template_box": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "description": "原投屏像素 [x,y,宽,高]"
+                      },
+                      "png_base64": {
+                        "type": "string",
+                        "maxLength": 110000
+                      },
+                      "reference_id": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{24}$"
+                      },
+                      "box": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "description": "原投屏像素 [x,y,宽,高]"
+                      },
+                      "tolerance": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255,
+                        "default": 0,
+                        "description": "RGB 各通道最大允许误差（含边界）"
+                      },
+                      "min_pixels": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "default": 1
+                      },
+                      "ocr": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "min_score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "ui": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "field": {
+                        "type": "string",
+                        "enum": [
+                          "resource-id",
+                          "text",
+                          "content-desc",
+                          "class"
+                        ]
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "activity_views",
+                          "uiautomator"
+                        ]
+                      },
+                      "focused": {
+                        "type": "boolean"
+                      },
+                      "exact": {
+                        "type": "boolean"
+                      },
+                      "absent": {
+                        "type": "boolean",
+                        "default": false
+                      },
+                      "region": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "description": "原投屏像素 [x,y,宽,高]"
+                      },
+                      "vision": {
+                        "type": "object",
+                        "required": [
+                          "tool",
+                          "color"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "tool": {
+                            "type": "string",
+                            "enum": [
+                              "find_color"
+                            ]
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#?[0-9A-Fa-f]{6}$"
+                          },
+                          "min_pixels": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                          },
+                          "tolerance": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "default": 0,
+                            "description": "RGB 各通道最大允许误差（含边界）"
+                          },
+                          "region": {
+                            "type": "array",
+                            "minItems": 4,
+                            "maxItems": 4,
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "description": "原投屏像素 [x,y,宽,高]"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "description": "每项选 ocr 文字、ui 控件、color、PNG、存帧模板或 reference_id 变化。控件树独立采样。absent 取反。"
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "any"
+                  ],
+                  "default": "all"
+                },
+                "timeout_ms": {
+                  "type": "integer",
+                  "minimum": 100,
+                  "maximum": 15000,
+                  "default": 3000
+                },
+                "interval_ms": {
+                  "type": "integer",
+                  "minimum": 50,
+                  "maximum": 1000,
+                  "default": 100
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "stop_on_failure": {
+            "type": "boolean",
+            "default": true
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
     {
       "name": "mirror_windows",
       "description": "列出所有投屏窗口与会话。List windows.",
       "inputSchema": {
         "type": "object",
         "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_inspect",
+      "description": "只读并行获取投屏 OCR、视频状态和控件焦点。source=none 跳过 ADB。控件与视频分别采样。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "activity_views",
+              "auto",
+              "none"
+            ],
+            "default": "activity_views"
+          },
+          "incremental": {
+            "type": "boolean",
+            "default": true
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_diagnose",
+      "description": "只读检查设备授权、ADB 枚举耗时、连接阶段、最近错误、收帧和绘制状态。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_observe",
+      "description": "只读。baseline 建立画面基准，compare 比较，change 等变化，stable 等稳定。网格区域只供变化判断，精测用 PNG。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "compare",
+              "change",
+              "stable"
+            ],
+            "default": "change"
+          },
+          "box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "原投屏像素 [x,y,宽,高]"
+          },
+          "ignore": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "description": "原投屏像素 [x,y,宽,高]"
+            },
+            "maxItems": 8
+          },
+          "threshold": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1,
+            "default": 0.01
+          },
+          "delta": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255,
+            "default": 24
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 15000,
+            "default": 3000
+          },
+          "stable_ms": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 5000,
+            "default": 300
+          },
+          "baseline_id": {
+            "type": "string"
+          },
+          "after_operation": {
+            "type": "string"
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
         "required": [],
         "additionalProperties": false
       },
@@ -148,6 +1142,82 @@
         "required": [
           "text"
         ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_wait_text",
+      "description": "在本机等待指定文字出现，返回匹配行或超时。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "仅识别单行时传入投屏像素 [x,y,宽,高]，省略则识别整屏。"
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "wasm"
+            ],
+            "default": "auto",
+            "description": "macOS 整屏优先 Vision，单行和手动指定 wasm 使用 PP-OCR。"
+          },
+          "min_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "默认 Vision 0.3，WASM 0.6。可显式指定下限。"
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 30000,
+            "default": 5000
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mirror_capabilities",
+      "description": "List only Lite tools and current window status. 仅查询只读能力和当前窗口。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "可选。默认 main。仅在已查到真实窗口 ID 后才可指定，不要猜测。"
+          }
+        },
+        "required": [],
         "additionalProperties": false
       },
       "annotations": {
