@@ -65,6 +65,14 @@ TOOLS = [
         'operation':{'type':'string'},'bindings':{'type':'object'},'source':{'type':'string'},'plan':{'type':'object'},
         'reports':{'type':'array','items':{'type':'object'}},'har':{'type':'object'}},('operation',)),
     *PROFILE_TOOLS,
+    tool('mirror_speed_status','Full 自动测试。读取桌面已启动的限速代理状态及 run_id。'),
+    tool('mirror_speed_set','限当前桌面授权的代理。上下行 kbps，0 不限，延迟只在新建连接时生效。', {
+        **RUN, **{key:{'type':'integer','minimum':0,'maximum':1000000} for key in ('down_kbps','up_kbps')},
+        'delay_ms':{'type':'integer','minimum':0,'maximum':5000},
+        'seconds':{'type':'integer','minimum':5,'maximum':900}},
+        ('run_id','down_kbps','up_kbps','delay_ms','seconds')),
+    tool('mirror_speed_release','解除限速，继续转发到授权到期。', RUN, ('run_id',)),
+    tool('mirror_speed_stop','还原设备代理后关闭本次监听。', RUN, ('run_id',)),
     tool('mirror_timeline','只读当前窗口手动开启的变化历史与轨迹。指定 capture_id 取缩略图，不能用于输入坐标。',{
         'capture_id':{'type':'string','maxLength':36},'limit':{'type':'integer','minimum':1,'maximum':24}}),
     tool('mirror_sequence','仅自动测试。逐键验证，失败即停。每步默认等待变化，文字用 condition=text。不要重发已执行的步骤。',{
@@ -193,7 +201,7 @@ WRITES = frozenset(t['name'] for t in TOOLS if not t.get('annotations',{}).get('
 
 
 # Browser access is deliberately narrower than the full MCP tool set.
-PANEL_TOOLS = PROFILE_NAMES | frozenset(('mirror_case_lab','mirror_sequence', 'mirror_press_keys', 'mirror_ui_state', 'mirror_mark', 'mirror_read_log',
+PANEL_TOOLS = PROFILE_NAMES | frozenset(('mirror_speed_status','mirror_speed_set','mirror_speed_release','mirror_speed_stop')) | frozenset(('mirror_case_lab','mirror_sequence', 'mirror_press_keys', 'mirror_ui_state', 'mirror_mark', 'mirror_read_log',
                          vision.CASE, vision.FOCUS, vision.PAIR, vision.LATENCY, 'mirror_inspect', 'mirror_compare'))
 
 

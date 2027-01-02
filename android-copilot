@@ -105,6 +105,12 @@ def main():
         task=sub.add_parser(cmd,help='读取 JSON 文件，断言未通过时退出码为 2')
         task.add_argument('plan',type=Path)
         task.add_argument('-o','--output',type=Path)
+    sub.add_parser('speed-status')
+    for cmd in ('speed-stop','speed-release','speed-set'):
+        speed=sub.add_parser(cmd)
+        speed.add_argument('run_id')
+    for key in ('down-kbps','up-kbps','delay-ms','seconds'):
+        speed.add_argument('--'+key,type=int,required=True)
     for command in ('runtime','profile-start'):
         task=sub.add_parser(command,help='应用性能诊断，需要自动测试和 Shell 授权')
         task.add_argument('package')

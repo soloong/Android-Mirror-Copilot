@@ -1,3 +1,7 @@
+Windows: double-click Mirror Copilot.cmd. Linux: open Mirror Copilot.desktop and choose Allow Launching if prompted. Keep all files together.
+Windows 双击 Mirror Copilot.cmd，Linux 双击 Mirror Copilot.desktop，按桌面环境提示允许启动。完整解压并保留目录结构。
+Legacy commands / 原有命令：Start.cmd · sh Start.sh · ./Start.command
+
 Mirror Copilot for Android 3.0.0
 
 Extract the entire archive. Launch Start.cmd on Windows, Start.sh on Linux or Start.command on macOS. The generic package requires Python 3.9+. Use Chrome or Edge with H.264 support.

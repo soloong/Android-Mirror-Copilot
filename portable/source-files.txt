@@ -106,6 +106,8 @@ ocr-lab/worker.js
 ocr_mcp.py
 packets.py
 parallel.py
+portable/Mirror Copilot.cmd
+portable/Mirror Copilot.desktop
 portable/README.txt
 portable/Start.cmd
 portable/Start.command
@@ -113,7 +115,9 @@ portable/Start.sh
 portable/assets.sha256
 portable/audit.py
 portable/build.py
+portable/check_launch.py
 portable/docs.py
+portable/launch.pyw
 portable/resources.py
 portable/runtime.py
 portable/sbom.py
@@ -134,6 +138,7 @@ server.json
 server.py
 skills/android-copilot/SKILL.md
 skills/android-copilot/agents/openai.yaml
+speed_proxy.py
 test_sequence.py
 tests/privacy.cjs
 tests/test_access_policy.py
@@ -158,6 +163,7 @@ tests/test_preview_audit.py
 tests/test_profile.py
 tests/test_recording.py
 tests/test_regression.py
+tests/test_speed_proxy.py
 tests/test_stream.cjs
 tests/test_studio.cjs
 tests/test_vision.cjs

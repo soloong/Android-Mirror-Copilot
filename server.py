@@ -488,6 +488,8 @@ class App:
         self.discovery = None
         self.connecting = None
         self.lease = DeviceLease()
+        from speed_proxy import Speed
+        self.speed = Speed(18888)
         self.grants = Grants(self)
         self.selection = None
         self.physical_id = None
@@ -1400,6 +1402,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200,{'language':event['language']})
             if self.path=='/reports/safe':
                 return self.reply(200,public_report(event.get('report')))
+            if self.path=='/speed/start':
+                if not self.headers.get('X-Mirror-Token') or self.headers.get('Origin')!='http://'+self.server.authority:
+                    raise PermissionError('请从桌面授权代理')
+                with diagnostics.input_lock:
+                    diagnostics.require_owner(event)
+                    current = mirror_mcp.active_session(app)
+                    revision = diagnostics.owner['revision']
+                    if event.get('session') != current.id or diagnostics.owner['mode'] != 'test':
+                        raise PermissionError('请在当前投屏开启自动测试')
+                    def valid():
+                        return (not app.closing and app.session is current and not current.closed
+                                and diagnostics.owner['revision']==revision and diagnostics.owner['mode']=='test')
+                    result = app.speed.start(event['ip'],event['peer'],event,valid)
+                return self.reply(200,result)
             if self.path=='/permissions':
                 if not self.headers.get('X-Mirror-Token') or self.headers.get('Origin')!='http://'+self.server.authority:
                     raise PermissionError('只能在本机界面修改授权')

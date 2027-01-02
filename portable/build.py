@@ -17,7 +17,7 @@ if target!='portable':
     out=root/'dist'/f'{folder}-{target}.zip'
 out.parent.mkdir(exist_ok=True)
 runtime = ('localization.py device_lease.py access_policy.py tool_catalog.py link_import.py THIRD_PARTY.md portable_env.py LICENSE packets.py desktop.py server.py vision.py frame_bus.py lan.py agent_access.py AGENT-GUIDE.md mirror_mcp.py mcp_stdio.py copilot_mcp.py ocr_mcp.py '
-           'test_sequence.py recording.py parallel.py diagnostics.py regression.py case_lab.py run_extras.py comparison.py runtime_profile.py runtime_metrics.py profile_report.py android-copilot '
+           'test_sequence.py recording.py parallel.py diagnostics.py regression.py case_lab.py run_extras.py speed_proxy.py comparison.py runtime_profile.py runtime_metrics.py profile_report.py android-copilot '
            'skills/android-copilot/SKILL.md skills/android-copilot/agents/openai.yaml').split()
 with ZipFile(out,'w',ZIP_DEFLATED) as z:
     z.writestr(folder+'/SBOM.cdx.json',generate(target))
@@ -34,7 +34,12 @@ with ZipFile(out,'w',ZIP_DEFLATED) as z:
         z.write(root/filename,folder+'/'+filename)
     for f in resources():
         z.write(f,folder+'/'+f.relative_to(root).as_posix())
-    for filename in ('Start.cmd','Start.command','Start.sh','README.txt'):
+    launchers = ['Start.cmd','Start.command','Start.sh','README.txt']
+    if target != 'linux-x64':
+        launchers += ['Mirror Copilot.cmd', 'launch.pyw']
+    if target != 'windows-x64':
+        launchers.append('Mirror Copilot.desktop')
+    for filename in launchers:
         z.write(root/'portable'/filename,folder+'/'+filename)
 with ZipFile(out) as z:
     if z.testzip():

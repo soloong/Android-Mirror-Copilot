@@ -195,8 +195,8 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(lane.read.call_count,1)
 
     def test_catalog_complete(self):
-        self.assertEqual(len(cp.TOOLS),67)
-        self.assertEqual(len(set(t['name'] for t in cp.TOOLS)),67)
+        self.assertEqual(len(cp.TOOLS),71)
+        self.assertEqual(len(set(t['name'] for t in cp.TOOLS)),71)
         for t in cp.TOOLS:
             name=t['name']
             if name not in ('mirror_tasks','mirror_cancel','mirror_windows','mirror_capabilities'):
@@ -207,7 +207,9 @@ class WindowTests(unittest.TestCase):
 
     def test_all_control_tools_denied_in_readonly(self):
         self.child.diagnostics.ownership(dict(mode='readonly',client_id='test_B_client',owner_revision=1))
-        inputs=dict(case_record_start=dict(package='org.example.demo'),case_record_stop={},
+        inputs=dict(speed_status={}, speed_release=dict(run_id='0'*16), speed_stop=dict(run_id='0'*16),
+                    speed_set=dict(run_id='0'*16,down_kbps=10,up_kbps=10,seconds=5,delay_ms=0),
+                    case_record_start=dict(package='org.example.demo'),case_record_stop={},
                     regression_start=dict(plan={},confirm=True),regression_compare=dict(baselines=[]),
                     runtime=dict(package='org.example.demo'),profile_start=dict(package='org.example.demo'),
                     profile_status=dict(run_id='sample'),profile_report=dict(run_id='sample'),

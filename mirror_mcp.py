@@ -161,6 +161,11 @@ def call_tool(app, name, args, browser_event=None):
         return read_ui_state(session, args.get('contains', ''), args.get('source', 'auto'))
     if owner['mode'] != 'test' or not owner['client_id']:
         raise PermissionError('请先在应用中点击「自动测试」')
+    if name in ('mirror_speed_status','mirror_speed_set','mirror_speed_release','mirror_speed_stop'):
+        with diagnostics.input_lock:
+            if app.session is not session or owner != diagnostics.owner or session.closed:
+                raise PermissionError('投屏或控制权已变化')
+            return text_result(app.speed.call(name[7:],args))
     if name in PROFILE_NAMES:
         import runtime_profile
         return text_result(runtime_profile.call(app, event, name, args))

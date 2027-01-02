@@ -234,6 +234,21 @@
 <label hidden><input type="checkbox" data-grant="python"> Python · 在电脑上执行指定脚本，仅限自动测试</label>
 <p id="permission-message" role="status"></p></details>
 <button id="open-assertions">可视化断言</button>
+<details id="speed-panel"><summary>网速 · 代理限速</summary>
+<small>自动测试专用，授权当前窗口与完整 MCP / CLI 15 分钟。仅限可信网络。设备手动设置 HTTP / HTTPS 代理端口 18888，SOCKS5 TCP 端口 18889。到期或退出前请先还原设备代理。</small>
+<div class="profile-grid">
+<label>电脑 IPv4<input id="speed-ip" value="127.0.0.1"></label>
+<label>设备 IPv4<input id="speed-peer" value="127.0.0.1"></label>
+<label>下载 kbps<input id="speed-down_kbps" type="number" value="1024"></label>
+<label>上传 kbps<input id="speed-up_kbps" type="number" value="256"></label>
+<label>连接延迟 ms<input id="speed-delay_ms" type="number" value="0"></label>
+<label>限速秒数<input id="speed-seconds" type="number" value="120"></label>
+</div>
+<small>0 kbps 不限速。127.0.0.1 仅用于本机或 USB 转发。</small>
+<div class="profile-grid">
+<button id="speed-start">授权并启动</button><button id="speed-set">应用限速</button>
+<button id="speed-release">解除限速</button><button id="speed-stop">停止代理</button>
+</div><output id="speed-info">未启动</output><small id="speed-error"></small></details>
 <details id="profile-panel"><summary>运行时诊断与性能追踪</summary>
 <small id="profile-hint">请先投屏，切换到自动测试，并在操作授权中开启 ADB Shell。</small>
 <label>包名<input id="profile-package" spellcheck="false" placeholder="com.android.settings"></label>

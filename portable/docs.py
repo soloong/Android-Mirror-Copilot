@@ -17,6 +17,10 @@ DOWNLOAD_VERSION = VERSION
 OUTPUTS = """capabilities window_id, current.mode, current.grants, read_only, automatic_test_only
 tasks [task_id, name, window_id, elapsed_ms]
 cancel requested
+speed_status active, run_id, lease_left, downloaded, uploaded
+speed_set down_kbps, up_kbps, delay_ms, seconds_left
+speed_release active, seconds_left
+speed_stop active
 case_record_start recording, package
 case_record_stop recording, plan
 case_lab plan, runs, junit, markdown

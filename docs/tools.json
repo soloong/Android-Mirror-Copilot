@@ -421,6 +421,140 @@
       }
     },
     {
+      "name": "mirror_speed_status",
+      "description": "Full 自动测试。读取桌面已启动的限速代理状态及 run_id。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "mirror_windows 返回的窗口编号"
+          },
+          "task_timeout_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300000,
+            "default": 180000,
+            "description": "请求协作超时，包含排队等待。独立于工具自身的 timeout_ms。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mirror_speed_set",
+      "description": "限当前桌面授权的代理。上下行 kbps，0 不限，延迟只在新建连接时生效。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "down_kbps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "up_kbps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "delay_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 900
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "mirror_windows 返回的窗口编号"
+          },
+          "task_timeout_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300000,
+            "default": 180000,
+            "description": "请求协作超时，包含排队等待。独立于工具自身的 timeout_ms。"
+          }
+        },
+        "required": [
+          "run_id",
+          "down_kbps",
+          "up_kbps",
+          "delay_ms",
+          "seconds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mirror_speed_release",
+      "description": "解除限速，继续转发到授权到期。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "mirror_windows 返回的窗口编号"
+          },
+          "task_timeout_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300000,
+            "default": 180000,
+            "description": "请求协作超时，包含排队等待。独立于工具自身的 timeout_ms。"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mirror_speed_stop",
+      "description": "还原设备代理后关闭本次监听。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "window_id": {
+            "type": "string",
+            "default": "main",
+            "description": "mirror_windows 返回的窗口编号"
+          },
+          "task_timeout_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300000,
+            "default": 180000,
+            "description": "请求协作超时，包含排队等待。独立于工具自身的 timeout_ms。"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mirror_timeline",
       "description": "只读当前窗口手动开启的变化历史与轨迹。指定 capture_id 取缩略图，不能用于输入坐标。",
       "inputSchema": {

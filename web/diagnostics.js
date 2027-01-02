@@ -369,3 +369,45 @@ if(typeof document!=='undefined') (()=>{
   setInterval(()=>{if(!document.hidden)render();},1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 })();
+
+if(typeof document!=='undefined') (()=>{
+  const field = name => $('speed-'+name);
+  const panel = field('panel');
+  if (!panel) return;
+  let run = null, timer, busy=false;
+  async function perform(action) {
+    if (busy) return;
+    busy=true;
+    try {
+      const args={};
+      if (action==='start'||action==='set') {
+        for (const key of ['down_kbps','up_kbps','seconds','delay_ms'])
+          args[key]=field(key).valueAsNumber;
+      }
+      let result;
+      if (action==='start') {
+        result=await api('/speed/start',{session,ip:field('ip').value.trim(),peer:field('peer').value.trim(),...args});
+      } else {
+        if (action!=='status') args.run_id=run;
+        result=await window.diagnostics.requestTest('mirror_speed_'+action,args);
+      }
+      run=result.run_id;
+      field('info').textContent=result.active ?
+        '↓ '+result.down_kbps+' ↑ '+result.up_kbps+' kbps · '+result.seconds_left+' s · 授权 '+result.lease_left+' s · '+result.connections+' 连接 · '+Math.round((result.downloaded+result.uploaded)/1000)+' KB':'未启动';
+      if(action!=='status') field('error').textContent='';
+    } catch(e) {
+      if(action==='status'){run=null;field('info').textContent='请先开启自动测试';}
+      else field('error').textContent=e.message;
+    } finally {
+      field('start').disabled=!!run;
+      for(const key of ['ip','peer'])field(key).disabled=!!run;
+      for(const key of ['set','stop','release'])field(key).disabled=!run;
+      busy=false;
+    }
+  }
+  for(const key of ['start','set','stop','release'])field(key).onclick=()=>perform(key);
+  panel.ontoggle=()=>{
+    clearInterval(timer);
+    if(panel.open){perform('status');timer=setInterval(()=>perform('status'),2000);}
+  };
+})();

@@ -74,6 +74,10 @@ For grants, destructive actions and file restrictions see [the agent guide](../A
 | `mirror_script_status` | R | — | `run_id*`, `from_step`, `window_id`, `task_timeout_ms` | state, line, next_step |
 | `mirror_send_text` | W | — | `text*`, `method`, `window_id`, `task_timeout_ms` | sent, verified, operation |
 | `mirror_sequence` | W | — | `steps*`, `window_id`, `task_timeout_ms` | completed, stopped_at, results |
+| `mirror_speed_release` | W | — | `run_id*`, `window_id`, `task_timeout_ms` | active, seconds_left |
+| `mirror_speed_set` | W | — | `run_id*`, `down_kbps*`, `up_kbps*`, `delay_ms*`, `seconds*`, `window_id`, `task_timeout_ms` | down_kbps, up_kbps, delay_ms, seconds_left |
+| `mirror_speed_status` | W | — | `window_id`, `task_timeout_ms` | active, run_id, lease_left, downloaded, uploaded |
+| `mirror_speed_stop` | W | — | `run_id*`, `window_id`, `task_timeout_ms` | active |
 | `mirror_start_app` | W | — | `package*`, `tv`, `window_id`, `task_timeout_ms` | ok, exit_code, operation |
 | `mirror_status` | R | `window_id` | `window_id`, `task_timeout_ms` | stream, mode, grants |
 | `mirror_stop_app` | W | — | `package*`, `window_id`, `task_timeout_ms` | ok, exit_code, operation |
