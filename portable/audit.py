@@ -16,6 +16,8 @@ ASSETS={line.split()[1]:line.split()[0] for line in checked('portable/assets.sha
 
 
 PREVIEWS={
+    'docs/first-tap/EN.mp4':'298ee9d2ad2a7a81d63adc9e0b88c71f0b1be7512aeba7c9dc6e36546e314921',
+    'docs/first-tap/ZH.mp4':'c44e631afb7c700f0dc007728be96827368abd64000a9c07a5254e6466f0ad88',
     'docs/replay-en.gif':'261a9abeeeb65be3b64448c7a3d3b43b72008de569d90e07975a04047ad917a4',
     'docs/replay-zh.gif':'da76ce2e44072139d6cc25d57adc8da94a5ac61ed3cc5f96bcdb444e20b45e63',
     'docs/previews/agent.gif':'019ecddc4bcc5d631a5098359284a9efb90bc66de613de408347fc0d9257910e',
@@ -31,14 +33,17 @@ def check(name,data,source=False):
     if not name or path.is_absolute() or '..' in path.parts or '\\' in name or ':' in name or str(path)!=name:
         raise ValueError('Unsafe path: '+name)
     runtime=name.startswith('python/')
+    preview = source and name in PREVIEWS
+    if path.suffix.lower()=='.mp4' and not preview:
+        raise ValueError('Unexpected video: '+name)
     if not runtime and (FORBIDDEN.intersection(path.parts) or path.name.startswith('.env') or
-                        path.suffix.lower() in {'.key','.pem','.jks','.p12','.keystore','.apk','.mp4','.log','.csv','.tsv','.xlsx','.docx'}):
+                        path.suffix.lower() in {'.key','.pem','.jks','.p12','.keystore','.apk','.log','.csv','.tsv','.xlsx','.docx'}):
         raise ValueError('Private or unexpected file: '+name)
     if TERMS and any(t in name.lower().encode() or t in data.lower() for t in TERMS):
         raise ValueError('Private marker in '+name)
-    if source and name in PREVIEWS:
+    if preview:
         if hashlib.sha256(data).hexdigest()!=PREVIEWS[name]:
-            raise ValueError('Review updated screenshot: '+name)
+            raise ValueError('Review updated preview: '+name)
     elif name in ASSETS:
         if hashlib.sha256(data).hexdigest()!=ASSETS[name]:
             raise ValueError('Asset mismatch: '+name)

@@ -43,6 +43,15 @@ desktop.py
 device_lease.py
 diagnostics.py
 docs/cli.md
+docs/first-tap/EN.mp4
+docs/first-tap/ZH.mp4
+docs/first-tap/data/before-android.json
+docs/first-tap/data/before-ios.json
+docs/first-tap/data/benchmark.json
+docs/first-tap/data/fixed-android.json
+docs/first-tap/data/fixed-ios.json
+docs/first-tap/fix.diff
+docs/first-tap/verify.py
 docs/i18n-glossary.md
 docs/lite_setup.py
 docs/mirror-lab/AndroidManifest.xml
@@ -139,6 +148,7 @@ tests/test_observe.cjs
 tests/test_ocr.py
 tests/test_packets.py
 tests/test_parallel.py
+tests/test_preview_audit.py
 tests/test_profile.py
 tests/test_recording.py
 tests/test_regression.py
