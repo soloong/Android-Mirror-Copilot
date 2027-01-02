@@ -18,24 +18,26 @@ Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 [![위로 쓸어 올린 후 한 번 탭하면 예제 앱이 Passed 대신 Ready로 돌아갔습니다. 두 플랫폼에서 수정 전후를 비교하세요.](docs/replay-en.gif)](https://cdn.jsdelivr.net/gh/soloong/Android-Mirror-Copilot@c23fda0/docs/first-tap/EN.mp4)
 
-**3.0.0** · 앱 성능 측정, Perfetto 추적, HTML 및 JSON 보고서를 지원합니다. [CLI 및 전체 MCP](docs/cli.md#runtime-profiling)는 자동 테스트와 Shell 권한이 필요합니다. 작업을 기록하고 생성된 사례를 검토한 뒤 기준과 비교합니다. [회귀 테스트](docs/cli.md#regression).
+**3.1.0** · 앱 성능 측정, Perfetto 추적, HTML 및 JSON 보고서를 지원합니다. [CLI 및 전체 MCP](docs/cli.md#runtime-profiling)는 자동 테스트와 Shell 권한이 필요합니다. 작업을 기록하고 생성된 사례를 검토한 뒤 기준과 비교합니다. [회귀 테스트](docs/cli.md#regression).
+
+Windows와 Linux에서 더블 클릭으로 실행하세요. 컴퓨터의 네트워크 설정을 바꾸지 않고 로컬 프록시를 통해 앱의 느린 연결을 테스트할 수 있습니다.
 
 <a id="get-app"></a>
 
-## 다운로드 · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
+## 다운로드 · [v3.1.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.1.0)
 
 | 패키지 | 실행 방법 |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-macOS-universal.dmg) | 응용 프로그램 폴더로 복사 |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-linux-x64.zip) | `sh Start.sh` |
-| [범용 ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-macOS-universal.dmg) | 응용 프로그램 폴더로 복사 |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-linux-x64.zip) | `sh Start.sh` |
+| [범용 ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 3.0.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/mirror-copilot-3.0.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 이전 등록 이름 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 3.1.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/mirror-copilot-3.1.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · 이전 등록 이름 [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 MCPB는 읽기 전용입니다. 미러링을 시작한 후 Node.js 18+ 지원 클라이언트에서 가져오세요. 제어하려면 Full stdio를 사용하세요. HTTP는 필요 없습니다. `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/SHA256SUMS-3.1.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/SBOM-3.1.0.cdx.json)
 
 macOS 빌드는 임시 서명을 사용하며 Apple 공증을 받지 않았습니다. Windows 및 Linux 버전은 시험용입니다. ZIP 파일의 압축을 모두 푸세요. 범용 버전에는 Python 3.9 이상이 필요합니다. 휴대용 버전은 H.264 WebCodecs를 지원하는 Chrome 또는 Edge를 사용합니다.
 
@@ -152,7 +154,7 @@ android-copilot run-case case.json -o report.json
 
 ## CLI 및 이미지 비교
 
-[앱 관리, 파일 업로드 및 텍스트 입력 · MCP / CLI (3.0.0)](AGENT-GUIDE.md#apps-and-files)
+[앱 관리, 파일 업로드 및 텍스트 입력 · MCP / CLI (3.1.0)](AGENT-GUIDE.md#apps-and-files)
 
 데스크톱 앱을 실행한 상태에서 설치된 android-copilot 또는 소스 폴더의 ./android-copilot을 사용하세요. 명령 앞에 --window로 탭을 선택하세요. 기본값은 main입니다. 출력 파일 이름은 매번 새로 지정합니다.
 

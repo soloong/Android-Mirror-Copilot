@@ -18,24 +18,26 @@ Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 [![Après un balayage vers le haut et un appui, l’exemple affichait Ready au lieu de Passed. Comparez les deux plateformes avant et après correction.](docs/replay-en.gif)](https://cdn.jsdelivr.net/gh/soloong/Android-Mirror-Copilot@c23fda0/docs/first-tap/EN.mp4)
 
-**3.0.0** · Mesurez une application, capturez une trace Perfetto et exportez un rapport HTML ou JSON. [CLI et MCP complet](docs/cli.md#runtime-profiling) nécessitent le mode automatique et l’autorisation Shell. Enregistrez les actions, vérifiez le scénario et comparez les résultats à la référence. [Régression](docs/cli.md#regression).
+**3.1.0** · Mesurez une application, capturez une trace Perfetto et exportez un rapport HTML ou JSON. [CLI et MCP complet](docs/cli.md#runtime-profiling) nécessitent le mode automatique et l’autorisation Shell. Enregistrez les actions, vérifiez le scénario et comparez les résultats à la référence. [Régression](docs/cli.md#regression).
+
+Sous Windows et Linux, lancez l’application par double-clic. Simulez une connexion lente via le proxy local sans modifier les paramètres réseau de votre ordinateur.
 
 <a id="get-app"></a>
 
-## Téléchargements · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
+## Téléchargements · [v3.1.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.1.0)
 
 | Paquet | Lancement |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-macOS-universal.dmg) | Copier dans Applications |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-linux-x64.zip) | `sh Start.sh` |
-| [ZIP universel · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-macOS-universal.dmg) | Copier dans Applications |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-linux-x64.zip) | `sh Start.sh` |
+| [ZIP universel · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 3.0.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/mirror-copilot-3.0.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · Ancien identifiant [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 3.1.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/mirror-copilot-3.1.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · Ancien identifiant [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 Le MCPB est en lecture seule. Lancez la recopie et importez le fichier dans un client compatible Node.js 18+. Pour piloter l’appareil, utilisez Full stdio. HTTP est facultatif. `mirror_windows` → `mirror_ocr`
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/SHA256SUMS-3.1.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/SBOM-3.1.0.cdx.json)
 
 La version macOS possède une signature ad hoc, sans notarisation Apple. Les versions Windows et Linux sont expérimentales. Décompressez entièrement le ZIP. Le paquet universel nécessite Python 3.9 ou plus. Les versions portables utilisent Chrome ou Edge avec WebCodecs H.264.
 
@@ -152,7 +154,7 @@ Un test contient 1 à 10 étapes de 1 à 8 conditions. Prévoyez 100 à 15 000 m
 
 ## CLI et comparaison d’images
 
-[Gestion des applications, transfert de fichiers et saisie de texte · MCP / CLI (3.0.0)](AGENT-GUIDE.md#apps-and-files)
+[Gestion des applications, transfert de fichiers et saisie de texte · MCP / CLI (3.1.0)](AGENT-GUIDE.md#apps-and-files)
 
 Gardez l’application ouverte. Utilisez android-copilot après installation ou ./android-copilot dans le dossier source. Placez --window avant la commande pour choisir un onglet. La cible par défaut est main. Choisissez de nouveaux noms de fichiers.
 

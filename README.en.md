@@ -18,24 +18,26 @@ Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Qwen Code · VS Code
 
 [![Swipe up, then tap once. The sample returned Ready instead of Passed. Watch both platforms before and after the fix.](docs/replay-en.gif)](https://cdn.jsdelivr.net/gh/soloong/Android-Mirror-Copilot@c23fda0/docs/first-tap/EN.mp4)
 
-**3.0.0** · Inspect a running app, capture a short Perfetto trace and export local HTML or JSON reports. [CLI and Full MCP](docs/cli.md#runtime-profiling) require Automation and the Shell grant. Record mirrored actions, review the generated case and replay it against a baseline. [Regression guide](docs/cli.md#regression).
+**3.1.0** · Inspect a running app, capture a short Perfetto trace and export local HTML or JSON reports. [CLI and Full MCP](docs/cli.md#runtime-profiling) require Automation and the Shell grant. Record mirrored actions, review the generated case and replay it against a baseline. [Regression guide](docs/cli.md#regression).
+
+Double-click to launch on Windows and Linux. Test slow connections by routing an app through the local proxy. Your computer’s network settings stay unchanged.
 
 <a id="get-app"></a>
 
-## Downloads · [v3.0.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.0.0)
+## Downloads · [v3.1.0](https://github.com/soloong/Android-Mirror-Copilot/releases/tag/v3.1.0)
 
 | Package | Launch |
 | --- | --- |
-| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-macOS-universal.dmg) | Copy the app to Applications |
-| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-windows-x64.zip) | `Start.cmd` |
-| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-linux-x64.zip) | `sh Start.sh` |
-| [Universal ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/Mirror-Copilot-for-Android-3.0.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
+| [macOS 14.5+ · Apple Silicon / Intel · DMG](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-macOS-universal.dmg) | Copy the app to Applications |
+| [Windows x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-windows-x64.zip) | `Start.cmd` |
+| [Linux x64 · ZIP](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-linux-x64.zip) | `sh Start.sh` |
+| [Universal ZIP · Python 3.9+](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/Mirror-Copilot-for-Android-3.1.0-portable.zip) | `Start.cmd` / `Start.command` / `sh Start.sh` |
 
-[**MCPB · 3.0.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/mirror-copilot-3.0.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · Previous ID [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
+[**MCPB · 3.1.0**](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/mirror-copilot-3.1.0.mcpb) · [io.github.soloong/android-mirror-copilot](https://registry.modelcontextprotocol.io/?q=android-mirror-copilot) · Previous ID [io.github.soloong/mirror-copilot](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.soloong%2Fmirror-copilot/versions/latest)
 
 The **MCPB download is read-only**. Start desktop mirroring, import the bundle into a compatible host with Node.js 18+ and try `mirror_windows` then `mirror_ocr`. For control, use **Full stdio** below. Neither stdio profile requires enabling HTTP.
 
-[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SHA256SUMS-3.0.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.0.0/SBOM-3.0.0.cdx.json)
+[SHA-256](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/SHA256SUMS-3.1.0.txt) · [SBOM](https://github.com/soloong/Android-Mirror-Copilot/releases/download/v3.1.0/SBOM-3.1.0.cdx.json)
 
 The macOS build is ad hoc signed and not notarized. Windows and Linux packages are experimental. Extract ZIP files completely. The universal ZIP requires Python 3.9 or later. Portable editions use Chrome or Edge with H.264 WebCodecs.
 
@@ -173,7 +175,7 @@ A case supports 1–10 steps with 1–8 conditions per step. Timeouts range from
 
 ## CLI and image comparison
 
-[App management, file uploads and text input · MCP / CLI (3.0.0)](AGENT-GUIDE.md#apps-and-files)
+[App management, file uploads and text input · MCP / CLI (3.1.0)](AGENT-GUIDE.md#apps-and-files)
 
 Keep the desktop app running. The CLI reuses its stream. Run the installed android-copilot command or use ./android-copilot from the source directory. Use --window before a command to target a tab. Omit it to use main. Choose new output filenames each time.
 
